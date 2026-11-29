@@ -17,13 +17,20 @@ class Settings(BaseSettings):
     jwt_secret_key: str | None = None
     jwt_algorithm: Literal["HS256"] = "HS256"
     jwt_access_token_expire_minutes: int = Field(default=30, gt=0)
+    livekit_url: str | None = None
+    livekit_api_key: SecretStr | None = None
+    livekit_api_secret: SecretStr | None = None
+    voice_worker_secret: SecretStr | None = None
+    voiceops_backend_url: str | None = None
+    voiceops_backend_url: str | None = None
 
     mcp_server_name: str = "VoiceOps MCP"
 
     gemini_api_key: SecretStr | None = None
     gemini_embedding_model: str = "gemini-embedding-2"
     gemini_embedding_dimensions: int = Field(default=768, gt=0, le=3072)
-    gemini_generation_model: str = "gemini-3.8-flash"
+    gemini_generation_model: str = "gemini-3.1-flash-lite"
+    gemini_realtime_model: str = "gemini-3.8-live"
     gemini_audio_model: str = "gemini-3.5-transcribe"
 
 

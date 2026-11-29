@@ -1,0 +1,30 @@
+﻿DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE
+DOCUMENT: Shipment and Dispatch SOP
+VERSION: 1.0
+
+PURPOSE
+This example describes the basic warehouse shipment preparation and dispatch workflow.
+
+PROCEDURE
+1. Retrieve the authorized shipment or dispatch instruction.
+2. Verify the shipment identifier and associated order references.
+3. Confirm that the required items have passed picking and packing verification.
+4. Check that package labels and shipment details match the authorized records.
+5. Verify the destination and carrier information.
+6. Record the shipment preparation status.
+7. Hand over the shipment to the authorized carrier or dispatch personnel.
+8. Record the dispatch event using the approved system.
+9. Retain the carrier handover reference or proof of dispatch.
+10. Monitor shipment status through the authorized tracking system.
+
+EXCEPTION HANDLING
+If a shipment is delayed, damaged, missing, or has incorrect destination information, record the issue and escalate it to the responsible dispatch supervisor.
+
+STATUS ACCURACY
+Do not report a shipment as dispatched or delivered unless the corresponding event is confirmed by an authorized record.
+
+RECORDS
+Maintain shipment identifiers, order references, carrier details, dispatch timestamps, and exception records.
+
+IMPORTANT
+This is a synthetic example. Actual carrier handover procedures and dispatch authorization rules must follow official policy.

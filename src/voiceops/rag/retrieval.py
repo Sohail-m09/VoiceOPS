@@ -88,9 +88,9 @@ def build_retrieval_context(
         remaining_chars = max_context_chars - used_chars
 
         if required_chars > remaining_chars:
-            # Do not split or partially include an evidence chunk.
-            # Keep only complete chunks within the context budget.
-            break
+            # Skip this chunk, but allow smaller later chunks to fit.
+            # Never split or partially include an evidence chunk.
+            continue
 
         context_sections.append(source_label)
         used_chars += required_chars
@@ -104,6 +104,8 @@ def build_retrieval_context(
             "rrf_score": result.get("rrf_score"),
             "vector_rank": result.get("vector_rank"),
             "keyword_rank": result.get("keyword_rank"),
+            "cosine_distance": result.get("cosine_distance"),
+            "similarity_score": result.get("similarity_score"),
         })
 
     context = separator.join(context_sections)

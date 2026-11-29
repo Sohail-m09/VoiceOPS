@@ -218,3 +218,24 @@ def test_chunk_document_rejects_invalid_segment_text() -> None:
 
     with pytest.raises(ValueError, match="must contain text"):
         chunk_document(document)
+
+
+def test_chunk_text_keeps_numbered_procedure_steps_together() -> None:
+    text = "\n".join(
+        f"{number}. " + ("A" * 55)
+        for number in range(1, 5)
+    )
+
+    chunks = chunk_text(
+        text,
+        chunk_size=150,
+        chunk_overlap=30,
+    )
+
+    assert len(chunks) == 2
+
+    for number in range(1, 5):
+        step = f"{number}. " + ("A" * 55)
+        assert sum(step in chunk for chunk in chunks) == 1
+
+    assert all(len(chunk) <= 150 for chunk in chunks)

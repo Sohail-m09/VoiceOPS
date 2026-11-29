@@ -121,6 +121,7 @@ async def test_invalid_top_k_does_not_execute_database_query():
     session.execute.assert_not_awaited()
 
 
+
 @pytest.mark.asyncio
 async def test_query_uses_postgresql_full_text_search():
     session = MagicMock()
@@ -133,18 +134,30 @@ async def test_query_uses_postgresql_full_text_search():
 
     await keyword_search(
         session=session,
-        query_text="shipment delay",
+        query_text=(
+            "Explain the standard operating procedure "
+            "for physical stock counting"
+        ),
     )
 
     statement = session.execute.await_args.args[0]
 
-    compiled_query = str(
-        statement.compile(dialect=postgresql.dialect())
+    compiled = statement.compile(
+        dialect=postgresql.dialect()
     )
+
+    compiled_query = str(compiled)
 
     assert "to_tsvector" in compiled_query
     assert "plainto_tsquery" in compiled_query
+    assert "websearch_to_tsquery" in compiled_query
     assert "ts_rank_cd" in compiled_query
     assert "@@" in compiled_query
     assert "ORDER BY" in compiled_query
     assert "LIMIT" in compiled_query
+
+    assert any(
+        "physical OR stock OR counting" in str(value)
+        for value in compiled.params.values()
+    )
+

@@ -1,0 +1,27 @@
+﻿DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE
+DOCUMENT: Damaged and Returned Goods SOP
+VERSION: 1.0
+
+PURPOSE
+This example describes how warehouse personnel should record and escalate damaged or returned goods.
+
+PROCEDURE
+1. Identify the affected product and its SKU.
+2. Record the warehouse, storage location, and available quantity.
+3. Separate the affected goods from normal available stock when instructed by the responsible supervisor.
+4. Record the observed damage and the date it was identified.
+5. Capture the relevant order, receipt, or shipment reference when available.
+6. Notify the inventory supervisor or designated responsible person.
+7. Do not return damaged goods to available inventory without authorization.
+8. Do not dispose of or transfer damaged goods without following the approved process.
+9. Record the inspection outcome and authorized disposition.
+10. Update the inventory system only through the approved workflow.
+
+INVESTIGATION
+The responsible supervisor should investigate the cause and determine the appropriate disposition, such as return to supplier, repair, quarantine, or approved disposal.
+
+RECORDS
+Maintain damage reports, photographs where permitted, related transaction references, investigation notes, and approval records.
+
+IMPORTANT
+This is a synthetic example. Quarantine requirements, safety precautions, and disposal authorization must follow official warehouse policy.

@@ -65,6 +65,30 @@ class SupervisorAgent:
         "standard operating procedure",
     }
 
+    PROCEDURAL_PATTERNS = (
+        # Questions asking what an operator or staff member should do.
+        r"\bwhat\s+should\s+(?:an?\s+)?"
+        r"(?:operator|staff|employee|worker|user)\s+do\b",
+
+        # Questions asking what should happen in a particular situation.
+        r"\bwhat\s+should\s+happen\b",
+        r"\bwhat\s+happens\s+if\b",
+        r"\bwhat\s+to\s+do\s+if\b",
+
+        # Questions asking how an operational task should be performed.
+        r"\bhow\s+should\s+(?:an?\s+)?"
+        r"(?:operator|staff|employee|worker)\b",
+
+        # Permission, authorization, or restrictions on operational actions.
+        r"\b(?:can|may|should|must)\b"
+        r".{0,100}\b(?:directly|adjust|modify|change|"
+        r"update|override|approve|reconcile)\b",
+
+        # Requests for steps or instructions.
+        r"\bsteps?\s+to\b",
+        r"\bhow\s+to\s+(?:perform|handle|process|manage)\b",
+    )
+
     @staticmethod
     def _contains_keyword(text: str, keywords: set[str]) -> bool:
         """Check whether a request contains any configured keyword."""
@@ -80,6 +104,14 @@ class SupervisorAgent:
 
         return False
 
+    @staticmethod
+    def _has_procedural_intent(text: str) -> bool:
+        """Detect procedural or policy questions without requiring SOP keywords."""
+
+        return any(
+            re.search(pattern, text)
+            for pattern in SupervisorAgent.PROCEDURAL_PATTERNS
+        )
 
     def classify_request(
         self,
@@ -94,10 +126,16 @@ class SupervisorAgent:
 
         selected_agents: list[AgentName] = []
 
-        has_knowledge = self._contains_keyword(
+        has_explicit_knowledge = self._contains_keyword(
             normalized_text,
             self.KNOWLEDGE_KEYWORDS,
         )
+
+        has_procedural_intent = self._has_procedural_intent(
+            normalized_text
+        )
+
+        has_knowledge = has_explicit_knowledge or has_procedural_intent
 
         # Explicit operational actions should still select Inventory,
         # even when the same request also asks about an SOP.
@@ -154,7 +192,6 @@ class SupervisorAgent:
             return "mixed", selected_agents
 
         return selected_agents[0], selected_agents
-
 
     def run(self, state: VoiceOpsState) -> dict:
         """Return the Supervisor's state updates."""

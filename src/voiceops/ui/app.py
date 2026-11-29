@@ -1,8 +1,77 @@
 
+from pathlib import Path
+
 import requests
 import streamlit as st
 
 DEFAULT_API_URL = "http://localhost:8000/api/v1"
+
+LIVEKIT_FRONTEND_DIR = Path(__file__).parent / "livekit_frontend"
+
+LIVEKIT_COMPONENT_JS = (
+    LIVEKIT_FRONTEND_DIR / "dist" / "index.js"
+).read_text(encoding="utf-8")
+
+livekit_voice_component = st.components.v2.component(
+    name="voiceops_livekit",
+    html="""
+        <div class="voiceops-livekit">
+            <div class="voiceops-controls">
+                <button id="connect-voice" type="button">
+                    Connect
+                </button>
+
+                <button id="disconnect-voice" type="button" disabled>
+                    Disconnect
+                </button>
+
+                <button id="mute-microphone" type="button" disabled>
+                    Mute microphone
+                </button>
+
+                <button id="enable-audio" type="button" hidden>
+                    Enable speaker audio
+                </button>
+            </div>
+
+            <p id="voice-status" role="status">
+                Ready to connect
+            </p>
+
+            <p id="voice-error" role="alert" hidden></p>
+        </div>
+    """,
+    css="""
+        .voiceops-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .voiceops-controls button {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #888;
+            cursor: pointer;
+        }
+
+        .voiceops-controls button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        #voice-status {
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        #voice-error {
+            color: #d32f2f;
+            font-size: 14px;
+        }
+    """,
+    js=LIVEKIT_COMPONENT_JS,
+)
 
 
 def initialize_session_state() -> None:
@@ -23,6 +92,7 @@ def initialize_session_state() -> None:
         "access_token": None,
         "user": None,
         "conversation_id": None,
+        "livekit_credentials": None,
     }
 
     for key, value in defaults.items():
@@ -57,6 +127,7 @@ def render_login(api_url: str) -> None:
             st.session_state.user = None
             st.session_state.messages = []
             st.session_state.conversation_id = None
+            st.session_state.livekit_credentials = None
             st.rerun()
 
         return
@@ -133,6 +204,32 @@ def send_chat_message(api_url: str, message: str) -> dict:
 
     response.raise_for_status()
     return response.json()
+
+def request_livekit_token(api_url: str) -> dict:
+    """Request a short-lived LiveKit token using the authenticated session."""
+
+    response = requests.post(
+        f"{api_url}/voice/token",
+        headers={
+            "Authorization": f"Bearer {st.session_state.access_token}"
+        },
+        timeout=15,
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    server_url = data.get("server_url")
+    participant_token = data.get("participant_token")
+
+    if not server_url or not participant_token:
+        raise ValueError("The backend returned invalid LiveKit credentials.")
+
+    return {
+        "server_url": server_url,
+        "participant_token": participant_token,
+    }
 
 
 def request_audio_transcription(
@@ -282,6 +379,13 @@ def render_chat(api_url: str) -> None:
     if not is_authenticated:
         st.info("Please log in from the sidebar to start chatting.")
 
+    render_livekit_voice(
+        api_url,
+        is_authenticated,
+    )
+
+    st.divider()
+
     # Microphone recording and speech-to-text
     audio_prompt = render_audio_input(
         is_authenticated,
@@ -363,10 +467,9 @@ def render_chat(api_url: str) -> None:
                     "content": answer,
                 }
 
-            except requests.RequestException:
+            except requests.RequestException as exc:
                 answer = (
-                    "I couldn't connect to the VoiceOps backend. "
-                    "Check that FastAPI is running and try again."
+                    f"Chat request failed: {type(exc).__name__}: {exc}"
                 )
 
                 st.error(answer)
@@ -387,6 +490,76 @@ def render_chat(api_url: str) -> None:
 
     st.session_state.messages.append(assistant_message)
 
+def render_livekit_voice(
+    api_url: str,
+    is_authenticated: bool,
+) -> None:
+    """Render the browser-based LiveKit voice connection."""
+
+    st.subheader("Real-Time Voice Assistant")
+
+    if not is_authenticated:
+        st.info("Log in to enable real-time voice conversations.")
+        return
+
+    credentials = st.session_state.livekit_credentials
+
+    if credentials is None:
+        if st.button(
+            "Prepare voice connection",
+            key="prepare_livekit_connection",
+        ):
+            try:
+                with st.spinner("Preparing secure voice connection..."):
+                    st.session_state.livekit_credentials = (
+                        request_livekit_token(api_url)
+                    )
+
+                credentials = st.session_state.livekit_credentials
+
+            except requests.HTTPError as exc:
+                status_code = (
+                    exc.response.status_code
+                    if exc.response is not None
+                    else "unknown"
+                )
+                st.error(
+                    f"Could not prepare voice connection (HTTP {status_code})."
+                )
+                return
+
+            except requests.RequestException:
+                st.error("Could not connect to the VoiceOps API.")
+                return
+
+            except (KeyError, ValueError):
+                st.error("The backend returned invalid voice credentials.")
+                return
+
+    if credentials is not None:
+        st.caption(
+            "Connect your microphone to speak with the VoiceOps voice agent."
+        )
+
+        livekit_voice_component(
+            data=credentials,
+            key="voiceops_livekit_browser",
+            width="stretch",
+            height=160,
+        )
+
+        if st.button(
+            "Refresh voice access",
+            key="refresh_livekit_credentials",
+        ):
+            try:
+                st.session_state.livekit_credentials = (
+                    request_livekit_token(api_url)
+                )
+                st.rerun()
+
+            except requests.RequestException:
+                st.error("Could not refresh your voice connection.")
 
 
 def main() -> None:

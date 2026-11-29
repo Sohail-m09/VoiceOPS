@@ -13,6 +13,11 @@ IDENTIFIER_PATTERN = re.compile(
     r"\b[A-Z]{1,10}[-_][A-Z0-9][A-Z0-9._/-]*\b"
 )
 
+FOLLOW_UP_REFERENCE_PATTERN = re.compile(
+    r"\b(?:it|its|they|them|their|that|those|these|same|above|"
+    r"previous|earlier|last one|first one|second one|this one|that one)\b",
+    re.IGNORECASE,
+)
 
 def format_conversation_history(
     conversation_history: list[dict[str, str]],
@@ -94,6 +99,13 @@ async def resolve_conversation_request(
             "needs_clarification": False,
             "clarification_question": None,
         }
+
+    if not FOLLOW_UP_REFERENCE_PATTERN.search(current_message):
+        return {
+        "resolved_request": current_message,
+        "needs_clarification": False,
+        "clarification_question": None,
+    }
 
     history_text = format_conversation_history(
         conversation_history

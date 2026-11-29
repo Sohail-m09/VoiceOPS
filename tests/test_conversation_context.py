@@ -66,6 +66,44 @@ async def test_new_conversation_does_not_call_gemini():
 
     client.aio.models.generate_content.assert_not_called()
 
+@pytest.mark.asyncio
+async def test_standalone_request_with_unrelated_history_does_not_call_gemini():
+    client = SimpleNamespace(
+        aio=SimpleNamespace(
+            models=SimpleNamespace(
+                generate_content=AsyncMock()
+            )
+        )
+    )
+
+    current_message = "find the stock for product SKU P101?"
+
+    result = await resolve_conversation_request(
+        current_message=current_message,
+        conversation_history=[
+            {
+                "role": "user",
+                "content": "Hello there voiceops",
+            },
+            {
+                "role": "assistant",
+                "content": (
+                    "I couldn't determine what information you need. "
+                    "Please ask about inventory, an order, a shipment, "
+                    "or a warehouse SOP."
+                ),
+            },
+        ],
+        client=client,
+        model="test-model",
+    )
+
+    assert result["resolved_request"] == current_message
+    assert result["needs_clarification"] is False
+    assert result["clarification_question"] is None
+
+    client.aio.models.generate_content.assert_not_called()
+
 
 @pytest.mark.asyncio
 async def test_follow_up_is_resolved_using_history():

@@ -232,3 +232,25 @@ async def test_retrieval_returns_empty_context_when_search_finds_nothing(
     assert result["context"] == ""
     assert result["sources"] == []
     assert result["retrieved_count"] == 0
+
+
+def test_context_builder_skips_oversized_chunk_and_keeps_later_chunk():
+    oversized_result = create_search_result(
+        chunk_id="oversized",
+        chunk_text="A" * 500,
+    )
+
+    smaller_result = create_search_result(
+        chunk_id="smaller",
+        chunk_text="Count the physical stock.",
+    )
+
+    result = build_retrieval_context(
+        [oversized_result, smaller_result],
+        max_context_chars=250,
+    )
+
+    assert result["retrieved_count"] == 1
+    assert result["sources"][0]["chunk_id"] == "smaller"
+    assert "Count the physical stock." in result["context"]
+    assert "A" * 100 not in result["context"]

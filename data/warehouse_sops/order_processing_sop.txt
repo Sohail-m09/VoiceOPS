@@ -1,0 +1,29 @@
+﻿DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE
+DOCUMENT: Warehouse Order Processing SOP
+VERSION: 1.0
+
+PURPOSE
+This example describes the typical stages involved in processing a warehouse order.
+
+PROCEDURE
+1. Retrieve the order from the authorized order management system.
+2. Verify the order identifier and current order status.
+3. Confirm that the requested products and quantities are available.
+4. Identify the correct warehouse and storage locations.
+5. Generate or obtain the authorized picking instructions.
+6. Pick the products and verify each SKU against the order.
+7. Record any missing, damaged, or incorrect item.
+8. Do not substitute a product without the required authorization.
+9. Pack verified items using the applicable packaging instructions.
+10. Perform a final order verification before dispatch.
+11. Update the order status through the approved workflow.
+12. Retain the relevant picking and packing records.
+
+EXCEPTION HANDLING
+If stock is unavailable, the order contains an incorrect item, or a product is damaged, record the issue and escalate it to the responsible supervisor.
+
+RECORDS
+Maintain order references, picking results, packing verification, and exception records.
+
+IMPORTANT
+This is a synthetic example. Actual order priorities, service levels, and approval requirements must follow official warehouse policy.

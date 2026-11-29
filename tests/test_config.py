@@ -35,3 +35,16 @@ def test_values_are_read_from_env_file_and_unknown_keys_are_ignored(tmp_path, mo
     env_file.write_text("APP_ENV=production\nSOME_UNUSED_KEY=1\n")
 
     assert Settings(_env_file=env_file).app_env == "production"
+
+def test_gemini_realtime_model_default():
+    settings = Settings(_env_file=None)
+
+    assert settings.gemini_realtime_model == "gemini-3.8-live"
+
+
+def test_gemini_realtime_model_can_be_overridden(monkeypatch):
+    monkeypatch.setenv("GEMINI_REALTIME_MODEL", "gemini-3.1-flash-live-preview")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.gemini_realtime_model == "gemini-3.1-flash-live-preview"

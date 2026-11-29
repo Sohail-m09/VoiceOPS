@@ -136,3 +136,21 @@ def test_inventory_and_sop_request_routes_to_both(supervisor):
 
     assert intent == "mixed"
     assert agents == ["inventory", "knowledge"]
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "What should an operator do after discovering damaged goods?",
+        "What should happen if the ordered product is unavailable in inventory?",
+        "Can an operator directly adjust inventory quantities after finding a mismatch?",
+    ],
+)
+def test_natural_language_procedural_questions_route_to_knowledge(
+    supervisor,
+    request_text,
+):
+    intent, agents = supervisor.classify_request(request_text)
+
+    assert intent == "knowledge"
+    assert agents == ["knowledge"]
