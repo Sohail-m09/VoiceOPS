@@ -4,6 +4,8 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from voiceops.agents.inventory_tools import (
+    INVENTORY_ACCESS_DENIED_MARKER,
+    INVENTORY_NOT_FOUND_MARKER,
     INVENTORY_TOOL_NAME,
     InventoryAccessDeniedError,
     InventoryLookupError,
@@ -138,16 +140,28 @@ class InventoryAgent:
 
         except ToolExecutionError as exc:
             cause = exc.__cause__
+            cause_text = str(cause) if cause is not None else ""
 
-            if isinstance(cause, InventoryAccessDeniedError):
+            if (
+                isinstance(cause, InventoryAccessDeniedError)
+                or INVENTORY_ACCESS_DENIED_MARKER in cause_text
+            ):
                 return self._failure(
                     "You do not have access to the requested warehouse.",
                     "Warehouse access denied.",
                 )
 
+            message = None
+
             if isinstance(cause, InventoryLookupError):
+                message = str(cause)
+            elif INVENTORY_NOT_FOUND_MARKER in cause_text:
+                _, _, detail = cause_text.partition(INVENTORY_NOT_FOUND_MARKER)
+                message = detail.lstrip(": ").strip()
+
+            if message:
                 return self._failure(
-                    str(cause),
+                    message,
                     "Inventory information could not be found.",
                 )
 

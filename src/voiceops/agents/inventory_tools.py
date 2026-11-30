@@ -15,7 +15,8 @@ from voiceops.services.exceptions import NotFoundError
 from voiceops.services.inventory import InventoryService
 
 INVENTORY_TOOL_NAME = "get_inventory_stock"
-
+INVENTORY_ACCESS_DENIED_MARKER = "INVENTORY_ACCESS_DENIED"
+INVENTORY_NOT_FOUND_MARKER = "INVENTORY_NOT_FOUND"
 
 class InventoryToolArguments(BaseModel):
     """Validated arguments for an inventory stock lookup."""
