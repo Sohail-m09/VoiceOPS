@@ -1,3 +1,4 @@
+from voiceops.database.models.approval import Approval
 from voiceops.database.models.audit_log import AuditLog
 from voiceops.database.models.conversation import Conversation
 from voiceops.database.models.conversation_message import ConversationMessage
@@ -30,4 +31,5 @@ __all__ = [
     "DocumentChunk",
     "Conversation",
     "ConversationMessage",
+    "Approval",
 ]

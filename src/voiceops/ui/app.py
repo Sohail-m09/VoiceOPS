@@ -205,6 +205,194 @@ def send_chat_message(api_url: str, message: str) -> dict:
     response.raise_for_status()
     return response.json()
 
+
+def submit_approval_decision(
+    api_url: str,
+    approval_id: str,
+    action: str,
+    reason: str | None = None,
+) -> None:
+    """Submit an approval decision through the authenticated API."""
+
+    payload = {}
+
+    if action == "reject":
+        payload["reason"] = reason
+
+    try:
+        response = requests.post(
+            f"{api_url}/approvals/{approval_id}/{action}",
+            json=payload if action == "reject" else None,
+            headers={
+                "Authorization": (
+                    f"Bearer {st.session_state.access_token}"
+                )
+            },
+            timeout=20,
+        )
+        response.raise_for_status()
+
+        st.success(f"Approval successfully {action}ed.")
+        st.rerun()
+
+    except requests.HTTPError as exc:
+        detail = "The API rejected this decision."
+
+        if exc.response is not None:
+            try:
+                detail = exc.response.json().get("detail", detail)
+            except ValueError:
+                pass
+
+        st.error(f"Approval decision failed: {detail}")
+
+    except requests.RequestException:
+        st.error("Could not connect to the VoiceOps API.")
+
+
+def render_approvals(api_url: str) -> None:
+    """Display approval requests and authorized decision controls."""
+
+    if not st.session_state.access_token:
+        return
+
+    user = st.session_state.user or {}
+    user_id = str(user.get("id", ""))
+    role = user.get("role", "")
+
+    can_decide = role in {"admin", "warehouse_manager"}
+
+    st.subheader("Approval Center")
+
+    if st.button("Refresh approvals", key="refresh_approvals"):
+        st.rerun()
+
+    try:
+        response = requests.get(
+            f"{api_url}/approvals",
+            headers={
+                "Authorization": (
+                    f"Bearer {st.session_state.access_token}"
+                )
+            },
+            params={"limit": 100, "offset": 0},
+            timeout=20,
+        )
+        response.raise_for_status()
+        approvals = response.json()
+
+    except requests.HTTPError as exc:
+        status_code = (
+            exc.response.status_code
+            if exc.response is not None
+            else "unknown"
+        )
+        st.error(
+            f"Could not load approvals (HTTP {status_code})."
+        )
+        return
+
+    except requests.RequestException:
+        st.error("Could not connect to the approvals API.")
+        return
+
+    if not approvals:
+        st.info("There are no approval requests to display.")
+        return
+
+    for approval in approvals:
+        approval_id = str(approval["id"])
+        requester_id = str(approval["requested_by"])
+        is_requester = requester_id == user_id
+        approval_status = approval["status"]
+
+        with st.container():
+            st.divider()
+
+            st.markdown(
+                f"**Approval:** `{approval_id}`"
+            )
+            st.write(f"**Status:** {approval_status}")
+            st.write(f"**Order ID:** `{approval.get('order_id')}`")
+            st.write(
+                f"**Warehouse ID:** `{approval['warehouse_id']}`"
+            )
+            st.write(f"**Requested by:** `{requester_id}`")
+            st.write(f"**Expires at:** {approval['expires_at']}")
+
+            if approval.get("decision_reason"):
+                st.write(
+                    f"**Decision reason:** "
+                    f"{approval['decision_reason']}"
+                )
+
+            if approval.get("failure_reason"):
+                st.warning(
+                    f"**Failure reason:** "
+                    f"{approval['failure_reason']}"
+                )
+
+            if approval_status != "pending":
+                continue
+
+            if not can_decide:
+                st.info(
+                    "This request is awaiting an authorized "
+                    "warehouse manager or admin."
+                )
+                continue
+
+            if is_requester:
+                st.warning(
+                    "You submitted this request. "
+                    "You cannot approve or reject your own request."
+                )
+                continue
+
+            approve_column, reject_column = st.columns(2)
+
+            with approve_column:
+                if st.button(
+                    "Approve",
+                    key=f"approve_{approval_id}",
+                    type="primary",
+                    use_container_width=True,
+                ):
+                    submit_approval_decision(
+                        api_url,
+                        approval_id,
+                        "approve",
+                    )
+
+            with reject_column:
+                with st.form(
+                    key=f"reject_form_{approval_id}"
+                ):
+                    reason = st.text_input(
+                        "Rejection reason",
+                        max_chars=500,
+                        key=f"reject_reason_{approval_id}",
+                    )
+
+                    rejected = st.form_submit_button(
+                        "Reject",
+                        use_container_width=True,
+                    )
+
+                    if rejected:
+                        if not reason.strip():
+                            st.warning(
+                                "Enter a reason before rejecting."
+                            )
+                        else:
+                            submit_approval_decision(
+                                api_url,
+                                approval_id,
+                                "reject",
+                                reason.strip(),
+                            )
+
+
 def request_livekit_token(api_url: str) -> dict:
     """Request a short-lived LiveKit token using the authenticated session."""
 
@@ -576,6 +764,7 @@ def main() -> None:
     api_url = get_api_url()
 
     render_sidebar(api_url)
+    render_approvals(api_url)
     render_chat(api_url)
 
 

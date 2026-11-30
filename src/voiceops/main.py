@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from voiceops import __version__
+from voiceops.api.v1.approvals import approvals_router
 from voiceops.api.v1.router import (
     auth_router,
     voice_internal_router,
@@ -27,6 +28,7 @@ app = FastAPI(
 app.include_router(api_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(voice_internal_router, prefix="/api/v1")
+app.include_router(approvals_router, prefix="/api/v1")
 
 
 class HealthResponse(BaseModel):

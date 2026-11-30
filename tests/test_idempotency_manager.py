@@ -5,6 +5,7 @@ from uuid import uuid4
 import pytest
 
 from voiceops.harness.idempotency_manager import (
+    IdempotencyCapacityExceededError,
     IdempotencyConflictError,
     IdempotencyKeyRequiredError,
     IdempotencyManager,
@@ -200,5 +201,93 @@ def test_concurrent_requests_execute_operation_once():
 
         assert all(result == results[0] for result in results)
         assert executions == 1
+
+    asyncio.run(run_test())
+
+
+
+def test_capacity_limit_rejects_new_keys_without_evicting_successful_entries():
+    async def run_test():
+        manager = IdempotencyManager(max_entries=1)
+        user_id = uuid4()
+        executions = 0
+
+        async def operation():
+            nonlocal executions
+            executions += 1
+            return {"status": "created"}
+
+        first_result = await manager.execute(
+            user_id=user_id,
+            tool_name="create_order",
+            idempotency_key="request-1",
+            arguments={"quantity": 10},
+            operation=operation,
+        )
+
+        # Replaying an existing key is still allowed at capacity.
+        replay_result = await manager.execute(
+            user_id=user_id,
+            tool_name="create_order",
+            idempotency_key="request-1",
+            arguments={"quantity": 10},
+            operation=operation,
+        )
+
+        assert replay_result == first_result
+        assert executions == 1
+
+        with pytest.raises(IdempotencyCapacityExceededError):
+            await manager.execute(
+                user_id=user_id,
+                tool_name="create_order",
+                idempotency_key="request-2",
+                arguments={"quantity": 20},
+                operation=operation,
+            )
+
+        assert executions == 1
+
+    asyncio.run(run_test())
+
+
+def test_idempotency_manager_rejects_zero_capacity():
+    with pytest.raises(ValueError, match="max_entries"):
+        IdempotencyManager(max_entries=0)
+
+
+def test_failed_operation_releases_capacity_for_retry():
+    async def run_test():
+        manager = IdempotencyManager(max_entries=1)
+        user_id = uuid4()
+        attempts = 0
+
+        async def failing_operation():
+            nonlocal attempts
+            attempts += 1
+            raise ConnectionError("Temporary failure")
+
+        with pytest.raises(ConnectionError):
+            await manager.execute(
+                user_id=user_id,
+                tool_name="create_order",
+                idempotency_key="request-1",
+                arguments={"quantity": 10},
+                operation=failing_operation,
+            )
+
+        async def successful_operation():
+            return {"status": "created"}
+
+        result = await manager.execute(
+            user_id=user_id,
+            tool_name="create_order",
+            idempotency_key="request-2",
+            arguments={"quantity": 20},
+            operation=successful_operation,
+        )
+
+        assert result["status"] == "created"
+        assert attempts == 1
 
     asyncio.run(run_test())

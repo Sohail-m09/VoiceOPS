@@ -1,3 +1,4 @@
+from voiceops.schemas.approvals import ApprovalRejectRequest, ApprovalResponse
 from voiceops.schemas.audit_logs import AuditLogResponse
 from voiceops.schemas.auth import LoginRequest, TokenResponse
 from voiceops.schemas.chat import ChatRequest, ChatResponse
@@ -28,4 +29,6 @@ __all__ = [
     "AuditLogResponse",
     "ChatRequest",
     "ChatResponse",
+    "ApprovalRejectRequest",
+    "ApprovalResponse",
 ]

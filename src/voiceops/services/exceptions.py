@@ -1,3 +1,4 @@
+
 class ServiceError(Exception):
     """Base exception for service-layer errors."""
 
@@ -8,6 +9,10 @@ class NotFoundError(ServiceError):
 
 class BusinessRuleError(ServiceError):
     """Raised when an operation violates a business rule."""
+
+
+class AuthorizationError(ServiceError):
+    """Raised when a user is not authorized to perform an operation."""
 
 
 class InsufficientStockError(BusinessRuleError):

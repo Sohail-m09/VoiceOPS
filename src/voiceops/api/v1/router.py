@@ -33,12 +33,15 @@ from voiceops.agents.inventory import InventoryAgent
 from voiceops.agents.state import create_initial_state
 from voiceops.api.v1.dependencies import (
     get_current_user,
+    record_access_denial,
     require_roles,
     require_warehouse_access,
+    user_has_warehouse_access,
 )
 from voiceops.config import get_settings
 from voiceops.core.security import create_access_token
 from voiceops.database.connection import get_db
+from voiceops.database.models.orders import Order
 from voiceops.database.models.user_warehouse import UserWarehouse
 from voiceops.database.models.warehouse import Warehouse
 from voiceops.harness.context_manager import ContextManager
@@ -457,17 +460,50 @@ async def list_warehouse_inventory(
 @router.get("/orders/{order_number}", response_model=OrderResponse)
 async def get_order(
     order_number: str,
+    current_user=Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    service = OrderService(session)
+    order = await session.scalar(
+        select(Order).where(Order.order_number == order_number)
+    )
 
-    try:
-        return await service.get_order_details(order_number)
-    except NotFoundError as exc:
+    if order is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(exc),
-        ) from exc
+            detail="Order not found.",
+        )
+
+    source_access = await user_has_warehouse_access(
+        session,
+        current_user,
+        order.source_warehouse_id,
+    )
+    destination_access = await user_has_warehouse_access(
+        session,
+        current_user,
+        order.destination_warehouse_id,
+    )
+
+    if not source_access and not destination_access:
+        await record_access_denial(
+            session,
+            actor_user_id=current_user.id,
+            action="order_read_denied",
+            entity_type="order",
+            entity_id=str(order.id),
+            details={
+                "order_number": order_number,
+                "source_warehouse_id": str(order.source_warehouse_id),
+                "destination_warehouse_id": str(order.destination_warehouse_id),
+            },
+        )
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this order.",
+        )
+    service = OrderService(session)
+    return await service.get_order_details(order_number)
 
 
 @router.post(
@@ -481,6 +517,34 @@ async def create_transfer_order(
     current_user=Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
+    source_access = await user_has_warehouse_access(
+        session,
+        current_user,
+        payload.source_warehouse_id,
+    )
+
+    if not source_access:
+        await record_access_denial(
+            session,
+            actor_user_id=current_user.id,
+            action="transfer_order_create_denied",
+            entity_type="warehouse",
+            entity_id=str(payload.source_warehouse_id),
+            details={
+                "destination_warehouse_id": str(payload.destination_warehouse_id),
+                "reason": "User is not assigned to the source warehouse.",
+            },
+        )
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not assigned to the source warehouse.",
+        )
+
+    # End the authorization lookup transaction before OrderService
+    # starts its own transaction.
+    await session.commit()
+
     service = OrderService(session)
 
     try:
@@ -541,6 +605,7 @@ async def list_audit_logs(
 )
 async def get_shipment(
     shipment_number: str,
+    current_user=Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     repository = ShipmentRepository(session)
@@ -550,6 +615,47 @@ async def get_shipment(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Shipment not found.",
+        )
+
+    order = await session.scalar(
+        select(Order).where(Order.id == shipment.order_id)
+    )
+
+    if order is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Shipment order not found.",
+        )
+
+    source_access = await user_has_warehouse_access(
+        session,
+        current_user,
+        order.source_warehouse_id,
+    )
+    destination_access = await user_has_warehouse_access(
+        session,
+        current_user,
+        order.destination_warehouse_id,
+    )
+
+    if not source_access and not destination_access:
+        await record_access_denial(
+            session,
+            actor_user_id=current_user.id,
+            action="shipment_read_denied",
+            entity_type="shipment",
+            entity_id=str(shipment.id),
+            details={
+                "shipment_number": shipment_number,
+                "order_id": str(order.id),
+                "source_warehouse_id": str(order.source_warehouse_id),
+                "destination_warehouse_id": str(order.destination_warehouse_id),
+            },
+        )
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this shipment.",
         )
 
     return serialize_shipment(shipment)
@@ -1263,6 +1369,17 @@ async def voice_internal_chat(
             expected_secret,
         )
     ):
+        await record_access_denial(
+            session,
+            actor_user_id=None,
+            action="voice_worker_authentication_denied",
+            entity_type="voice_worker",
+            entity_id="internal-chat",
+            details={
+                "reason": "Invalid or missing worker credentials.",
+            },
+        )
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid voice worker credentials.",
@@ -1339,6 +1456,18 @@ async def voice_internal_chat(
     )
 
     if not participant_is_present:
+        await record_access_denial(
+            session,
+            actor_user_id=None,
+            action="voice_participant_verification_denied",
+            entity_type="voice_session",
+            entity_id=payload.room_name,
+            details={
+                "reason": "Participant is not connected to the LiveKit room.",
+                "claimed_participant_identity": payload.participant_identity,
+            },
+        )
+
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="The participant is not connected to this voice session.",

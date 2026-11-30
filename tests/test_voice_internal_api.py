@@ -1,6 +1,6 @@
 
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 from uuid import UUID, uuid4
 
 import pytest
@@ -35,6 +35,13 @@ def internal_client(monkeypatch):
         voice_worker_secret=SecretStr("test-worker-secret"),
     )
 
+    session = SimpleNamespace(
+        add=Mock(),
+        flush=AsyncMock(),
+        commit=AsyncMock(),
+        rollback=AsyncMock(),
+    )
+
     monkeypatch.setattr(
         router_module,
         "get_settings",
@@ -42,12 +49,12 @@ def internal_client(monkeypatch):
     )
 
     async def override_get_db():
-        yield object()
+        yield session
 
     app.dependency_overrides[get_db] = override_get_db
 
     with TestClient(app) as client:
-        yield client, test_user, settings, router_module
+        yield client, test_user, settings, router_module, session
 
     app.dependency_overrides.pop(get_db, None)
 
@@ -88,7 +95,7 @@ def test_voice_internal_chat_reuses_authenticated_chat(
     internal_client,
     monkeypatch,
 ):
-    client, test_user, settings, router_module = internal_client
+    client, test_user, settings, router_module, session = internal_client
 
     install_livekit_mock(monkeypatch, [TEST_IDENTITY])
 
@@ -149,7 +156,7 @@ def test_voice_internal_chat_reuses_authenticated_chat(
 def test_voice_internal_chat_rejects_invalid_worker_secret(
     internal_client,
 ):
-    client, _, _, _ = internal_client
+    client, _, _, _, session = internal_client
 
     response = client.post(
         "/api/v1/voice/internal/chat",
@@ -164,13 +171,23 @@ def test_voice_internal_chat_rejects_invalid_worker_secret(
     )
 
     assert response.status_code == 401
+    session.add.assert_called_once()
+    session.flush.assert_awaited_once()
+    session.commit.assert_awaited_once()
+
+    audit_record = session.add.call_args.args[0]
+
+    assert audit_record.action == "voice_worker_authentication_denied"
+    assert audit_record.entity_type == "voice_worker"
+    assert audit_record.actor_user_id is None
+    assert "incorrect-secret" not in str(audit_record.details)
 
 
 def test_voice_internal_chat_rejects_unconnected_participant(
     internal_client,
     monkeypatch,
 ):
-    client, _, settings, _ = internal_client
+    client, _, settings, _, session = internal_client
 
     install_livekit_mock(monkeypatch, [])
 
@@ -187,3 +204,13 @@ def test_voice_internal_chat_rejects_unconnected_participant(
     )
 
     assert response.status_code == 403
+    session.add.assert_called_once()
+    session.flush.assert_awaited_once()
+    session.commit.assert_awaited_once()
+
+    audit_record = session.add.call_args.args[0]
+
+    assert audit_record.action == "voice_participant_verification_denied"
+    assert audit_record.entity_type == "voice_session"
+    assert audit_record.entity_id == TEST_ROOM
+    assert audit_record.actor_user_id is None

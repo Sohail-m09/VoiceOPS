@@ -25,15 +25,20 @@ class CheckpointNotFoundError(Exception):
     """Raised when an execution checkpoint does not exist."""
 
 
+class CheckpointAccessDeniedError(Exception):
+    """Raised when a user does not own an execution checkpoint."""
+
+
 class InvalidExecutionStateError(Exception):
     """Raised when an invalid state transition is requested."""
 
 
 @dataclass(frozen=True)
 class ExecutionCheckpoint:
-    """Stores the current state of an agent execution."""
+    """Stores the current state and owner of an agent execution."""
 
     request_id: UUID
+    user_id: UUID
     status: ExecutionStatus
     created_at: datetime
     updated_at: datetime
@@ -44,7 +49,7 @@ class ExecutionCheckpoint:
 
 
 class PauseResumeManager:
-    """Manages execution checkpoints and state transitions."""
+    """Manages execution checkpoints and owner-verified state transitions."""
 
     def __init__(self) -> None:
         self._checkpoints: dict[UUID, ExecutionCheckpoint] = {}
@@ -54,7 +59,7 @@ class PauseResumeManager:
         self,
         context: ExecutionContext,
     ) -> ExecutionCheckpoint:
-        """Register a new execution checkpoint."""
+        """Register a checkpoint owned by the context user."""
 
         request_id = context.request_id
         now = datetime.now(UTC)
@@ -67,30 +72,34 @@ class PauseResumeManager:
 
             checkpoint = ExecutionCheckpoint(
                 request_id=request_id,
+                user_id=context.user_id,
                 status=ExecutionStatus.RUNNING,
                 created_at=now,
                 updated_at=now,
             )
 
             self._checkpoints[request_id] = checkpoint
-
             return checkpoint
 
     def get(
         self,
         request_id: UUID,
+        *,
+        user_id: UUID,
     ) -> ExecutionCheckpoint:
-        """Retrieve an execution checkpoint."""
+        """Retrieve a checkpoint only for its owner."""
 
         with self._lock:
-            return self._get_checkpoint(request_id)
+            return self._get_owned_checkpoint(request_id, user_id)
 
     def pause(
         self,
         request_id: UUID,
         reason: str,
+        *,
+        user_id: UUID,
     ) -> ExecutionCheckpoint:
-        """Pause a running or resumed execution."""
+        """Pause an owned running or resumed execution."""
 
         reason = reason.strip()
 
@@ -98,7 +107,7 @@ class PauseResumeManager:
             raise ValueError("Pause reason cannot be empty.")
 
         with self._lock:
-            checkpoint = self._get_checkpoint(request_id)
+            checkpoint = self._get_owned_checkpoint(request_id, user_id)
 
             if checkpoint.status not in (
                 ExecutionStatus.RUNNING,
@@ -120,17 +129,18 @@ class PauseResumeManager:
             )
 
             self._checkpoints[request_id] = updated
-
             return updated
 
     def resume(
         self,
         request_id: UUID,
+        *,
+        user_id: UUID,
     ) -> ExecutionCheckpoint:
-        """Resume a paused execution."""
+        """Resume an owned paused execution."""
 
         with self._lock:
-            checkpoint = self._get_checkpoint(request_id)
+            checkpoint = self._get_owned_checkpoint(request_id, user_id)
 
             if checkpoint.status != ExecutionStatus.PAUSED:
                 raise InvalidExecutionStateError(
@@ -147,17 +157,18 @@ class PauseResumeManager:
             )
 
             self._checkpoints[request_id] = updated
-
             return updated
 
     def complete(
         self,
         request_id: UUID,
+        *,
+        user_id: UUID,
     ) -> ExecutionCheckpoint:
-        """Mark a running or resumed execution as completed."""
+        """Complete an owned running or resumed execution."""
 
         with self._lock:
-            checkpoint = self._get_checkpoint(request_id)
+            checkpoint = self._get_owned_checkpoint(request_id, user_id)
 
             if checkpoint.status not in (
                 ExecutionStatus.RUNNING,
@@ -178,20 +189,25 @@ class PauseResumeManager:
             )
 
             self._checkpoints[request_id] = updated
-
             return updated
 
-    def _get_checkpoint(
+    def _get_owned_checkpoint(
         self,
         request_id: UUID,
+        user_id: UUID,
     ) -> ExecutionCheckpoint:
-        """Retrieve a checkpoint while holding the manager lock."""
+        """Retrieve a checkpoint and verify its owner under the lock."""
 
         checkpoint = self._checkpoints.get(request_id)
 
         if checkpoint is None:
             raise CheckpointNotFoundError(
                 f"No checkpoint found for request '{request_id}'."
+            )
+
+        if checkpoint.user_id != user_id:
+            raise CheckpointAccessDeniedError(
+                "You are not authorized to access this execution checkpoint."
             )
 
         return checkpoint

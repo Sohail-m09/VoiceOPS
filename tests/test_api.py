@@ -1,10 +1,20 @@
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
+from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
 
-from voiceops.api.v1.dependencies import get_current_user
+import voiceops.api.v1.approvals as approvals_api
+import voiceops.api.v1.router as router_module
+from voiceops.api.v1.dependencies import get_current_user, get_db
 from voiceops.main import app
+from voiceops.services.exceptions import (
+    AuthorizationError,
+    BusinessRuleError,
+    NotFoundError,
+)
 
 client = TestClient(app)
 
@@ -47,6 +57,10 @@ def test_api_routes_are_registered():
         "/api/v1/orders/transfer",
         "/api/v1/shipments/{shipment_number}",
         "/api/v1/chat",
+        "/api/v1/approvals",
+        "/api/v1/approvals/orders/{order_id}/request",
+        "/api/v1/approvals/{approval_id}/approve",
+        "/api/v1/approvals/{approval_id}/reject",
     ]
 
     for path in expected_paths:
@@ -89,3 +103,558 @@ def test_transfer_order_rejects_non_list_items():
     )
 
     assert response.status_code == 422
+
+@pytest.fixture
+def warehouse_api_client():
+    test_user = SimpleNamespace(
+        id=UUID("00000000-0000-0000-0000-000000000001"),
+        full_name="Test Operator",
+        email="operator@voiceops.demo",
+        role="operator",
+        is_active=True,
+    )
+
+    session = SimpleNamespace(
+        scalar=AsyncMock(),
+        execute=AsyncMock(),
+        add=Mock(),
+        flush=AsyncMock(),
+        commit=AsyncMock(),
+        rollback=AsyncMock(),
+    )
+
+    async def override_get_db():
+        yield session
+
+    previous_user_override = app.dependency_overrides.get(get_current_user)
+    previous_db_override = app.dependency_overrides.get(get_db)
+
+    app.dependency_overrides[get_current_user] = lambda: test_user
+    app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        with TestClient(app) as test_client:
+            yield test_client, session, test_user
+    finally:
+        if previous_user_override is None:
+            app.dependency_overrides.pop(get_current_user, None)
+        else:
+            app.dependency_overrides[get_current_user] = previous_user_override
+
+        if previous_db_override is None:
+            app.dependency_overrides.pop(get_db, None)
+        else:
+            app.dependency_overrides[get_db] = previous_db_override
+
+
+def make_order():
+    return SimpleNamespace(
+        id=UUID("10000000-0000-0000-0000-000000000001"),
+        order_number="ORD-TEST-001",
+        source_warehouse_id=UUID("20000000-0000-0000-0000-000000000001"),
+        destination_warehouse_id=UUID("30000000-0000-0000-0000-000000000001"),
+    )
+
+
+def make_order_response():
+    now = datetime.now(UTC)
+
+    return {
+        "id": UUID("10000000-0000-0000-0000-000000000001"),
+        "order_number": "ORD-TEST-001",
+        "source_warehouse_id": UUID("20000000-0000-0000-0000-000000000001"),
+        "destination_warehouse_id": UUID("30000000-0000-0000-0000-000000000001"),
+        "status": "draft",
+        "created_at": now,
+        "items": [],
+    }
+
+
+def make_shipment():
+    now = datetime.now(UTC)
+
+    return SimpleNamespace(
+        id=UUID("40000000-0000-0000-0000-000000000001"),
+        shipment_number="SHP-TEST-001",
+        order_id=UUID("10000000-0000-0000-0000-000000000001"),
+        status="pending",
+        delivered_at=None,
+        received_at=None,
+        created_at=now,
+        updated_at=now,
+    )
+
+
+def test_order_read_denied_without_access_to_either_warehouse(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, session, _ = warehouse_api_client
+    session.scalar.return_value = make_order()
+
+    access_check = AsyncMock(return_value=False)
+    monkeypatch.setattr(
+        router_module,
+        "user_has_warehouse_access",
+        access_check,
+    )
+
+    response = client.get("/api/v1/orders/ORD-TEST-001")
+
+    assert response.status_code == 403
+    assert access_check.await_count == 2
+
+
+@pytest.mark.parametrize(
+    "access_results",
+    [
+        [True, False],
+        [False, True],
+    ],
+)
+def test_order_read_allowed_with_access_to_either_warehouse(
+    warehouse_api_client,
+    monkeypatch,
+    access_results,
+):
+    client, session, _ = warehouse_api_client
+    session.scalar.return_value = make_order()
+
+    access_check = AsyncMock(side_effect=access_results)
+    monkeypatch.setattr(
+        router_module,
+        "user_has_warehouse_access",
+        access_check,
+    )
+
+    class FakeOrderService:
+        def __init__(self, db_session):
+            self.session = db_session
+
+        async def get_order_details(self, order):
+            return make_order_response()
+
+    monkeypatch.setattr(
+        router_module,
+        "OrderService",
+        FakeOrderService,
+    )
+
+    response = client.get("/api/v1/orders/ORD-TEST-001")
+
+    assert response.status_code == 200
+    assert response.json()["order_number"] == "ORD-TEST-001"
+
+
+def test_shipment_read_denied_without_access_to_either_warehouse(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, session, _ = warehouse_api_client
+    session.scalar.return_value = make_order()
+
+    class FakeShipmentRepository:
+        def __init__(self, db_session):
+            self.session = db_session
+
+        async def get_by_shipment_number(self, shipment_number):
+            return make_shipment()
+
+    monkeypatch.setattr(
+        router_module,
+        "ShipmentRepository",
+        FakeShipmentRepository,
+    )
+
+    access_check = AsyncMock(return_value=False)
+    monkeypatch.setattr(
+        router_module,
+        "user_has_warehouse_access",
+        access_check,
+    )
+
+    response = client.get("/api/v1/shipments/SHP-TEST-001")
+
+    assert response.status_code == 403
+    assert access_check.await_count == 2
+
+
+@pytest.mark.parametrize(
+    "access_results",
+    [
+        [True, False],
+        [False, True],
+    ],
+)
+def test_shipment_read_allowed_with_access_to_either_warehouse(
+    warehouse_api_client,
+    monkeypatch,
+    access_results,
+):
+    client, session, _ = warehouse_api_client
+    session.scalar.return_value = make_order()
+
+    class FakeShipmentRepository:
+        def __init__(self, db_session):
+            self.session = db_session
+
+        async def get_by_shipment_number(self, shipment_number):
+            return make_shipment()
+
+    monkeypatch.setattr(
+        router_module,
+        "ShipmentRepository",
+        FakeShipmentRepository,
+    )
+
+    access_check = AsyncMock(side_effect=access_results)
+    monkeypatch.setattr(
+        router_module,
+        "user_has_warehouse_access",
+        access_check,
+    )
+
+    response = client.get("/api/v1/shipments/SHP-TEST-001")
+
+    assert response.status_code == 200
+    assert response.json()["shipment_number"] == "SHP-TEST-001"
+
+
+def test_transfer_creation_denied_without_source_warehouse_access(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, session, _ = warehouse_api_client
+
+    access_check = AsyncMock(return_value=False)
+    monkeypatch.setattr(
+        router_module,
+        "user_has_warehouse_access",
+        access_check,
+    )
+
+    response = client.post(
+        "/api/v1/orders/transfer",
+        json={
+            "source_warehouse_id": "20000000-0000-0000-0000-000000000001",
+            "destination_warehouse_id": "30000000-0000-0000-0000-000000000001",
+            "items": [
+                {
+                    "product_id": "50000000-0000-0000-0000-000000000001",
+                    "quantity_ordered": 5,
+                }
+            ],
+        },
+    )
+
+    assert response.status_code == 403
+    session.add.assert_called_once()
+
+
+def test_admin_can_read_order_without_warehouse_assignment(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, session, test_user = warehouse_api_client
+    test_user.role = "admin"
+    session.scalar.return_value = make_order()
+
+    class FakeOrderService:
+        def __init__(self, db_session):
+            self.session = db_session
+
+        async def get_order_details(self, order):
+            return make_order_response()
+
+    monkeypatch.setattr(
+        router_module,
+        "OrderService",
+        FakeOrderService,
+    )
+
+    response = client.get("/api/v1/orders/ORD-TEST-001")
+
+    assert response.status_code == 200
+    assert response.json()["order_number"] == "ORD-TEST-001"
+
+def make_approval_response():
+    now = datetime.now(UTC)
+
+    return {
+        "id": UUID("60000000-0000-0000-0000-000000000001"),
+        "action_type": "order_approval",
+        "status": "pending",
+        "order_id": UUID("10000000-0000-0000-0000-000000000001"),
+        "warehouse_id": UUID("20000000-0000-0000-0000-000000000001"),
+        "requested_by": UUID("00000000-0000-0000-0000-000000000001"),
+        "decided_by": None,
+        "decision_reason": None,
+        "failure_reason": None,
+        "result_reference": None,
+        "created_at": now,
+        "expires_at": now + timedelta(hours=24),
+        "decided_at": None,
+        "executed_at": None,
+    }
+
+
+def test_request_approval_returns_created_response(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, _, test_user = warehouse_api_client
+    expected = make_approval_response()
+
+    request_mock = AsyncMock(return_value=expected)
+    monkeypatch.setattr(
+        approvals_api,
+        "request_order_approval",
+        request_mock,
+    )
+
+    response = client.post(
+        "/api/v1/approvals/orders/10000000-0000-0000-0000-000000000001/request"
+    )
+
+    assert response.status_code == 201
+    assert response.json()["status"] == "pending"
+
+    request_mock.assert_awaited_once()
+    assert request_mock.await_args.kwargs["requester_id"] == test_user.id
+    assert request_mock.await_args.kwargs["requester_role"] == test_user.role
+
+
+@pytest.mark.parametrize(
+    ("service_exception", "expected_status"),
+    [
+        (NotFoundError("Order not found"), 404),
+        (AuthorizationError("Warehouse access denied"), 403),
+        (BusinessRuleError("Approval request already exists"), 409),
+    ],
+)
+def test_request_approval_translates_service_errors(
+    warehouse_api_client,
+    monkeypatch,
+    service_exception,
+    expected_status,
+):
+    client, _, _ = warehouse_api_client
+
+    request_mock = AsyncMock(side_effect=service_exception)
+    monkeypatch.setattr(
+        approvals_api,
+        "request_order_approval",
+        request_mock,
+    )
+
+    response = client.post(
+        "/api/v1/approvals/orders/10000000-0000-0000-0000-000000000001/request"
+    )
+
+    assert response.status_code == expected_status
+
+
+def test_list_approvals_returns_results_and_passes_pagination(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, _, test_user = warehouse_api_client
+
+    list_mock = AsyncMock(return_value=[make_approval_response()])
+    monkeypatch.setattr(
+        approvals_api,
+        "list_approvals",
+        list_mock,
+    )
+
+    response = client.get("/api/v1/approvals?limit=20&offset=10")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["status"] == "pending"
+
+    list_mock.assert_awaited_once()
+    assert list_mock.await_args.kwargs["user_id"] == test_user.id
+    assert list_mock.await_args.kwargs["user_role"] == test_user.role
+    assert list_mock.await_args.kwargs["limit"] == 20
+    assert list_mock.await_args.kwargs["offset"] == 10
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "?limit=0",
+        "?limit=101",
+        "?offset=-1",
+    ],
+)
+def test_list_approvals_rejects_invalid_pagination(
+    warehouse_api_client,
+    monkeypatch,
+    query,
+):
+    client, _, _ = warehouse_api_client
+
+    list_mock = AsyncMock(return_value=[])
+    monkeypatch.setattr(
+        approvals_api,
+        "list_approvals",
+        list_mock,
+    )
+
+    response = client.get(f"/api/v1/approvals{query}")
+
+    assert response.status_code == 422
+    list_mock.assert_not_awaited()
+
+
+def test_approve_request_returns_executed_approval(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, _, test_user = warehouse_api_client
+
+    expected = make_approval_response()
+    expected["status"] = "executed"
+    expected["decided_by"] = test_user.id
+    expected["decided_at"] = datetime.now(UTC)
+    expected["executed_at"] = datetime.now(UTC)
+    expected["result_reference"] = "ORD-TEST-001"
+
+    approve_mock = AsyncMock(return_value=expected)
+    monkeypatch.setattr(
+        approvals_api,
+        "approve_order",
+        approve_mock,
+    )
+
+    response = client.post(
+        "/api/v1/approvals/60000000-0000-0000-0000-000000000001/approve"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "executed"
+
+    approve_mock.assert_awaited_once()
+    assert approve_mock.await_args.kwargs["approver_id"] == test_user.id
+    assert approve_mock.await_args.kwargs["approver_role"] == test_user.role
+
+
+@pytest.mark.parametrize(
+    ("service_exception", "expected_status"),
+    [
+        (NotFoundError("Approval not found"), 404),
+        (AuthorizationError("Self-approval is prohibited"), 403),
+        (BusinessRuleError("Approval is no longer pending"), 409),
+    ],
+)
+def test_approve_request_translates_service_errors(
+    warehouse_api_client,
+    monkeypatch,
+    service_exception,
+    expected_status,
+):
+    client, _, _ = warehouse_api_client
+
+    approve_mock = AsyncMock(side_effect=service_exception)
+    monkeypatch.setattr(
+        approvals_api,
+        "approve_order",
+        approve_mock,
+    )
+
+    response = client.post(
+        "/api/v1/approvals/60000000-0000-0000-0000-000000000001/approve"
+    )
+
+    assert response.status_code == expected_status
+
+
+def test_reject_request_returns_rejected_approval(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, _, test_user = warehouse_api_client
+
+    expected = make_approval_response()
+    expected["status"] = "rejected"
+    expected["decided_by"] = test_user.id
+    expected["decision_reason"] = "Stock discrepancy requires investigation."
+    expected["decided_at"] = datetime.now(UTC)
+
+    reject_mock = AsyncMock(return_value=expected)
+    monkeypatch.setattr(
+        approvals_api,
+        "reject_order",
+        reject_mock,
+    )
+
+    response = client.post(
+        "/api/v1/approvals/60000000-0000-0000-0000-000000000001/reject",
+        json={"reason": "Stock discrepancy requires investigation."},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "rejected"
+
+    reject_mock.assert_awaited_once()
+    assert reject_mock.await_args.kwargs["approver_id"] == test_user.id
+    assert reject_mock.await_args.kwargs["approver_role"] == test_user.role
+    assert (
+        reject_mock.await_args.kwargs["reason"]
+        == "Stock discrepancy requires investigation."
+    )
+
+
+def test_reject_request_translates_service_errors(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, _, _ = warehouse_api_client
+
+    reject_mock = AsyncMock(
+        side_effect=AuthorizationError("Self-approval is prohibited")
+    )
+    monkeypatch.setattr(
+        approvals_api,
+        "reject_order",
+        reject_mock,
+    )
+
+    response = client.post(
+        "/api/v1/approvals/60000000-0000-0000-0000-000000000001/reject",
+        json={"reason": "Invalid transfer request."},
+    )
+
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"reason": ""},
+        {"reason": "x" * 501},
+    ],
+)
+def test_reject_request_validates_reason(
+    warehouse_api_client,
+    monkeypatch,
+    payload,
+):
+    client, _, _ = warehouse_api_client
+
+    reject_mock = AsyncMock(return_value=make_approval_response())
+    monkeypatch.setattr(
+        approvals_api,
+        "reject_order",
+        reject_mock,
+    )
+
+    response = client.post(
+        "/api/v1/approvals/60000000-0000-0000-0000-000000000001/reject",
+        json=payload,
+    )
+
+    assert response.status_code == 422
+    reject_mock.assert_not_awaited()
