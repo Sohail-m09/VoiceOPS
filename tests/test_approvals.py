@@ -1,4 +1,3 @@
-
 import asyncio
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -813,3 +812,141 @@ def test_reject_order_returns_code_for_non_pending_status(monkeypatch):
         )
 
     assert error.value.code == "status_not_pending"
+
+
+# F6 regression coverage: duplicate decisions, missing references, and list scoping.
+
+
+def test_approve_order_rejects_approval_already_rejected():
+    approval = make_approval(status="rejected")
+    session = FakeSession([approval])
+
+    with pytest.raises(BusinessRuleError) as error:
+        asyncio.run(
+            approve_order(
+                session,
+                approval_id=approval.id,
+                approver_id=uuid4(),
+                approver_role="admin",
+            )
+        )
+
+    assert error.value.code == "status_not_pending"
+    assert "rejected" in str(error.value)
+
+
+def test_reject_order_rejects_approval_already_executed():
+    approval = make_approval(status="executed")
+    session = FakeSession([approval])
+
+    with pytest.raises(BusinessRuleError) as error:
+        asyncio.run(
+            reject_order(
+                session,
+                approval_id=approval.id,
+                approver_id=uuid4(),
+                approver_role="admin",
+                reason="Duplicate decision.",
+            )
+        )
+
+    assert error.value.code == "already_executed"
+    assert "executed" in str(error.value)
+
+
+@pytest.mark.parametrize("operation", ["approve", "reject"])
+def test_decision_returns_not_found_for_unknown_approval_id(operation):
+    session = FakeSession([None])
+    approval_id = uuid4()
+    actor_id = uuid4()
+
+    with pytest.raises(NotFoundError, match="Approval request not found"):
+        if operation == "approve":
+            asyncio.run(
+                approve_order(
+                    session,
+                    approval_id=approval_id,
+                    approver_id=actor_id,
+                    approver_role="admin",
+                )
+            )
+        else:
+            asyncio.run(
+                reject_order(
+                    session,
+                    approval_id=approval_id,
+                    approver_id=actor_id,
+                    approver_role="admin",
+                    reason="Not approved.",
+                )
+            )
+
+    session.scalar.assert_awaited_once()
+    session.flush.assert_not_awaited()
+
+
+def _scalar_result(values):
+    return SimpleNamespace(
+        scalars=MagicMock(
+            return_value=SimpleNamespace(
+                all=MagicMock(return_value=values)
+            )
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("role", "expected_result_count", "expected_where"),
+    [
+        ("admin", 2, None),
+        ("warehouse_manager", 1, ("requested_by", "warehouse_id")),
+        ("operator", 1, ("requested_by",)),
+        ("analyst", 0, ("id IS NULL",)),
+    ],
+)
+def test_list_approvals_applies_role_visibility_scope(
+    role,
+    expected_result_count,
+    expected_where,
+):
+    user_id = uuid4()
+    warehouse_id = uuid4()
+    visible_approvals = [make_approval(), make_approval()]
+
+    session = FakeSession()
+    if role == "warehouse_manager":
+        session.execute.side_effect = [
+            _scalar_result([warehouse_id]),
+            _scalar_result(visible_approvals[:1]),
+        ]
+    else:
+        session.execute.return_value = _scalar_result(
+            visible_approvals if role == "admin" else (
+                visible_approvals[:1] if role == "operator" else []
+            )
+        )
+
+    result = asyncio.run(
+        approvals.list_approvals(
+            session,
+            user_id=user_id,
+            user_role=role,
+            limit=25,
+            offset=5,
+            expire_overdue=False,
+        )
+    )
+
+    assert len(result) == expected_result_count
+
+    final_statement = session.execute.await_args_list[-1].args[0]
+    statement_text = str(final_statement)
+
+    if expected_where is None:
+        assert "WHERE" not in statement_text
+    else:
+        for fragment in expected_where:
+            assert fragment in statement_text
+
+    assert "LIMIT" in statement_text
+    assert "OFFSET" in statement_text
