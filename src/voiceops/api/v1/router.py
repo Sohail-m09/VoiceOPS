@@ -484,7 +484,9 @@ async def get_order(
         order.destination_warehouse_id,
     )
 
-    if not source_access and not destination_access:
+    # Match the agent-tool policy: users must be assigned to both
+    # the source and destination warehouses. Admins bypass both checks.
+    if not source_access or not destination_access:
         await record_access_denial(
             session,
             actor_user_id=current_user.id,
@@ -638,7 +640,9 @@ async def get_shipment(
         order.destination_warehouse_id,
     )
 
-    if not source_access and not destination_access:
+    # Match the agent-tool policy: users must be assigned to both
+    # the source and destination warehouses. Admins bypass both checks.
+    if not source_access or not destination_access:
         await record_access_denial(
             session,
             actor_user_id=current_user.id,

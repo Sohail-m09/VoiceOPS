@@ -188,14 +188,23 @@ def make_shipment():
     )
 
 
-def test_order_read_denied_without_access_to_either_warehouse(
+@pytest.mark.parametrize(
+    "access_results",
+    [
+        [False, False],
+        [True, False],
+        [False, True],
+    ],
+)
+def test_order_read_denied_without_access_to_both_warehouses(
     warehouse_api_client,
     monkeypatch,
+    access_results,
 ):
     client, session, _ = warehouse_api_client
     session.scalar.return_value = make_order()
 
-    access_check = AsyncMock(return_value=False)
+    access_check = AsyncMock(side_effect=access_results)
     monkeypatch.setattr(
         router_module,
         "user_has_warehouse_access",
@@ -206,16 +215,19 @@ def test_order_read_denied_without_access_to_either_warehouse(
 
     assert response.status_code == 403
     assert access_check.await_count == 2
+    audit_record = session.add.call_args.args[0]
+    assert audit_record.action == "order_read_denied"
+    assert audit_record.entity_type == "order"
+    session.commit.assert_awaited_once()
 
 
 @pytest.mark.parametrize(
     "access_results",
     [
-        [True, False],
-        [False, True],
+        [True, True],
     ],
 )
-def test_order_read_allowed_with_access_to_either_warehouse(
+def test_order_read_allowed_with_access_to_both_warehouses(
     warehouse_api_client,
     monkeypatch,
     access_results,
@@ -249,9 +261,18 @@ def test_order_read_allowed_with_access_to_either_warehouse(
     assert response.json()["order_number"] == "ORD-TEST-001"
 
 
-def test_shipment_read_denied_without_access_to_either_warehouse(
+@pytest.mark.parametrize(
+    "access_results",
+    [
+        [False, False],
+        [True, False],
+        [False, True],
+    ],
+)
+def test_shipment_read_denied_without_access_to_both_warehouses(
     warehouse_api_client,
     monkeypatch,
+    access_results,
 ):
     client, session, _ = warehouse_api_client
     session.scalar.return_value = make_order()
@@ -269,7 +290,7 @@ def test_shipment_read_denied_without_access_to_either_warehouse(
         FakeShipmentRepository,
     )
 
-    access_check = AsyncMock(return_value=False)
+    access_check = AsyncMock(side_effect=access_results)
     monkeypatch.setattr(
         router_module,
         "user_has_warehouse_access",
@@ -280,16 +301,19 @@ def test_shipment_read_denied_without_access_to_either_warehouse(
 
     assert response.status_code == 403
     assert access_check.await_count == 2
+    audit_record = session.add.call_args.args[0]
+    assert audit_record.action == "shipment_read_denied"
+    assert audit_record.entity_type == "shipment"
+    session.commit.assert_awaited_once()
 
 
 @pytest.mark.parametrize(
     "access_results",
     [
-        [True, False],
-        [False, True],
+        [True, True],
     ],
 )
-def test_shipment_read_allowed_with_access_to_either_warehouse(
+def test_shipment_read_allowed_with_access_to_both_warehouses(
     warehouse_api_client,
     monkeypatch,
     access_results,
@@ -379,6 +403,34 @@ def test_admin_can_read_order_without_warehouse_assignment(
 
     assert response.status_code == 200
     assert response.json()["order_number"] == "ORD-TEST-001"
+
+
+def test_admin_can_read_shipment_without_warehouse_assignment(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, session, test_user = warehouse_api_client
+    test_user.role = "admin"
+    session.scalar.return_value = make_order()
+
+    class FakeShipmentRepository:
+        def __init__(self, db_session):
+            self.session = db_session
+
+        async def get_by_shipment_number(self, shipment_number):
+            return make_shipment()
+
+    monkeypatch.setattr(
+        router_module,
+        "ShipmentRepository",
+        FakeShipmentRepository,
+    )
+
+    response = client.get("/api/v1/shipments/SHP-TEST-001")
+
+    assert response.status_code == 200
+    assert response.json()["shipment_number"] == "SHP-TEST-001"
+
 
 def make_approval_response():
     now = datetime.now(UTC)
