@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from voiceops.api.v1.dependencies import get_current_user, get_db
+from voiceops.api.v1.dependencies import get_current_user, get_db, require_roles
 from voiceops.schemas.approvals import ApprovalRejectRequest, ApprovalResponse
 from voiceops.services.approvals import (
     approve_order,
@@ -54,6 +54,9 @@ def raise_approval_http_error(exc: Exception) -> None:
     "/orders/{order_id}/request",
     response_model=ApprovalResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[
+        Depends(require_roles("admin", "warehouse_manager", "operator"))
+    ],
 )
 async def submit_order_for_approval(
     order_id: UUID,
@@ -93,6 +96,7 @@ async def get_approvals(
 @approvals_router.post(
     "/{approval_id}/approve",
     response_model=ApprovalResponse,
+    dependencies=[Depends(require_roles("admin", "warehouse_manager"))],
 )
 async def approve_approval_request(
     approval_id: UUID,
@@ -113,6 +117,7 @@ async def approve_approval_request(
 @approvals_router.post(
     "/{approval_id}/reject",
     response_model=ApprovalResponse,
+    dependencies=[Depends(require_roles("admin", "warehouse_manager"))],
 )
 async def reject_approval_request(
     approval_id: UUID,

@@ -22,6 +22,7 @@ from voiceops.services.exceptions import (
 APPROVAL_EXPIRY_HOURS = 24
 APPROVAL_DECISION_ROLES = ("admin", "warehouse_manager")
 OPEN_APPROVAL_STATUSES = ("pending", "approved")
+REQUEST_ROLES = ("admin", "warehouse_manager", "operator")
 
 
 async def has_warehouse_access(
@@ -118,6 +119,10 @@ async def request_order_approval(
 
     try:
         async with session.begin():
+            if requester_role not in REQUEST_ROLES:
+                raise AuthorizationError(
+                    "Only admins, warehouse managers, or operators can request approval."
+                )
             order = await session.scalar(
                 select(Order)
                 .where(Order.id == order_id)

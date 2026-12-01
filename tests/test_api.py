@@ -105,12 +105,13 @@ def test_transfer_order_rejects_non_list_items():
     assert response.status_code == 422
 
 @pytest.fixture
-def warehouse_api_client():
+def warehouse_api_client(request):
+    role = getattr(request, "param", "operator")
     test_user = SimpleNamespace(
         id=UUID("00000000-0000-0000-0000-000000000001"),
         full_name="Test Operator",
         email="operator@voiceops.demo",
-        role="operator",
+        role=role,
         is_active=True,
     )
 
@@ -507,7 +508,11 @@ def test_list_approvals_rejects_invalid_pagination(
     assert response.status_code == 422
     list_mock.assert_not_awaited()
 
-
+@pytest.mark.parametrize(
+    "warehouse_api_client",
+    ["admin"],
+    indirect=True,
+)
 def test_approve_request_returns_executed_approval(
     warehouse_api_client,
     monkeypatch,
@@ -539,7 +544,11 @@ def test_approve_request_returns_executed_approval(
     assert approve_mock.await_args.kwargs["approver_id"] == test_user.id
     assert approve_mock.await_args.kwargs["approver_role"] == test_user.role
 
-
+@pytest.mark.parametrize(
+    "warehouse_api_client",
+    ["admin"],
+    indirect=True,
+)
 @pytest.mark.parametrize(
     ("service_exception", "expected_status"),
     [
@@ -569,7 +578,11 @@ def test_approve_request_translates_service_errors(
 
     assert response.status_code == expected_status
 
-
+@pytest.mark.parametrize(
+    "warehouse_api_client",
+    ["admin"],
+    indirect=True,
+)
 def test_reject_request_returns_rejected_approval(
     warehouse_api_client,
     monkeypatch,
@@ -605,7 +618,11 @@ def test_reject_request_returns_rejected_approval(
         == "Stock discrepancy requires investigation."
     )
 
-
+@pytest.mark.parametrize(
+    "warehouse_api_client",
+    ["admin"],
+    indirect=True,
+)
 def test_reject_request_translates_service_errors(
     warehouse_api_client,
     monkeypatch,
@@ -637,6 +654,11 @@ def test_reject_request_translates_service_errors(
         {"reason": "x" * 501},
     ],
 )
+@pytest.mark.parametrize(
+    "warehouse_api_client",
+    ["admin"],
+    indirect=True,
+)
 def test_reject_request_validates_reason(
     warehouse_api_client,
     monkeypatch,
@@ -658,3 +680,61 @@ def test_reject_request_validates_reason(
 
     assert response.status_code == 422
     reject_mock.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "warehouse_api_client",
+    ["operator", "warehouse_manager", "admin"],
+    indirect=True,
+)
+def test_supported_roles_can_request_approval(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, _, _ = warehouse_api_client
+
+    request_mock = AsyncMock(return_value=make_approval_response())
+    monkeypatch.setattr(
+        approvals_api,
+        "request_order_approval",
+        request_mock,
+    )
+
+    response = client.post(
+        "/api/v1/approvals/orders/"
+        "10000000-0000-0000-0000-000000000001/request"
+    )
+
+    assert response.status_code == 201
+    request_mock.assert_awaited_once()
+
+@pytest.mark.parametrize(
+    "warehouse_api_client",
+    ["analyst"],
+    indirect=True,
+)
+def test_analyst_cannot_request_approval_and_denial_is_audited(
+    warehouse_api_client,
+    monkeypatch,
+):
+    client, session, _ = warehouse_api_client
+
+    request_mock = AsyncMock(return_value=make_approval_response())
+    monkeypatch.setattr(
+        approvals_api,
+        "request_order_approval",
+        request_mock,
+    )
+
+    response = client.post(
+        "/api/v1/approvals/orders/"
+        "10000000-0000-0000-0000-000000000001/request"
+    )
+
+    assert response.status_code == 403
+    request_mock.assert_not_awaited()
+
+    session.commit.assert_awaited_once()
+
+    audit_record = session.add.call_args.args[0]
+    assert audit_record.action == "authorization_denied"

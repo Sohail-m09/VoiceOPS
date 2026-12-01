@@ -538,3 +538,23 @@ def test_reject_order_marks_expired_request_and_audits(audit_mock):
     assert result.status == "expired"
     assert result.decided_by == approver_id
     audit_mock.assert_awaited_once()
+
+
+def test_request_order_approval_rejects_analyst_role():
+    session = FakeSession()
+
+    with pytest.raises(
+        AuthorizationError,
+        match="Only admins, warehouse managers, or operators",
+    ):
+        asyncio.run(
+            request_order_approval(
+                session,
+                order_id=uuid4(),
+                requester_id=uuid4(),
+                requester_role="analyst",
+            )
+        )
+
+    session.scalar.assert_not_awaited()
+    session.add.assert_not_called()

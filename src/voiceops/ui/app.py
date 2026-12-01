@@ -4,6 +4,8 @@ from pathlib import Path
 import requests
 import streamlit as st
 
+from voiceops.ui.approval_messages import approval_outcome_message
+
 DEFAULT_API_URL = "http://localhost:8000/api/v1"
 
 LIVEKIT_FRONTEND_DIR = Path(__file__).parent / "livekit_frontend"
@@ -76,7 +78,6 @@ livekit_voice_component = st.components.v2.component(
 
 def initialize_session_state() -> None:
     """Initialize chat and authentication state."""
-
     defaults = {
         "messages": [
             {
@@ -93,6 +94,7 @@ def initialize_session_state() -> None:
         "user": None,
         "conversation_id": None,
         "livekit_credentials": None,
+        "approval_decision_notice": None,
     }
 
     for key, value in defaults.items():
@@ -232,7 +234,18 @@ def submit_approval_decision(
         )
         response.raise_for_status()
 
-        st.success(f"Approval successfully {action}ed.")
+        result = response.json()
+
+        message_type, message = approval_outcome_message(
+            result.get("status", "unknown"),
+            result.get("failure_reason"),
+        )
+
+        st.session_state.approval_decision_notice = {
+            "type": message_type,
+            "message": message,
+        }
+
         st.rerun()
 
     except requests.HTTPError as exc:
@@ -263,6 +276,21 @@ def render_approvals(api_url: str) -> None:
     can_decide = role in {"admin", "warehouse_manager"}
 
     st.subheader("Approval Center")
+
+    notice = st.session_state.approval_decision_notice
+
+    if notice:
+        message_type = notice["type"]
+        message = notice["message"]
+
+        if message_type == "success":
+            st.success(message)
+        elif message_type == "warning":
+            st.warning(message)
+        else:
+            st.info(message)
+
+        st.session_state.approval_decision_notice = None
 
     if st.button("Refresh approvals", key="refresh_approvals"):
         st.rerun()
