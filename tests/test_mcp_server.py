@@ -101,3 +101,37 @@ def test_escalation_tool_is_registered() -> None:
             assert "prepare_escalation_draft" in tool_names
 
     asyncio.run(check_tool())
+
+
+def test_mcp_exposes_only_allowlisted_read_tools_and_no_approval_mutations() -> None:
+    async def check_tools() -> None:
+        context = ExecutionContext(
+            user_id=uuid4(),
+            user_role="admin",
+            request_text="Check approval statuses",
+        )
+
+        server = create_mcp_server(context)
+
+        async with Client(server) as client:
+            tools = await client.list_tools()
+            tool_names = {tool.name for tool in tools}
+
+            assert "get_approval_statuses" in tool_names
+            assert not {
+                "request_order_approval",
+                "approve_approval_request",
+                "reject_approval_request",
+                "cancel_approval_request",
+                "execute_approval",
+            }.intersection(tool_names)
+
+            assert tool_names == {
+                "get_inventory_stock",
+                "get_order_details",
+                "get_shipment_details",
+                "get_approval_statuses",
+                "prepare_escalation_draft",
+            }
+
+    asyncio.run(check_tools())

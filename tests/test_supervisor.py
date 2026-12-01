@@ -154,3 +154,21 @@ def test_natural_language_procedural_questions_route_to_knowledge(
 
     assert intent == "knowledge"
     assert agents == ["knowledge"]
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "What is the status of my approval requests?",
+        "Are there any pending approvals?",
+        "Has my transfer order approval been executed?",
+    ],
+)
+def test_approval_status_requests_route_to_approvals_agent(
+    supervisor,
+    request_text,
+):
+    intent, agents = supervisor.classify_request(request_text)
+
+    assert intent == "approvals"
+    assert agents == ["approvals"]

@@ -1,5 +1,9 @@
 from fastmcp import Client
 
+from voiceops.agents.approvals_tools import (
+    APPROVALS_TOOL_NAME,
+    ApprovalStatusToolArguments,
+)
 from voiceops.agents.escalation_tools import (
     ESCALATION_TOOL_NAME,
     EscalationToolArguments,
@@ -68,6 +72,13 @@ def create_mcp_tool_executor(
             {"shipment_number": shipment_number},
         )
 
+    async def approvals_handler():
+        return await call_mcp_tool(
+            client,
+            APPROVALS_TOOL_NAME,
+            {},
+        )
+
     async def escalation_handler(
         *,
         issue_summary: str,
@@ -115,6 +126,15 @@ def create_mcp_tool_executor(
 
     registry.register(
         ToolDefinition(
+            name=APPROVALS_TOOL_NAME,
+            description="Read approval statuses through the MCP server.",
+            args_schema=ApprovalStatusToolArguments,
+            handler=approvals_handler,
+        )
+    )
+
+    registry.register(
+        ToolDefinition(
             name=ESCALATION_TOOL_NAME,
             description="Prepare an escalation draft through the MCP server.",
             args_schema=EscalationToolArguments,
@@ -130,6 +150,7 @@ def create_mcp_tool_executor(
         INVENTORY_TOOL_NAME,
         ORDER_TOOL_NAME,
         SHIPMENT_TOOL_NAME,
+        APPROVALS_TOOL_NAME,
         ESCALATION_TOOL_NAME,
     ):
         policy_engine.register_policy(

@@ -48,6 +48,7 @@ def test_initial_state_has_empty_agent_results():
     assert state["inventory_result"] is None
     assert state["order_result"] is None
     assert state["shipment_result"] is None
+    assert state["approvals_result"] is None
 
 
 def test_initial_state_has_empty_shared_collections():

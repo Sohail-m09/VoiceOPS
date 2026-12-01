@@ -124,6 +124,14 @@ class SupervisorAgent:
         if not normalized_text:
             return "unknown", []
 
+        # Approval-related requests are handled by a dedicated read-only
+        # specialist. It never performs approval mutations.
+        if self._contains_keyword(
+            normalized_text,
+            {"approval", "approvals"},
+        ):
+            return "approvals", ["approvals"]
+
         selected_agents: list[AgentName] = []
 
         has_explicit_knowledge = self._contains_keyword(

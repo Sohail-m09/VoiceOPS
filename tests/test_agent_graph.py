@@ -92,6 +92,7 @@ def create_test_graph(
         order_agent=FakeAgent("order", tracker),
         shipment_agent=FakeAgent("shipment", tracker),
         knowledge_agent=FakeAgent("knowledge", tracker),
+        approvals_agent=FakeAgent("approvals", tracker),
     )
 
 
@@ -271,3 +272,18 @@ async def test_inventory_and_knowledge_agents_run_together():
     assert result["knowledge_result"]["status"] == "success"
     assert len(result["final_result"]["agent_results"]) == 2
     assert len(result["final_result"]["evidence"]) == 2
+
+
+@pytest.mark.asyncio
+async def test_approval_status_request_routes_to_read_only_approvals_agent():
+    graph = create_test_graph()
+    state = create_initial_state(
+        create_test_context("What is the status of my approval requests?")
+    )
+
+    result = await run_graph(graph, state)
+
+    assert result["intent"] == "approvals"
+    assert result["selected_agents"] == ["approvals"]
+    assert result["approvals_result"]["status"] == "success"
+    assert result["final_result"]["agent_results"][0]["agent"] == "approvals"

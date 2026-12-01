@@ -202,3 +202,9 @@ def test_missing_agent_result_is_handled_safely():
     assert result["status"] == "partial"
     assert result["agent_results"][0]["status"] == "failed"
     assert result["agent_results"][1]["status"] == "success"
+
+
+def test_approval_agent_result_is_included_in_consolidated_response():
+    from voiceops.agents.response import RESULT_KEYS
+
+    assert RESULT_KEYS["approvals"] == "approvals_result"

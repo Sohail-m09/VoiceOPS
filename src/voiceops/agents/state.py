@@ -9,6 +9,7 @@ AgentName = Literal[
     "order",
     "shipment",
     "knowledge",
+    "approvals",
 ]
 
 RequestIntent = Literal[
@@ -16,6 +17,7 @@ RequestIntent = Literal[
     "order",
     "shipment",
     "knowledge",
+    "approvals",
     "mixed",
     "unknown",
 ]
@@ -58,6 +60,7 @@ class VoiceOpsState(TypedDict, total=False):
     order_result: AgentResult | None
     shipment_result: AgentResult | None
     knowledge_result: AgentResult | None
+    approvals_result: AgentResult | None
 
     completed_agents: Annotated[list[AgentName], operator.add]
     evidence: Annotated[list[EvidenceItem], operator.add]
@@ -96,6 +99,7 @@ def create_initial_state(
         "order_result": None,
         "shipment_result": None,
         "knowledge_result": None,
+        "approvals_result": None,
         "completed_agents": [],
         "evidence": [],
         "errors": [],

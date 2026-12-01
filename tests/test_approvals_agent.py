@@ -1,0 +1,246 @@
+from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+
+from voiceops.agents.approvals import ApprovalsAgent
+from voiceops.agents.approvals_tools import (
+    APPROVALS_TOOL_NAME,
+    ApprovalStatusToolArguments,
+    _get_approval_statuses,
+)
+from voiceops.harness.context_manager import ExecutionContext
+
+
+def make_approval(status: str, **overrides):
+    now = datetime.now(UTC)
+    values = {
+        "id": uuid4(),
+        "order_id": uuid4(),
+        "request_payload": {"order_number": "TRF-TEST-001"},
+        "status": status,
+        "created_at": now,
+        "expires_at": now + timedelta(hours=1),
+        "decided_at": None,
+        "executed_at": None,
+        "decision_reason": None,
+        "failure_reason": None,
+    }
+    values.update(overrides)
+    return SimpleNamespace(**values)
+
+
+class FakeSessionContext:
+    async def __aenter__(self):
+        return object()
+
+    async def __aexit__(self, exc_type, exc, traceback):
+        return False
+
+
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [
+        ("pending", "awaiting approval — NOT executed yet"),
+        ("executed", "approved and executed"),
+        ("approved", "approved, but execution is not yet confirmed"),
+        ("rejected", "rejected"),
+        ("cancelled", "cancelled"),
+        ("expired", "expired; nothing was executed"),
+        ("failed", "approval execution failed"),
+    ],
+)
+def test_approval_status_wording_never_overstates_execution(status, expected):
+    text = ApprovalsAgent._status_text(
+        {
+            "status": status,
+            "order_number": "TRF-TEST-001",
+            "approval_id": str(uuid4()),
+        }
+    )
+
+    assert expected in text
+
+
+def test_rejected_and_failed_statuses_include_reason():
+    rejected = ApprovalsAgent._status_text(
+        {
+            "status": "rejected",
+            "order_number": "TRF-TEST-001",
+            "decision_reason": "Incorrect quantities",
+        }
+    )
+    failed = ApprovalsAgent._status_text(
+        {
+            "status": "failed",
+            "order_number": "TRF-TEST-001",
+            "failure_reason": "Order snapshot changed",
+        }
+    )
+
+    assert "Incorrect quantities" in rejected
+    assert "Order snapshot changed" in failed
+
+
+@pytest.mark.asyncio
+async def test_approval_tool_uses_trusted_context_for_user_scope(monkeypatch):
+    from voiceops.agents import approvals_tools
+
+    user_id = uuid4()
+    context = ExecutionContext(
+        user_id=user_id,
+        user_role="operator",
+        request_text="Show my approval statuses",
+    )
+    approval = make_approval("pending")
+    captured = {}
+
+    async def fake_list_approvals(
+        session,
+        *,
+        user_id,
+        user_role,
+        limit,
+        offset,
+        expire_overdue,
+    ):
+        captured.update(
+            user_id=user_id,
+            user_role=user_role,
+            limit=limit,
+            offset=offset,
+            expire_overdue=expire_overdue,
+        )
+        return [approval]
+
+    monkeypatch.setattr(approvals_tools, "list_approvals", fake_list_approvals)
+
+    result = await _get_approval_statuses(
+        context=context,
+        session_factory=FakeSessionContext,
+    )
+
+    assert captured == {
+        "user_id": user_id,
+        "user_role": "operator",
+        "limit": 100,
+        "offset": 0,
+        "expire_overdue": False,
+    }
+    assert result["count"] == 1
+    assert result["approvals"][0]["status"] == "pending"
+    assert result["approvals"][0]["order_number"] == "TRF-TEST-001"
+
+
+def test_approval_status_tool_rejects_user_supplied_scope():
+    with pytest.raises(ValueError):
+        ApprovalStatusToolArguments.model_validate(
+            {"user_id": str(uuid4()), "warehouse_id": str(uuid4())}
+        )
+
+
+def test_approval_status_tool_name_is_read_only():
+    assert APPROVALS_TOOL_NAME == "get_approval_statuses"
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "Please approve this approval request.",
+        "Reject my approval request.",
+        "Cancel the pending approval.",
+        "Create an approval for order TRF-TEST-001.",
+    ],
+)
+@pytest.mark.asyncio
+async def test_chat_agent_never_performs_approval_mutations(request_text):
+    class NeverCallExecutor:
+        async def execute(self, **kwargs):
+            raise AssertionError("Approval mutation/read tool must not be called.")
+
+    agent = ApprovalsAgent(tool_executor=NeverCallExecutor())
+    state = {
+        "request_text": request_text,
+        "resolved_request": request_text,
+        # Deliberately no execution context: mutation intent must be declined
+        # before any database or tool operation is attempted.
+    }
+
+    result = await agent.run(state)
+
+    assert result["approvals_result"]["status"] == "success"
+    assert "I can only read approval statuses" in result["approvals_result"]["summary"]
+    assert result["approvals_result"]["data"]["read_only"] is True
+
+
+@pytest.mark.asyncio
+async def test_empty_approval_list_has_clear_response(monkeypatch):
+    from voiceops.agents import approvals_tools
+
+    context = ExecutionContext(
+        user_id=uuid4(),
+        user_role="operator",
+        request_text="Show my approval statuses",
+    )
+
+    async def empty_list(*args, **kwargs):
+        return []
+
+    monkeypatch.setattr(approvals_tools, "list_approvals", empty_list)
+
+    class ExecutorSession:
+        async def __aenter__(self):
+            return object()
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+    agent = ApprovalsAgent()
+    # Inject an executor whose handler uses the same trusted context and fake
+    # session factory through the underlying tool factory.
+    from voiceops.agents.approvals_tools import create_approvals_executor
+
+    agent.tool_executor = create_approvals_executor(
+        context,
+        session_factory=ExecutorSession,
+    )
+    result = await agent.run(
+        {
+            "request_text": "Show my approval statuses",
+            "resolved_request": "Show my approval statuses",
+            "execution_context": context.model_dump(mode="json"),
+        }
+    )
+
+    assert result["approvals_result"]["status"] == "success"
+    assert result["approvals_result"]["summary"] == (
+        "There are no approval requests visible to your account."
+    )
+    assert result["approvals_result"]["data"]["approvals"] == []
+
+
+@pytest.mark.asyncio
+async def test_pending_request_filters_out_non_pending_statuses(monkeypatch):
+    from voiceops.agents import approvals_tools
+
+    context = ExecutionContext(
+        user_id=uuid4(),
+        user_role="operator",
+        request_text="Show my pending approvals",
+    )
+    pending = make_approval("pending")
+    executed = make_approval("executed")
+
+    async def fake_list_approvals(*args, **kwargs):
+        return [pending, executed]
+
+    monkeypatch.setattr(approvals_tools, "list_approvals", fake_list_approvals)
+
+    result = await _get_approval_statuses(
+        context=context,
+        session_factory=FakeSessionContext,
+    )
+
+    assert result["count"] == 1
+    assert [item["status"] for item in result["approvals"]] == ["pending"]

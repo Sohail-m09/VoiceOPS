@@ -6,6 +6,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
+from voiceops.agents.approvals import ApprovalsAgent
 from voiceops.agents.inventory import InventoryAgent
 from voiceops.agents.knowledge import create_knowledge_agent
 from voiceops.agents.order import OrderAgent
@@ -49,6 +50,7 @@ def build_agent_graph(
     order_agent: OrderAgent | None = None,
     shipment_agent: ShipmentAgent | None = None,
     knowledge_agent: Any | None = None,
+    approvals_agent: ApprovalsAgent | None = None,
     mcp_client: Client | None = None,
     execution_context: ExecutionContext | None = None,
     checkpointer: Any | None = None,
@@ -84,6 +86,9 @@ def build_agent_graph(
     )
 
     knowledge_agent = knowledge_agent or create_knowledge_agent()
+    approvals_agent = approvals_agent or ApprovalsAgent(
+        tool_executor=mcp_executor,
+    )
 
     builder = StateGraph(VoiceOpsState)
 
@@ -95,6 +100,7 @@ def build_agent_graph(
         "knowledge",
         knowledge_agent.run if hasattr(knowledge_agent, "run") else knowledge_agent,
     )
+    builder.add_node("approvals", approvals_agent.run)
     builder.add_node("finalize", finalize_response)
 
     builder.add_edge(START, "supervisor")
@@ -108,6 +114,7 @@ def build_agent_graph(
         "order",
         "shipment",
         "knowledge",
+        "approvals",
     ):
         builder.add_edge(agent_name, "finalize")
 

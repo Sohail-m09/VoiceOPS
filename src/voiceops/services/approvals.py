@@ -618,6 +618,7 @@ async def list_approvals(
     user_role: str,
     limit: int = 100,
     offset: int = 0,
+    expire_overdue: bool = True,
 ) -> list[Approval]:
     """List approval requests visible to the authenticated user.
 
@@ -626,7 +627,8 @@ async def list_approvals(
     """
 
     async with session.begin():
-        await expire_overdue_approvals(session, datetime.now(UTC))
+        if expire_overdue:
+            await expire_overdue_approvals(session, datetime.now(UTC))
 
         statement = select(Approval)
 

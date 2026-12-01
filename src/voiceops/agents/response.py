@@ -53,6 +53,7 @@ RESULT_KEYS = {
     "order": "order_result",
     "shipment": "shipment_result",
     "knowledge": "knowledge_result",
+    "approvals": "approvals_result",
 }
 
 

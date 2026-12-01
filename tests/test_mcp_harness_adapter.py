@@ -145,3 +145,45 @@ async def test_harness_adapter_rejects_another_users_context() -> None:
                 },
                 context=untrusted_context,
             )
+
+
+def test_harness_adapter_forwards_read_only_approval_status_tool():
+    from voiceops.agents.approvals_tools import APPROVALS_TOOL_NAME
+
+    async def run_test():
+        server = FastMCP("VoiceOps Approval Adapter Test Server")
+
+        @server.tool
+        async def get_approval_statuses() -> dict:
+            return {
+                "count": 1,
+                "approvals": [
+                    {
+                        "approval_id": "approval-1",
+                        "order_number": "TRF-001",
+                        "status": "pending",
+                    }
+                ],
+            }
+
+        context = ExecutionContext(
+            user_id=uuid4(),
+            user_role="operator",
+            request_text="Show my approval statuses.",
+        )
+
+        async with create_mcp_client(server) as client:
+            executor = create_mcp_tool_executor(
+                client,
+                trusted_context=context,
+            )
+            result = await executor.execute(
+                tool_name=APPROVALS_TOOL_NAME,
+                arguments={},
+                context=context,
+            )
+
+        assert result["count"] == 1
+        assert result["approvals"][0]["status"] == "pending"
+
+    asyncio.run(run_test())
