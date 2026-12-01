@@ -1,6 +1,5 @@
-
 class ServiceError(Exception):
-    """Base exception for service-layer errors."""
+    """Base class for service-layer errors."""
 
 
 class NotFoundError(ServiceError):
@@ -10,9 +9,17 @@ class NotFoundError(ServiceError):
 class BusinessRuleError(ServiceError):
     """Raised when an operation violates a business rule."""
 
+    def __init__(self, message: str, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+
 
 class AuthorizationError(ServiceError):
     """Raised when a user is not authorized to perform an operation."""
+
+    def __init__(self, message: str, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 class InsufficientStockError(BusinessRuleError):

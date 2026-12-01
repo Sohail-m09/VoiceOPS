@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -121,8 +121,12 @@ async def request_order_approval(
         async with session.begin():
             if requester_role not in REQUEST_ROLES:
                 raise AuthorizationError(
-                    "Only admins, warehouse managers, or operators can request approval."
+                    "Only admins, warehouse managers, or operators can request approval.",
+                    code="role_not_permitted",
                 )
+
+            await expire_overdue_approvals(session, datetime.now(UTC))
+
             order = await session.scalar(
                 select(Order)
                 .where(Order.id == order_id)
@@ -131,11 +135,6 @@ async def request_order_approval(
 
             if order is None:
                 raise NotFoundError("Transfer order not found.")
-
-            if order.status != "draft":
-                raise BusinessRuleError(
-                    "Only draft transfer orders can be submitted for approval."
-                )
 
             allowed = await has_warehouse_access(
                 session,
@@ -146,7 +145,14 @@ async def request_order_approval(
 
             if not allowed:
                 raise AuthorizationError(
-                    "You are not assigned to the source warehouse."
+                    "You are not assigned to the source warehouse.",
+                    code="warehouse_not_assigned",
+                )
+
+            if order.status != "draft":
+                raise BusinessRuleError(
+                    "Only draft transfer orders can be submitted for approval.",
+                    code="order_not_draft",
                 )
 
             existing = await session.scalar(
@@ -158,7 +164,8 @@ async def request_order_approval(
 
             if existing is not None:
                 raise BusinessRuleError(
-                    "This order already has an open approval request."
+                    "This order already has an open approval request.",
+                    code="approval_already_open",
                 )
 
             snapshot = await build_order_snapshot(session, order)
@@ -192,7 +199,8 @@ async def request_order_approval(
     except IntegrityError as exc:
         # The partial unique index is the final protection against races.
         raise BusinessRuleError(
-            "This order already has an open approval request."
+            "This order already has an open approval request.",
+            code="approval_already_open",
         ) from exc
 
     return approval
@@ -217,20 +225,16 @@ async def approve_order(
         if approval is None:
             raise NotFoundError("Approval request not found.")
 
-        if approval.status != "pending":
-            raise BusinessRuleError(
-                f"Approval cannot be processed because its status is "
-                f"'{approval.status}'."
+        if approver_role not in APPROVAL_DECISION_ROLES:
+            raise AuthorizationError(
+                "Only warehouse managers or admins can approve requests.",
+                code="role_not_permitted",
             )
 
         if approval.requested_by == approver_id:
             raise AuthorizationError(
-                "You cannot approve your own approval request."
-            )
-
-        if approver_role not in APPROVAL_DECISION_ROLES:
-            raise AuthorizationError(
-                "Only warehouse managers or admins can approve requests."
+                "You cannot approve your own approval request.",
+                code="self_approval",
             )
 
         allowed = await has_warehouse_access(
@@ -242,7 +246,20 @@ async def approve_order(
 
         if not allowed:
             raise AuthorizationError(
-                "You are not assigned to the approval's source warehouse."
+                "You are not assigned to the approval's source warehouse.",
+                code="warehouse_not_assigned",
+            )
+
+        if approval.status != "pending":
+            code = (
+                "already_executed"
+                if approval.status == "executed"
+                else "status_not_pending"
+            )
+            raise BusinessRuleError(
+                f"Approval cannot be processed because its status is "
+                f"'{approval.status}'.",
+                code=code,
             )
 
         order = await session.scalar(
@@ -381,20 +398,16 @@ async def reject_order(
         if approval is None:
             raise NotFoundError("Approval request not found.")
 
-        if approval.status != "pending":
-            raise BusinessRuleError(
-                f"Approval cannot be rejected because its status is "
-                f"'{approval.status}'."
+        if approver_role not in APPROVAL_DECISION_ROLES:
+            raise AuthorizationError(
+                "Only warehouse managers or admins can reject requests.",
+                code="role_not_permitted",
             )
 
         if approval.requested_by == approver_id:
             raise AuthorizationError(
-                "You cannot reject your own approval request."
-            )
-
-        if approver_role not in APPROVAL_DECISION_ROLES:
-            raise AuthorizationError(
-                "Only warehouse managers or admins can reject requests."
+                "You cannot reject your own approval request.",
+                code="self_approval",
             )
 
         allowed = await has_warehouse_access(
@@ -406,7 +419,20 @@ async def reject_order(
 
         if not allowed:
             raise AuthorizationError(
-                "You are not assigned to the approval's source warehouse."
+                "You are not assigned to the approval's source warehouse.",
+                code="warehouse_not_assigned",
+            )
+
+        if approval.status != "pending":
+            code = (
+                "already_executed"
+                if approval.status == "executed"
+                else "status_not_pending"
+            )
+            raise BusinessRuleError(
+                f"Approval cannot be rejected because its status is "
+                f"'{approval.status}'.",
+                code=code,
             )
 
         now = datetime.now(UTC)
@@ -440,6 +466,151 @@ async def reject_order(
     return approval
 
 
+async def expire_overdue_approvals(
+    session: AsyncSession,
+    now: datetime,
+) -> int:
+    """Expire overdue open approvals and audit every transition atomically.
+
+    The caller owns the surrounding transaction. This allows expiry and the
+    operation that triggered it to commit or roll back together.
+    """
+
+    result = await session.execute(
+        update(Approval)
+        .where(
+            Approval.status.in_(OPEN_APPROVAL_STATUSES),
+            Approval.expires_at <= now,
+        )
+        .values(
+            status="expired",
+            decided_at=now,
+        )
+        .returning(
+            Approval.id,
+            Approval.order_id,
+            Approval.warehouse_id,
+        )
+    )
+
+    expired_rows = result.all()
+    audit_service = AuditService(session)
+
+    for row in expired_rows:
+        await audit_service.record_action(
+            actor_user_id=None,
+            action="order_approval_expired",
+            entity_type="approval",
+            entity_id=str(row.id),
+            details={
+                "order_id": str(row.order_id),
+                "warehouse_id": str(row.warehouse_id),
+                "reason": "approval_expired_by_timeout",
+            },
+        )
+
+    return len(expired_rows)
+
+
+async def get_approval(
+    session: AsyncSession,
+    *,
+    approval_id: UUID,
+    user_id: UUID,
+    user_role: str,
+) -> Approval:
+    """Return one approval when visible under the approval access policy.
+
+    Admins can view all approvals. Managers can view approvals in assigned
+    warehouses and approvals they requested. Operators can view their own.
+    Analysts and other roles cannot view approval records.
+    """
+
+    async with session.begin():
+        await expire_overdue_approvals(session, datetime.now(UTC))
+
+        approval = await session.scalar(
+            select(Approval).where(Approval.id == approval_id)
+        )
+
+        if approval is None:
+            raise NotFoundError("Approval request not found.")
+
+        visible = user_role == "admin"
+
+        if user_role == "warehouse_manager":
+            visible = approval.requested_by == user_id or await has_warehouse_access(
+                session,
+                user_id,
+                user_role,
+                approval.warehouse_id,
+            )
+        elif user_role == "operator":
+            visible = approval.requested_by == user_id
+
+        if not visible:
+            raise AuthorizationError(
+                "You do not have permission to view this approval request.",
+                code="approval_not_visible",
+            )
+
+    return approval
+
+
+async def cancel_approval(
+    session: AsyncSession,
+    *,
+    approval_id: UUID,
+    requester_id: UUID,
+) -> Approval:
+    """Cancel a pending approval. Only its original requester may cancel it."""
+
+    async with session.begin():
+        now = datetime.now(UTC)
+        await expire_overdue_approvals(session, now)
+
+        approval = await session.scalar(
+            select(Approval)
+            .where(Approval.id == approval_id)
+            .with_for_update()
+        )
+
+        if approval is None:
+            raise NotFoundError("Approval request not found.")
+
+        if approval.requested_by != requester_id:
+            raise AuthorizationError(
+                "Only the original requester can cancel this approval request.",
+                code="not_original_requester",
+            )
+
+        if approval.status != "pending":
+            code = (
+                "already_executed"
+                if approval.status == "executed"
+                else "status_not_pending"
+            )
+            raise BusinessRuleError(
+                f"Only pending approval requests can be cancelled; current status is "
+                f"'{approval.status}'.",
+                code=code,
+            )
+
+        approval.status = "cancelled"
+        approval.decided_by = requester_id
+        approval.decided_at = now
+
+        await _record_approval_event(
+            session,
+            actor_user_id=requester_id,
+            action="order_approval_cancelled",
+            approval=approval,
+        )
+        await session.flush()
+
+    return approval
+
+
 async def list_approvals(
     session: AsyncSession,
     *,
@@ -450,41 +621,39 @@ async def list_approvals(
 ) -> list[Approval]:
     """List approval requests visible to the authenticated user.
 
-    Admins can see all requests.
-    Warehouse managers can see requests for assigned warehouses.
-    Other users can see only requests they submitted.
+    Admins see all requests. Managers see requests in assigned warehouses or
+    requests they submitted. Operators see only their own. Analysts see none.
     """
 
-    statement = select(Approval)
+    async with session.begin():
+        await expire_overdue_approvals(session, datetime.now(UTC))
 
-    if user_role == "admin":
-        pass
+        statement = select(Approval)
 
-    elif user_role == "warehouse_manager":
-        warehouse_result = await session.execute(
-            select(UserWarehouse.warehouse_id).where(
-                UserWarehouse.user_id == user_id
+        if user_role == "admin":
+            pass
+        elif user_role == "warehouse_manager":
+            warehouse_result = await session.execute(
+                select(UserWarehouse.warehouse_id).where(
+                    UserWarehouse.user_id == user_id
+                )
             )
+            warehouse_ids = warehouse_result.scalars().all()
+            visibility_filters = [Approval.requested_by == user_id]
+            if warehouse_ids:
+                visibility_filters.append(Approval.warehouse_id.in_(warehouse_ids))
+            statement = statement.where(or_(*visibility_filters))
+        elif user_role == "operator":
+            statement = statement.where(Approval.requested_by == user_id)
+        else:
+            statement = statement.where(Approval.id.is_(None))
+
+        statement = (
+            statement
+            .order_by(Approval.created_at.desc())
+            .limit(limit)
+            .offset(offset)
         )
-        warehouse_ids = warehouse_result.scalars().all()
 
-        statement = statement.where(
-            Approval.warehouse_id.in_(warehouse_ids)
-            if warehouse_ids
-            else Approval.requested_by == user_id
-        )
-
-    else:
-        statement = statement.where(
-            Approval.requested_by == user_id
-        )
-
-    statement = (
-        statement
-        .order_by(Approval.created_at.desc())
-        .limit(limit)
-        .offset(offset)
-    )
-
-    result = await session.execute(statement)
-    return list(result.scalars().all())
+        result = await session.execute(statement)
+        return list(result.scalars().all())

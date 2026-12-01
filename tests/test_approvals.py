@@ -11,13 +11,17 @@ from voiceops.database.models.approval import Approval
 from voiceops.services import approvals
 from voiceops.services.approvals import (
     approve_order,
+    cancel_approval,
     create_payload_hash,
+    expire_overdue_approvals,
+    get_approval,
     reject_order,
     request_order_approval,
 )
 from voiceops.services.exceptions import (
     AuthorizationError,
     BusinessRuleError,
+    NotFoundError,
 )
 
 
@@ -34,7 +38,9 @@ class FakeSession:
 
     def __init__(self, scalar_values=None):
         self.scalar = AsyncMock(side_effect=scalar_values or [])
-        self.execute = AsyncMock()
+        self.execute = AsyncMock(
+            return_value=SimpleNamespace(all=MagicMock(return_value=[]))
+        )
         self.added = []
         self.add = MagicMock(side_effect=self.added.append)
         self.begin = MagicMock(return_value=AsyncTransaction())
@@ -179,9 +185,14 @@ def test_request_order_approval_creates_pending_request(monkeypatch, audit_mock)
     audit_mock.assert_awaited_once()
 
 
-def test_request_order_approval_rejects_non_draft_order(audit_mock):
+def test_request_order_approval_rejects_non_draft_order(monkeypatch, audit_mock):
     order = make_order(status="approved")
     session = FakeSession([order])
+    monkeypatch.setattr(
+        approvals,
+        "has_warehouse_access",
+        AsyncMock(return_value=True),
+    )
 
     with pytest.raises(BusinessRuleError, match="Only draft"):
         asyncio.run(
@@ -546,7 +557,7 @@ def test_request_order_approval_rejects_analyst_role():
     with pytest.raises(
         AuthorizationError,
         match="Only admins, warehouse managers, or operators",
-    ):
+    ) as error:
         asyncio.run(
             request_order_approval(
                 session,
@@ -558,3 +569,247 @@ def test_request_order_approval_rejects_analyst_role():
 
     session.scalar.assert_not_awaited()
     session.add.assert_not_called()
+    assert error.value.code == "role_not_permitted"
+
+
+
+def test_expire_overdue_approvals_updates_and_audits(audit_mock):
+    approval_id = uuid4()
+    order_id = uuid4()
+    warehouse_id = uuid4()
+    session = FakeSession()
+    session.execute.return_value.all.return_value = [
+        SimpleNamespace(
+            id=approval_id,
+            order_id=order_id,
+            warehouse_id=warehouse_id,
+        )
+    ]
+    now = datetime.now(UTC)
+
+    expired_count = asyncio.run(expire_overdue_approvals(session, now))
+
+    assert expired_count == 1
+    audit_mock.assert_awaited_once()
+    assert audit_mock.await_args.kwargs["actor_user_id"] is None
+    assert audit_mock.await_args.kwargs["action"] == "order_approval_expired"
+    assert audit_mock.await_args.kwargs["entity_id"] == str(approval_id)
+
+
+def test_get_approval_allows_operator_to_view_own_request():
+    requester_id = uuid4()
+    approval = make_approval(requester_id=requester_id)
+    session = FakeSession([approval])
+    session.execute.return_value.all.return_value = []
+
+    result = asyncio.run(
+        get_approval(
+            session,
+            approval_id=approval.id,
+            user_id=requester_id,
+            user_role="operator",
+        )
+    )
+
+    assert result is approval
+
+
+def test_get_approval_denies_analyst_even_for_own_request():
+    requester_id = uuid4()
+    approval = make_approval(requester_id=requester_id)
+    session = FakeSession([approval])
+    session.execute.return_value.all.return_value = []
+
+    with pytest.raises(AuthorizationError, match="permission to view"):
+        asyncio.run(
+            get_approval(
+                session,
+                approval_id=approval.id,
+                user_id=requester_id,
+                user_role="analyst",
+            )
+        )
+
+
+def test_get_approval_allows_manager_to_view_own_request():
+    requester_id = uuid4()
+    approval = make_approval(requester_id=requester_id)
+    session = FakeSession([approval])
+    session.execute.return_value.all.return_value = []
+
+    result = asyncio.run(
+        get_approval(
+            session,
+            approval_id=approval.id,
+            user_id=requester_id,
+            user_role="warehouse_manager",
+        )
+    )
+
+    assert result is approval
+
+
+def test_get_approval_rejects_operator_viewing_another_users_request():
+    approval = make_approval()
+    session = FakeSession([approval])
+    session.execute.return_value.all.return_value = []
+
+    with pytest.raises(AuthorizationError, match="permission to view"):
+        asyncio.run(
+            get_approval(
+                session,
+                approval_id=approval.id,
+                user_id=uuid4(),
+                user_role="operator",
+            )
+        )
+
+
+def test_cancel_approval_allows_original_requester_and_audits(audit_mock):
+    requester_id = uuid4()
+    approval = make_approval(requester_id=requester_id)
+    session = FakeSession([approval])
+    session.execute.return_value.all.return_value = []
+
+    result = asyncio.run(
+        cancel_approval(
+            session,
+            approval_id=approval.id,
+            requester_id=requester_id,
+        )
+    )
+
+    assert result.status == "cancelled"
+    assert result.decided_by == requester_id
+    assert result.decided_at is not None
+    audit_mock.assert_awaited_once()
+    assert audit_mock.await_args.kwargs["action"] == "order_approval_cancelled"
+
+
+def test_cancel_approval_rejects_non_requester():
+    approval = make_approval()
+    session = FakeSession([approval])
+    session.execute.return_value.all.return_value = []
+
+    with pytest.raises(AuthorizationError, match="original requester"):
+        asyncio.run(
+            cancel_approval(
+                session,
+                approval_id=approval.id,
+                requester_id=uuid4(),
+            )
+        )
+
+
+def test_cancel_approval_rejects_non_pending_status():
+    requester_id = uuid4()
+    approval = make_approval(requester_id=requester_id, status="executed")
+    session = FakeSession([approval])
+    session.execute.return_value.all.return_value = []
+
+    with pytest.raises(BusinessRuleError, match="Only pending"):
+        asyncio.run(
+            cancel_approval(
+                session,
+                approval_id=approval.id,
+                requester_id=requester_id,
+            )
+        )
+
+
+def test_get_approval_returns_not_found_for_unknown_id():
+    session = FakeSession([None])
+    session.execute.return_value.all.return_value = []
+
+    with pytest.raises(NotFoundError, match="Approval request not found"):
+        asyncio.run(
+            get_approval(
+                session,
+                approval_id=uuid4(),
+                user_id=uuid4(),
+                user_role="admin",
+            )
+        )
+
+
+@pytest.mark.parametrize(
+    ("role", "requester_is_actor", "warehouse_access", "expected_code"),
+    [
+        ("operator", False, True, "role_not_permitted"),
+        ("warehouse_manager", True, True, "self_approval"),
+        ("warehouse_manager", False, False, "warehouse_not_assigned"),
+    ],
+)
+def test_approve_authorization_is_checked_before_status(
+    monkeypatch,
+    role,
+    requester_is_actor,
+    warehouse_access,
+    expected_code,
+):
+    actor_id = uuid4()
+    approval = make_approval(
+        requester_id=actor_id if requester_is_actor else uuid4(),
+        status="executed",
+    )
+    session = FakeSession([approval])
+    access_mock = AsyncMock(return_value=warehouse_access)
+    monkeypatch.setattr(approvals, "has_warehouse_access", access_mock)
+
+    with pytest.raises(AuthorizationError) as error:
+        asyncio.run(
+            approve_order(
+                session,
+                approval_id=approval.id,
+                approver_id=actor_id,
+                approver_role=role,
+            )
+        )
+
+    assert error.value.code == expected_code
+    if role == "warehouse_manager" and not requester_is_actor:
+        access_mock.assert_awaited_once()
+
+
+def test_request_authorization_is_checked_before_order_status(monkeypatch):
+    order = make_order(status="approved")
+    session = FakeSession([order])
+    access_mock = AsyncMock(return_value=False)
+    monkeypatch.setattr(approvals, "has_warehouse_access", access_mock)
+
+    with pytest.raises(AuthorizationError) as error:
+        asyncio.run(
+            request_order_approval(
+                session,
+                order_id=order.id,
+                requester_id=uuid4(),
+                requester_role="operator",
+            )
+        )
+
+    assert error.value.code == "warehouse_not_assigned"
+    access_mock.assert_awaited_once()
+
+
+def test_reject_order_returns_code_for_non_pending_status(monkeypatch):
+    actor_id = uuid4()
+    approval = make_approval(requester_id=uuid4(), status="rejected")
+    session = FakeSession([approval])
+    monkeypatch.setattr(
+        approvals,
+        "has_warehouse_access",
+        AsyncMock(return_value=True),
+    )
+
+    with pytest.raises(BusinessRuleError) as error:
+        asyncio.run(
+            reject_order(
+                session,
+                approval_id=approval.id,
+                approver_id=actor_id,
+                approver_role="warehouse_manager",
+                reason="Duplicate decision.",
+            )
+        )
+
+    assert error.value.code == "status_not_pending"
