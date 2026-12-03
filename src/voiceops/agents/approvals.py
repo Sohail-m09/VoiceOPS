@@ -15,9 +15,14 @@ class ApprovalsAgent:
     """Read-only specialist for authenticated approval status queries."""
 
     ACTION_REQUEST_PATTERN = re.compile(
-        r"\b(?:request|submit|create|approve|reject|cancel|execute)\b"
+        r"^\s*"
+        r"(?:(?:please|kindly)\s+)?"
+        r"(?:(?:can|could|would)\s+you\s+(?:please\s+)?)?"
+        r"(?:(?:i|we)\s+(?:want|need)\s+to\s+)?"
+        r"(?:request|submit|create|approve|reject|cancel|execute)\b"
         r".{0,80}\b(?:approval|approvals|request|order)\b"
-        r"|\b(?:approve|reject|cancel|execute)\s+(?:it|this|that|the)\b",
+        r"|^\s*(?:(?:please|kindly)\s+)?"
+        r"(?:approve|reject|cancel|execute)\s+(?:it|this|that|the)\b",
         re.IGNORECASE,
     )
 

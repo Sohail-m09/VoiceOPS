@@ -151,6 +151,8 @@ def test_approval_status_tool_name_is_read_only():
         "Reject my approval request.",
         "Cancel the pending approval.",
         "Create an approval for order TRF-TEST-001.",
+        "Could you please cancel the approval?",
+        "I want to create an approval for order TRF-TEST-001.",
     ],
 )
 @pytest.mark.asyncio
@@ -244,3 +246,54 @@ async def test_pending_request_filters_out_non_pending_statuses(monkeypatch):
 
     assert result["count"] == 1
     assert [item["status"] for item in result["approvals"]] == ["pending"]
+
+@pytest.mark.asyncio
+async def test_approval_status_question_with_request_word_calls_read_tool():
+    request_text = (
+        "Has my approval request for order ORD-1001 been approved?"
+    )
+
+    context = ExecutionContext(
+        user_id=uuid4(),
+        user_role="operator",
+        request_text=request_text,
+    )
+
+    class RecordingExecutor:
+        def __init__(self):
+            self.called = False
+
+        async def execute(self, **kwargs):
+            self.called = True
+            assert kwargs["tool_name"] == APPROVALS_TOOL_NAME
+            assert kwargs["arguments"] == {}
+            return {
+                "count": 1,
+                "approvals": [
+                    {
+                        "approval_id": str(uuid4()),
+                        "order_number": "ORD-1001",
+                        "status": "approved",
+                        "decision_reason": None,
+                        "failure_reason": None,
+                    }
+                ],
+            }
+
+    executor = RecordingExecutor()
+    agent = ApprovalsAgent(tool_executor=executor)
+
+    result = await agent.run(
+        {
+            "request_text": request_text,
+            "resolved_request": request_text,
+            "execution_context": context.model_dump(mode="json"),
+        }
+    )
+
+    assert executor.called is True
+    assert result["approvals_result"]["status"] == "success"
+    assert "ORD-1001: approved, but execution is not yet confirmed" in (
+        result["approvals_result"]["summary"]
+    )
+    assert result["approvals_result"]["data"]["count"] == 1
