@@ -87,6 +87,14 @@ class SupervisorAgent:
         # Requests for steps or instructions.
         r"\bsteps?\s+to\b",
         r"\bhow\s+to\s+(?:perform|handle|process|manage)\b",
+
+        # Questions asking who is responsible for granting operational approval.
+        r"\bwho\s+(?:gives|provides|grants)\s+"
+        r"(?:the\s+)?approval\b",
+
+        # Questions asking who approves a particular operational action.
+        r"\bwho\s+approves?\b.{0,80}\b"
+        r"(?:stock|inventory|order|shipment|adjustment)\b",
     )
 
     @staticmethod
@@ -124,14 +132,6 @@ class SupervisorAgent:
         if not normalized_text:
             return "unknown", []
 
-        # Approval-related requests are handled by a dedicated read-only
-        # specialist. It never performs approval mutations.
-        if self._contains_keyword(
-            normalized_text,
-            {"approval", "approvals"},
-        ):
-            return "approvals", ["approvals"]
-
         selected_agents: list[AgentName] = []
 
         has_explicit_knowledge = self._contains_keyword(
@@ -145,17 +145,53 @@ class SupervisorAgent:
 
         has_knowledge = has_explicit_knowledge or has_procedural_intent
 
-        # Explicit operational actions should still select Inventory,
-        # even when the same request also asks about an SOP.
+        has_approval_intent = self._contains_keyword(
+            normalized_text,
+            {"approval", "approvals"},
+        )
+
         inventory_action_pattern = (
             r"\b(check|show|get|find|lookup|look up|"
             r"how many|calculate|verify)\b"
             r".{0,60}\b(inventory|stock|quantity|sku|product)\b"
         )
 
+        order_action_pattern = (
+            r"\b(check|show|get|find|lookup|look up|"
+            r"retrieve|verify)\b"
+            r".{0,60}\b(order|orders|purchase)\b"
+        )
+
+        shipment_action_pattern = (
+            r"\b(track|check|show|get|find|lookup|look up|"
+            r"verify)\b"
+            r".{0,60}\b(shipment|shipments|delivery|deliveries)\b"
+        )
+
         has_inventory_action = bool(
             re.search(inventory_action_pattern, normalized_text)
         )
+        has_order_action = bool(
+            re.search(order_action_pattern, normalized_text)
+        )
+        has_shipment_action = bool(
+            re.search(shipment_action_pattern, normalized_text)
+        )
+
+        has_explicit_operational_action = (
+            has_inventory_action
+            or has_order_action
+            or has_shipment_action
+        )
+
+        # A standalone approval-status request should only select Approvals.
+        # Knowledge/procedural questions take precedence over this shortcut.
+        if (
+            has_approval_intent
+            and not has_knowledge
+            and not has_explicit_operational_action
+        ):
+            return "approvals", ["approvals"]
 
         has_inventory = self._contains_keyword(
             normalized_text,
@@ -172,13 +208,13 @@ class SupervisorAgent:
             self.ORDER_KEYWORDS,
         )
 
+        if has_order:
+            selected_agents.append("order")
+
         has_shipment = self._contains_keyword(
             normalized_text,
             self.SHIPMENT_KEYWORDS,
         )
-
-        if has_order:
-            selected_agents.append("order")
 
         if has_shipment or (
             has_order
@@ -192,6 +228,11 @@ class SupervisorAgent:
 
         if has_knowledge:
             selected_agents.append("knowledge")
+
+        # Do not send SOP/authority questions to the Approvals agent.
+        # For genuine operational lookups, allow both agents to run.
+        if has_approval_intent and not has_knowledge:
+            selected_agents.append("approvals")
 
         if not selected_agents:
             return "unknown", []

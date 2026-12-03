@@ -172,3 +172,42 @@ def test_approval_status_requests_route_to_approvals_agent(
 
     assert intent == "approvals"
     assert agents == ["approvals"]
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "Who gives approval for stock adjustments?",
+        "Who approves stock adjustments?",
+    ],
+)
+def test_approval_authority_questions_route_to_knowledge(
+    supervisor,
+    request_text,
+):
+    intent, agents = supervisor.classify_request(request_text)
+
+    assert intent == "knowledge"
+    assert agents == ["knowledge"]
+
+
+def test_inventory_and_approval_status_request_routes_to_both(
+    supervisor,
+):
+    intent, agents = supervisor.classify_request(
+        "Check stock for SKU SKU-0001 at warehouse code WH-PUN-01 "
+        "and show my approvals."
+    )
+
+    assert intent == "mixed"
+    assert agents == ["inventory", "approvals"]
+
+
+def test_transfer_order_approval_status_does_not_select_order_agent(
+    supervisor,
+):
+    intent, agents = supervisor.classify_request(
+        "Has my transfer order approval been executed?"
+    )
+
+    assert intent == "approvals"
+    assert agents == ["approvals"]

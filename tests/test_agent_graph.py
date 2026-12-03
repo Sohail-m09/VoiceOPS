@@ -287,3 +287,29 @@ async def test_approval_status_request_routes_to_read_only_approvals_agent():
     assert result["selected_agents"] == ["approvals"]
     assert result["approvals_result"]["status"] == "success"
     assert result["final_result"]["agent_results"][0]["agent"] == "approvals"
+
+@pytest.mark.asyncio
+async def test_inventory_and_approvals_agents_run_together():
+    graph = create_test_graph()
+
+    state = create_initial_state(
+        create_test_context(
+            "Check stock for SKU SKU-0001 at warehouse code WH-PUN-01 "
+            "and show my approvals."
+        )
+    )
+
+    result = await run_graph(graph, state)
+
+    assert result["intent"] == "mixed"
+    assert set(result["selected_agents"]) == {
+        "inventory",
+        "approvals",
+    }
+
+    assert result["inventory_result"]["status"] == "success"
+    assert result["approvals_result"]["status"] == "success"
+
+    assert result["final_result"]["status"] == "success"
+    assert len(result["final_result"]["agent_results"]) == 2
+    assert len(result["final_result"]["evidence"]) == 2
