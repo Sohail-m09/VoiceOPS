@@ -132,6 +132,57 @@ async def test_approval_tool_uses_trusted_context_for_user_scope(monkeypatch):
     assert result["approvals"][0]["status"] == "pending"
     assert result["approvals"][0]["order_number"] == "TRF-TEST-001"
 
+@pytest.mark.asyncio
+async def test_overdue_pending_approval_is_reported_as_expired_without_mutation(
+    monkeypatch,
+):
+    from voiceops.agents import approvals_tools
+
+    context = ExecutionContext(
+        user_id=uuid4(),
+        user_role="operator",
+        request_text="Show my approval statuses",
+    )
+
+    overdue_approval = make_approval(
+        "pending",
+        expires_at=datetime.now(UTC) - timedelta(minutes=10),
+    )
+
+    captured = {}
+
+    async def fake_list_approvals(
+        session,
+        *,
+        user_id,
+        user_role,
+        limit,
+        offset,
+        expire_overdue,
+    ):
+        captured["expire_overdue"] = expire_overdue
+        return [overdue_approval]
+
+    monkeypatch.setattr(
+        approvals_tools,
+        "list_approvals",
+        fake_list_approvals,
+    )
+
+    result = await _get_approval_statuses(
+        context=context,
+        session_factory=FakeSessionContext,
+    )
+
+    assert result["count"] == 1
+    assert result["approvals"][0]["status"] == "expired"
+
+    # The underlying database model has not been modified.
+    assert overdue_approval.status == "pending"
+
+    # The read-only tool must never trigger database expiry processing.
+    assert captured["expire_overdue"] is False
+
 
 def test_approval_status_tool_rejects_user_supplied_scope():
     with pytest.raises(ValueError):
@@ -233,9 +284,13 @@ async def test_pending_request_filters_out_non_pending_statuses(monkeypatch):
     )
     pending = make_approval("pending")
     executed = make_approval("executed")
+    overdue = make_approval(
+        "pending",
+        expires_at=datetime.now(UTC) - timedelta(minutes=10),
+    )
 
     async def fake_list_approvals(*args, **kwargs):
-        return [pending, executed]
+        return [pending, executed, overdue]
 
     monkeypatch.setattr(approvals_tools, "list_approvals", fake_list_approvals)
 
@@ -246,6 +301,7 @@ async def test_pending_request_filters_out_non_pending_statuses(monkeypatch):
 
     assert result["count"] == 1
     assert [item["status"] for item in result["approvals"]] == ["pending"]
+    assert overdue.status == "pending"
 
 @pytest.mark.asyncio
 async def test_approval_status_question_with_request_word_calls_read_tool():

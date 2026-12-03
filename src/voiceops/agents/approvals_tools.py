@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict
@@ -36,12 +37,30 @@ async def _get_approval_statuses(
             expire_overdue=False,
         )
 
-        # Narrow the result when the user explicitly asks for pending
-        # requests; otherwise show every visible status.
+        # Calculate effective display status without modifying the database.
+        # Chat and voice must remain read-only.
+        now = datetime.now(UTC)
+        effective_statuses = {}
+
+        for approval in approvals:
+            effective_status = approval.status
+
+            if (
+                approval.status == "pending"
+                and approval.expires_at is not None
+                and approval.expires_at <= now
+            ):
+                effective_status = "expired"
+
+            effective_statuses[approval.id] = effective_status
+
+        # When the user explicitly asks for pending requests, exclude
+        # overdue requests because their effective status is expired.
         if "pending" in context.request_text.lower():
             approvals = [
-                approval for approval in approvals
-                if approval.status == "pending"
+                approval
+                for approval in approvals
+                if effective_statuses[approval.id] == "pending"
             ]
 
         records = []
@@ -52,7 +71,7 @@ async def _get_approval_statuses(
                     "approval_id": str(approval.id),
                     "order_id": str(approval.order_id) if approval.order_id else None,
                     "order_number": snapshot.get("order_number"),
-                    "status": approval.status,
+                    "status": effective_statuses[approval.id],
                     "created_at": (
                         approval.created_at.isoformat()
                         if approval.created_at is not None
