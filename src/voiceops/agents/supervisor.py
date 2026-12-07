@@ -88,13 +88,20 @@ class SupervisorAgent:
         r"\bsteps?\s+to\b",
         r"\bhow\s+to\s+(?:perform|handle|process|manage)\b",
 
-        # Questions asking who is responsible for granting operational approval.
-        r"\bwho\s+(?:gives|provides|grants)\s+"
-        r"(?:the\s+)?approval\b",
+    )
 
-        # Questions asking who approves a particular operational action.
-        r"\bwho\s+approves?\b.{0,80}\b"
-        r"(?:stock|inventory|order|shipment|adjustment)\b",
+    # Questions about WHO may approve something are policy (SOP) questions.
+    # They are noun-independent on purpose: "orders", "shipments" and
+    # "adjustments" must not be needed in the pattern.
+    AUTHORITY_PATTERNS = (
+        r"\bwho\s+(?:can\s+|must\s+|should\s+)?"
+        r"(?:approves?|authori[sz]es?|signs?\s+off)\b",
+        r"\bwho\s+(?:gives|grants|provides)\s+(?:the\s+)?"
+        r"(?:final\s+)?approval\b",
+        r"\bwho\s+(?:is|are)\s+(?:responsible|authori[sz]ed)\s+"
+        r"(?:for|to)\s+approv",
+        r"\b(?:what|which)\s+approvals?\s+(?:is|are)\s+"
+        r"(?:needed|required|necessary)\b",
     )
 
     @staticmethod
@@ -121,6 +128,61 @@ class SupervisorAgent:
             for pattern in SupervisorAgent.PROCEDURAL_PATTERNS
         )
 
+    @staticmethod
+    def _has_authority_intent(text: str) -> bool:
+        """Detect 'who approves ...' style policy questions."""
+
+        return any(
+            re.search(pattern, text)
+            for pattern in SupervisorAgent.AUTHORITY_PATTERNS
+        )
+
+    @staticmethod
+    def _remove_authority_clause(text: str) -> str:
+        """Keep authority-question nouns from triggering operational agents."""
+
+        authority_match = next(
+            (
+                match
+                for pattern in SupervisorAgent.AUTHORITY_PATTERNS
+                if (match := re.search(pattern, text)) is not None
+            ),
+            None,
+        )
+        if authority_match is None:
+            return text
+
+        separators = list(
+            re.finditer(r"\b(?:and|but|also|then)\b|[,;.!?]", text, re.IGNORECASE)
+        )
+        previous = next(
+            (item for item in reversed(separators) if item.end() <= authority_match.start()),
+            None,
+        )
+        following = None
+        for item in separators:
+            if item.start() < authority_match.end():
+                continue
+
+            if item.group().lower() in {"and", "but", "also", "then"}:
+                remaining_clause = text[item.end() :]
+                if not re.match(
+                    r"\s*(?:please\s+)?"
+                    r"(?:check|show|get|find|lookup|look\s+up|track|"
+                    r"verify|retrieve|calculate|how\s+many)\b",
+                    remaining_clause,
+                    re.IGNORECASE,
+                ):
+                    continue
+
+            following = item
+            break
+
+        clause_start = previous.end() if previous else 0
+        clause_end = following.end() if following else len(text)
+        remaining = f"{text[:clause_start]} {text[clause_end:]}"
+        return remaining.strip(" ,;.!?")
+
     def classify_request(
         self,
         request_text: str,
@@ -143,7 +205,18 @@ class SupervisorAgent:
             normalized_text
         )
 
-        has_knowledge = has_explicit_knowledge or has_procedural_intent
+        has_authority_intent = self._has_authority_intent(normalized_text)
+
+        has_knowledge = (
+            has_explicit_knowledge
+            or has_procedural_intent
+            or has_authority_intent
+        )
+        routing_text = (
+            self._remove_authority_clause(normalized_text)
+            if has_authority_intent
+            else normalized_text
+        )
 
         has_approval_intent = self._contains_keyword(
             normalized_text,
@@ -169,13 +242,13 @@ class SupervisorAgent:
         )
 
         has_inventory_action = bool(
-            re.search(inventory_action_pattern, normalized_text)
+            re.search(inventory_action_pattern, routing_text)
         )
         has_order_action = bool(
-            re.search(order_action_pattern, normalized_text)
+            re.search(order_action_pattern, routing_text)
         )
         has_shipment_action = bool(
-            re.search(shipment_action_pattern, normalized_text)
+            re.search(shipment_action_pattern, routing_text)
         )
 
         has_explicit_operational_action = (
@@ -183,6 +256,18 @@ class SupervisorAgent:
             or has_order_action
             or has_shipment_action
         )
+
+        # Authority-only questions are policy questions.
+        # If another operational intent remains after removing the authority
+        # clause, allow normal routing to select the relevant specialist.
+        has_remaining_operational_intent = (
+            self._contains_keyword(routing_text, self.INVENTORY_KEYWORDS)
+            or self._contains_keyword(routing_text, self.ORDER_KEYWORDS)
+            or self._contains_keyword(routing_text, self.SHIPMENT_KEYWORDS)
+        )
+
+        if has_authority_intent and not has_remaining_operational_intent:
+            return "knowledge", ["knowledge"]
 
         # A standalone approval-status request should only select Approvals.
         # Knowledge/procedural questions take precedence over this shortcut.
@@ -194,7 +279,7 @@ class SupervisorAgent:
             return "approvals", ["approvals"]
 
         has_inventory = self._contains_keyword(
-            normalized_text,
+            routing_text,
             self.INVENTORY_KEYWORDS,
         )
 
@@ -204,7 +289,7 @@ class SupervisorAgent:
             selected_agents.append("inventory")
 
         has_order = self._contains_keyword(
-            normalized_text,
+            routing_text,
             self.ORDER_KEYWORDS,
         )
 
@@ -212,14 +297,14 @@ class SupervisorAgent:
             selected_agents.append("order")
 
         has_shipment = self._contains_keyword(
-            normalized_text,
+            routing_text,
             self.SHIPMENT_KEYWORDS,
         )
 
         if has_shipment or (
             has_order
             and any(
-                keyword in normalized_text
+                keyword in routing_text
                 for keyword in ("delay", "delayed", "delivery", "tracking")
             )
         ):

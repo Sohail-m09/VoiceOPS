@@ -1,0 +1,35 @@
+﻿SOP: Carrier Exception Handling
+Category: Dispatch Operations
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how shipment issues reported by a carrier are recorded and investigated.
+
+Common Exceptions:
+- Carrier pickup delay.
+- Failed delivery attempt.
+- Package reported damaged.
+- Shipment tracking not updated.
+- Incorrect delivery destination.
+- Package reported missing.
+
+Procedure:
+1. Identify the shipment reference and carrier.
+2. Retrieve the latest available tracking information.
+3. Record the exception type and reported timestamp.
+4. Verify the shipment status against internal dispatch records.
+5. Collect available evidence from the carrier or warehouse team.
+6. Notify the responsible logistics coordinator.
+7. Determine whether further carrier investigation is required.
+8. Record the approved corrective action.
+9. Monitor the shipment until a verified resolution is available.
+10. Update the shipment record with the final outcome.
+
+Controls:
+- Do not mark a shipment delivered without verified delivery evidence.
+- Do not assume a tracking delay means that a package is lost.
+- Do not change shipment status based only on an unverified verbal update.
+- Preserve the original exception details for audit purposes.
+
+Expected Records:
+Shipment reference, carrier, exception type, reported time, tracking details, evidence, corrective action, and resolution.

@@ -1,0 +1,27 @@
+﻿SOP: Inventory Putaway
+Category: Inventory Management
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Define the process for moving received goods from a receiving area to an approved storage location.
+
+Procedure:
+1. Confirm that goods have completed the required receiving and inspection checks.
+2. Identify the SKU, quantity, warehouse, and receiving reference.
+3. Check the product storage requirements and available locations.
+4. Select an appropriate authorized storage location.
+5. Verify that the selected location belongs to the correct warehouse.
+6. Move the goods to the assigned location.
+7. Scan or record the SKU and destination location.
+8. Confirm the actual quantity placed in storage.
+9. Record the putaway transaction in the warehouse system.
+10. Report any location mismatch, damaged goods, or quantity difference.
+
+Controls:
+- Do not put away goods that are still under inspection or hold.
+- Do not select an unapproved or incompatible storage location.
+- Confirm the destination before recording the movement.
+- A putaway transaction must reflect the actual physical movement.
+
+Expected Records:
+SKU, quantity, warehouse, source location, destination location, receiving reference, operator, and putaway transaction.

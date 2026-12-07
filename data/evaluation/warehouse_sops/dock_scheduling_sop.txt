@@ -1,0 +1,31 @@
+﻿SOP: Dock Scheduling
+Category: Inbound Operations
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe a basic process for coordinating inbound vehicle arrivals and warehouse dock availability.
+
+Procedure:
+1. Collect the supplier or carrier name and expected arrival details.
+2. Identify the purchase order or inbound delivery reference.
+3. Record the expected vehicle arrival window.
+4. Check the availability of the assigned receiving dock.
+5. Assign a dock and communicate the appointment details to the relevant parties.
+6. Record actual vehicle arrival time.
+7. Notify receiving personnel when the vehicle is ready for unloading.
+8. Record unloading completion and any delay or exception.
+9. Release the dock after the receiving activity is completed.
+10. Retain appointment and arrival records.
+
+Exception Handling:
+- If a vehicle arrives outside its appointment window, notify the receiving coordinator.
+- If the assigned dock is unavailable, arrange an alternative through the responsible coordinator.
+- Record cancellations, delays, and rescheduling decisions.
+
+Controls:
+- A scheduled appointment does not confirm that goods have been received.
+- Do not mark unloading complete before the activity is verified.
+- Avoid assigning the same dock to conflicting appointments.
+
+Expected Records:
+Supplier, carrier, delivery reference, appointment window, dock assignment, arrival time, unloading status, and exceptions.

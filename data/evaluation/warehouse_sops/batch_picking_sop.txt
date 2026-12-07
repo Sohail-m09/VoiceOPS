@@ -1,0 +1,29 @@
+﻿SOP: Batch Picking
+Category: Order Fulfilment
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how items for multiple orders can be picked together to reduce repeated travel through warehouse locations.
+
+Procedure:
+1. Identify orders eligible for batch picking.
+2. Verify order status, warehouse, SKU requirements, and available quantities.
+3. Group compatible orders into a picking batch.
+4. Generate a consolidated picking list showing SKU, location, and total required quantity.
+5. Assign the picking batch to an authorized operator.
+6. Visit each source location and verify the SKU.
+7. Pick the consolidated quantity required for the batch.
+8. Record the actual quantity picked from each location.
+9. Sort picked units into their respective order containers.
+10. Verify each order container against its order requirements.
+11. Move completed containers to packing.
+12. Record short picks and incomplete orders as exceptions.
+
+Controls:
+- Do not mix products between orders during sorting.
+- Do not record unpicked quantities as completed picks.
+- Verify each order separately before sending it to packing.
+- Report damaged or incorrect stock through the applicable exception process.
+
+Expected Records:
+Batch reference, order IDs, SKU, source location, total requested quantity, picked quantity, operator, and order allocation.

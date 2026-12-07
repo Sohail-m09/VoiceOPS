@@ -1,0 +1,28 @@
+﻿SOP: Warehouse System Outage Recovery
+Category: Warehouse Controls
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how warehouse activities are controlled when the warehouse management system becomes unavailable.
+
+Procedure:
+1. Report the system outage to the designated support team.
+2. Record the outage start time and affected warehouse operations.
+3. Notify warehouse supervisors and affected operational teams.
+4. Determine which activities must be paused and which may continue under an approved contingency process.
+5. If manual records are authorized, use controlled outage forms with unique references.
+6. Record each affected SKU, quantity, location, order, and movement.
+7. Keep manual transactions traceable to the responsible operator and timestamp.
+8. Avoid duplicate processing when system access is restored.
+9. Reconcile authorized manual transactions against the warehouse system.
+10. Investigate missing, duplicated, or conflicting transactions.
+11. Obtain required review before closing the outage record.
+
+Controls:
+- Do not assume that system unavailability authorizes unrestricted warehouse activity.
+- Do not create unsupported stock adjustments.
+- Do not discard manual records after system recovery.
+- Escalate transactions that cannot be safely reconciled.
+
+Expected Records:
+Outage reference, start and end time, affected operations, manual transaction references, operator, reconciliation status, and approval.

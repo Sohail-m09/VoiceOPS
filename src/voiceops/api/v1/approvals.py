@@ -238,6 +238,7 @@ async def cancel_approval_request(
         raise_approval_http_error(exc)
 
 
+
 @approvals_router.post(
     "/{approval_id}/approve",
     response_model=ApprovalResponse,
@@ -248,23 +249,29 @@ async def approve_approval_request(
     current_user=Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ):
+    # Capture authenticated user attributes before the service transaction.
+    # A rollback may expire ORM attributes and make later access trigger IO.
+    actor_user_id = current_user.id
+    actor_role = current_user.role
+
     try:
         return await approve_order(
             session,
             approval_id=approval_id,
-            approver_id=current_user.id,
-            approver_role=current_user.role,
+            approver_id=actor_user_id,
+            approver_role=actor_role,
         )
     except (NotFoundError, AuthorizationError, BusinessRuleError) as exc:
         await audit_approval_service_denial(
             session,
-            actor_user_id=current_user.id,
-            actor_role=current_user.role,
+            actor_user_id=actor_user_id,
+            actor_role=actor_role,
             action="approve",
             entity_id=approval_id,
             error=exc,
         )
         raise_approval_http_error(exc)
+
 
 
 @approvals_router.post(

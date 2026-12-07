@@ -1,0 +1,30 @@
+﻿SOP: Backorder Handling
+Category: Order Fulfilment
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how orders with insufficient available stock are managed until the required goods become available.
+
+Definitions:
+A backorder is an order or order line that cannot currently be fulfilled because the required inventory is unavailable.
+
+Procedure:
+1. Identify the order line with insufficient available stock.
+2. Verify the SKU, ordered quantity, available quantity, and warehouse.
+3. Confirm that the shortage is not caused by an incorrect stock record or pending movement.
+4. Record the unfulfilled quantity.
+5. Apply the configured backorder status or exception process.
+6. Notify the relevant order management team.
+7. Review expected replenishment or supplier availability information.
+8. Reassess the backorder when eligible inventory becomes available.
+9. Confirm stock availability before releasing the order line for picking.
+10. Record fulfillment or cancellation according to the authorized decision.
+
+Controls:
+- Do not promise a replenishment date without verified information.
+- Do not allocate stock already reserved for another order.
+- Do not mark a backordered quantity as fulfilled.
+- Preserve the relationship between the original order and its backorder record.
+
+Expected Records:
+Order ID, SKU, ordered quantity, available quantity, backordered quantity, warehouse, status, expected availability information, and resolution.

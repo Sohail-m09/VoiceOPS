@@ -37,6 +37,7 @@ def validate_max_context_chars(max_context_chars: int) -> None:
 def build_retrieval_context(
     search_results: list[dict[str, Any]],
     max_context_chars: int = DEFAULT_MAX_CONTEXT_CHARS,
+    include_source_text: bool = False,
 ) -> dict[str, Any]:
     """Prepare retrieved chunks and source references for an AI agent."""
 
@@ -95,7 +96,7 @@ def build_retrieval_context(
         context_sections.append(source_label)
         used_chars += required_chars
 
-        sources.append({
+        source = {
             "source_number": source_number,
             "chunk_id": chunk_id,
             "document_name": document_name,
@@ -106,7 +107,12 @@ def build_retrieval_context(
             "keyword_rank": result.get("keyword_rank"),
             "cosine_distance": result.get("cosine_distance"),
             "similarity_score": result.get("similarity_score"),
-        })
+        }
+
+        if include_source_text:
+            source["chunk_text"] = chunk_text.strip()
+
+        sources.append(source)
 
     context = separator.join(context_sections)
 
@@ -134,6 +140,7 @@ async def retrieve_relevant_context(
     source_segment_type: str | None = None,
     source_page: int | None = None,
     metadata_filters: dict[str, Any] | None = None,
+    include_source_text: bool = False,
 ) -> dict[str, Any]:
     """Run query embedding, hybrid retrieval, and context preparation."""
 
@@ -177,6 +184,7 @@ async def retrieve_relevant_context(
     retrieval_output = build_retrieval_context(
         search_results=search_results,
         max_context_chars=max_context_chars,
+        include_source_text=include_source_text,
     )
 
     return {

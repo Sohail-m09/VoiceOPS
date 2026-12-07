@@ -1,0 +1,28 @@
+﻿SOP: Shipment Staging
+Category: Dispatch Operations
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how packed orders are organized and verified before carrier handover.
+
+Procedure:
+1. Retrieve packages marked as ready for dispatch.
+2. Verify the order ID and package reference.
+3. Confirm that packing verification has been completed.
+4. Identify the intended carrier, destination, and dispatch grouping.
+5. Assign the package to the appropriate staging area.
+6. Verify that the package label matches the shipment details.
+7. Keep packages for different destinations or carriers separated as required.
+8. Record the staging location and staging status.
+9. Reconcile the staged packages against the dispatch manifest.
+10. Report missing, damaged, or incorrectly staged packages.
+11. Release packages for carrier handover only after required checks are complete.
+
+Controls:
+- A staged shipment is not necessarily dispatched.
+- Do not place packages in an unverified dispatch group.
+- Do not mark a package as handed over before physical handover occurs.
+- Maintain package-to-order traceability.
+
+Expected Records:
+Order ID, shipment reference, package reference, carrier, destination, staging location, manifest reference, and staging status.

@@ -66,6 +66,16 @@ def test_context_builder_formats_chunk_and_source():
     assert "Page: 3" in result["context"]
     assert "Follow the shipment escalation procedure." in result["context"]
 
+def test_context_builder_includes_source_text_only_when_requested():
+    result = build_retrieval_context(
+        [create_search_result()],
+        include_source_text=True,
+    )
+
+    assert (
+        result["sources"][0]["chunk_text"]
+        == "Follow the shipment escalation procedure."
+    )
 
 def test_context_builder_returns_empty_context_without_results():
     result = build_retrieval_context([])

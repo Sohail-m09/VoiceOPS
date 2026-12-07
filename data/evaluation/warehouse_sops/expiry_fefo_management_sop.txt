@@ -1,0 +1,30 @@
+﻿SOP: Expiry and FEFO Inventory Management
+Category: Inventory Management
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how to identify and manage inventory with expiry dates using the First Expired, First Out (FEFO) principle.
+
+Definitions:
+FEFO means selecting eligible stock with the earliest expiry date before stock with a later expiry date.
+
+Procedure:
+1. Identify products and batches that require expiry tracking.
+2. Record the SKU, batch or lot number, warehouse, location, and expiry date.
+3. Review upcoming expiry dates using the configured monitoring process.
+4. Flag expired or potentially expired inventory for inspection.
+5. Separate expired or held stock from available inventory according to the approved process.
+6. For eligible stock, prioritize picking the batch with the earliest expiry date.
+7. Verify batch identity and expiry date during picking.
+8. Record the batch and quantity issued against the relevant order.
+9. Escalate missing or unreadable expiry information.
+10. Retain traceability records for batch movements.
+
+Controls:
+- FEFO is based on expiry date, not simply the date goods were received.
+- Do not dispatch expired or blocked stock.
+- Do not change expiry dates without an authorized correction.
+- Follow product-specific handling and regulatory requirements.
+
+Expected Records:
+SKU, batch or lot number, expiry date, warehouse, location, quantity, hold status, and picking reference.

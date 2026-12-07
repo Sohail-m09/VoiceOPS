@@ -1,0 +1,30 @@
+﻿DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE
+DOCUMENT: Physical Inventory Counting SOP
+VERSION: 1.0
+
+PURPOSE
+This procedure describes an illustrative process for physically counting warehouse inventory and comparing it with recorded stock.
+
+SCOPE
+This example covers warehouse operators and inventory supervisors performing routine or scheduled stock counts.
+
+PROCEDURE
+1. Obtain the approved stock-count list from the inventory supervisor.
+2. Confirm the warehouse, storage location, product SKU, and counting scope.
+3. Pause or account for stock movements in the area being counted, following the warehouse supervisor's instructions.
+4. Physically count the available units for each SKU.
+5. Record the counted quantity against the correct SKU and storage location.
+6. Compare the physical count with the inventory system quantity.
+7. Record any discrepancy, including the SKU, expected quantity, counted quantity, location, and observation.
+8. Do not independently modify inventory records to hide or resolve a discrepancy.
+9. Submit discrepancies to the authorized inventory supervisor for investigation and approval.
+10. Update inventory records only through the approved inventory adjustment process.
+
+DISCREPANCY HANDLING
+Discrepancies should be investigated before an adjustment is approved. Possible causes include incorrect receipts, unrecorded dispatches, misplaced stock, damaged goods, and counting errors.
+
+RECORDS
+Maintain the count sheet, discrepancy report, investigation notes, and approved adjustment reference.
+
+IMPORTANT
+This is a synthetic example. Actual count frequency, approval levels, and adjustment rules must be defined by the warehouse's official policy.

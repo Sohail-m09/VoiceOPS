@@ -44,8 +44,9 @@ def make_chunk():
     }
 
 
+@pytest.mark.parametrize("evaluation_corpus", [False, True])
 @pytest.mark.asyncio
-async def test_ingests_new_document(tmp_path, monkeypatch):
+async def test_ingests_new_document(tmp_path, monkeypatch, evaluation_corpus):
     session = MagicMock()
     session.execute = AsyncMock(
         return_value=SimpleNamespace(
@@ -80,7 +81,7 @@ async def test_ingests_new_document(tmp_path, monkeypatch):
     monkeypatch.setattr(
         pipeline,
         "chunk_document",
-        lambda document: [make_chunk()],
+        lambda document, **kwargs: [make_chunk()],
     )
     monkeypatch.setattr(
         pipeline,
@@ -95,6 +96,7 @@ async def test_ingests_new_document(tmp_path, monkeypatch):
         session=session,
         settings=make_settings(),
         client=client,
+        evaluation_corpus=evaluation_corpus,
     )
 
     assert result == {
@@ -106,6 +108,12 @@ async def test_ingests_new_document(tmp_path, monkeypatch):
 
     session.add_all.assert_called_once()
     assert len(session.add_all.call_args.args[0]) == 1
+    created_row = session.add_all.call_args.args[0][0]
+
+    if evaluation_corpus:
+        assert created_row.chunk_metadata["evaluation_corpus"] is True
+    else:
+        assert "evaluation_corpus" not in created_row.chunk_metadata
     session.commit.assert_awaited_once()
     session.rollback.assert_not_awaited()
 
@@ -182,7 +190,7 @@ async def test_rolls_back_when_embedding_fails(tmp_path, monkeypatch):
     monkeypatch.setattr(
         pipeline,
         "chunk_document",
-        lambda document: [make_chunk()],
+        lambda document, **kwargs: [make_chunk()],
     )
 
     def fail_embedding(*args, **kwargs):
@@ -244,7 +252,7 @@ async def test_force_reingests_unchanged_document(tmp_path, monkeypatch):
     monkeypatch.setattr(
         pipeline,
         "chunk_document",
-        lambda document: [make_chunk()],
+        lambda document, **kwargs: [make_chunk()],
     )
     monkeypatch.setattr(
         pipeline,
@@ -273,3 +281,69 @@ async def test_force_reingests_unchanged_document(tmp_path, monkeypatch):
     session.add_all.assert_called_once()
     session.commit.assert_awaited_once()
     session.rollback.assert_not_awaited()
+
+@pytest.mark.asyncio
+async def test_passes_custom_chunk_configuration(tmp_path, monkeypatch):
+    session = MagicMock()
+    session.execute = AsyncMock(
+        return_value=SimpleNamespace(
+            scalars=lambda: SimpleNamespace(all=lambda: [])
+        )
+    )
+    session.commit = AsyncMock()
+    session.rollback = AsyncMock()
+
+    captured = {}
+
+    monkeypatch.setattr(
+        pipeline,
+        "discover_documents",
+        lambda directory: [make_document()],
+    )
+    monkeypatch.setattr(
+        pipeline,
+        "extract_document",
+        lambda directory, metadata: {
+            **metadata,
+            "text": "Check physical stock.",
+            "segments": [
+                {
+                    "segment_index": 1,
+                    "segment_type": "text",
+                    "text": "Check physical stock.",
+                }
+            ],
+        },
+    )
+
+    def capture_chunk_configuration(document, **kwargs):
+        captured.update(kwargs)
+        return [make_chunk()]
+
+    monkeypatch.setattr(
+        pipeline,
+        "chunk_document",
+        capture_chunk_configuration,
+    )
+    monkeypatch.setattr(
+        pipeline,
+        "generate_chunk_embeddings",
+        lambda chunks, **kwargs: [
+            {**chunks[0], "embedding": [0.1] * 768}
+        ],
+    )
+
+    await pipeline.ingest_documents(
+        directory=tmp_path,
+        session=session,
+        settings=make_settings(),
+        client=MagicMock(),
+        chunk_size=500,
+        chunk_overlap=75,
+    )
+
+    assert captured == {
+        "chunk_size": 500,
+        "chunk_overlap": 75,
+    }
+    session.commit.assert_awaited_once()

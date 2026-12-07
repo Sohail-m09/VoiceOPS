@@ -1,0 +1,27 @@
+﻿SOP: Warehouse Access Control
+Category: Warehouse Controls
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how access to warehouse facilities and restricted operational areas is managed.
+
+Procedure:
+1. Identify the person requesting access.
+2. Verify the person's identity and authorization.
+3. Confirm the warehouse and area for which access is requested.
+4. Check whether the requested access is permitted for the person's role.
+5. Grant access only through the approved access management process.
+6. Record access grants, changes, and revocations.
+7. Review temporary access requests and their approved validity period.
+8. Report lost credentials or suspected unauthorized access.
+9. Revoke access when authorization expires or employment or assignment changes require it.
+10. Retain access records for audit and investigation.
+
+Controls:
+- Do not share access credentials.
+- Do not grant restricted-area access without authorization.
+- Do not bypass identity verification.
+- Escalate suspected unauthorized access immediately through the approved security process.
+
+Expected Records:
+Person or user ID, warehouse, requested area, access role, approval reference, grant date, expiry date, and revocation status.

@@ -178,6 +178,14 @@ def test_approval_status_requests_route_to_approvals_agent(
     [
         "Who gives approval for stock adjustments?",
         "Who approves stock adjustments?",
+        "Who approves purchase orders?",
+        "Who approves shipments?",
+        "Who approves transfer orders?",
+        "Who approves order cancellations?",
+        "Who is responsible for approving shipments?",
+        "Who can approve inventory adjustments?",
+        "Who signs off on shipment dispatch?",
+        "What approval is needed to adjust stock?",
     ],
 )
 def test_approval_authority_questions_route_to_knowledge(
@@ -188,6 +196,78 @@ def test_approval_authority_questions_route_to_knowledge(
 
     assert intent == "knowledge"
     assert agents == ["knowledge"]
+
+
+def test_authority_question_with_operational_action_keeps_both(supervisor):
+    intent, agents = supervisor.classify_request(
+        "Check stock for SKU SKU-0001 at warehouse code WH-PUN-01 "
+        "and who approves stock adjustments?"
+    )
+
+    assert intent == "mixed"
+    assert agents == ["inventory", "knowledge"]
+
+def test_order_status_and_approval_authority_request_routes_to_both(
+    supervisor,
+):
+    intent, agents = supervisor.classify_request(
+        "What is the status of order ORD-1001? "
+        "Who approves purchase orders?"
+    )
+
+    assert intent == "mixed"
+    assert agents == ["order", "knowledge"]
+
+
+@pytest.mark.parametrize(
+    ("request_text", "expected_agents"),
+    [
+        (
+            "Check stock for SKU SKU-0001 at warehouse WH-PUN-01 "
+            "and who approves purchase orders?",
+            ["inventory", "knowledge"],
+        ),
+        (
+            "Track shipment SHP-1001 and who approves purchase orders?",
+            ["shipment", "knowledge"],
+        ),
+        (
+            "Who approves purchase orders and check stock for SKU SKU-0001?",
+            ["inventory", "knowledge"],
+        ),
+        (
+            "Check stock for SKU SKU-0001 and who approves purchase orders and shipments?",
+            ["inventory", "knowledge"],
+        ),
+    ],
+)
+def test_authority_nouns_do_not_trigger_unrequested_specialists(
+    supervisor,
+    request_text,
+    expected_agents,
+):
+    intent, agents = supervisor.classify_request(request_text)
+
+    assert intent == "mixed"
+    assert agents == expected_agents
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "Show my pending approvals.",
+        "Show my approvals",
+        "What is the status of my approval requests?",
+    ],
+)
+def test_approval_status_requests_still_route_to_approvals_only(
+    supervisor,
+    request_text,
+):
+    intent, agents = supervisor.classify_request(request_text)
+
+    assert intent == "approvals"
+    assert agents == ["approvals"]
 
 
 def test_inventory_and_approval_status_request_routes_to_both(

@@ -1,0 +1,29 @@
+﻿SOP: Inter-Warehouse Stock Transfers
+Category: Inventory Management
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Define a controlled process for transferring inventory between warehouse locations.
+
+Procedure:
+1. Identify the source warehouse and destination warehouse.
+2. Verify that the requested SKU exists at the source warehouse.
+3. Check available stock and any existing reservations.
+4. Record the requested transfer quantity and business reason.
+5. Obtain required transfer authorization.
+6. Create a transfer reference linking both warehouses.
+7. Pick and verify the physical quantity at the source warehouse.
+8. Record dispatch from the source warehouse.
+9. Track the movement while goods are in transit.
+10. Verify the received quantity at the destination warehouse.
+11. Record the destination receipt and reconcile any difference.
+12. Close the transfer only after receipt is confirmed.
+
+Controls:
+- A transfer request does not mean stock has physically moved.
+- Do not increase destination stock before receipt is confirmed.
+- Do not transfer more than the authorized available quantity.
+- Investigate shortages or damage during transit.
+
+Expected Records:
+Transfer reference, SKU, source warehouse, destination warehouse, requested quantity, dispatched quantity, received quantity, authorization, and status.

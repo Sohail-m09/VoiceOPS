@@ -1,0 +1,27 @@
+﻿SOP: Cycle Counting
+Category: Inventory Management
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how selected inventory items are counted periodically without waiting for a full warehouse stocktake.
+
+Procedure:
+1. Generate or review the approved cycle count list.
+2. Confirm the warehouse, SKU, and storage locations included in the count.
+3. Review any active inventory movements that could affect the count.
+4. Assign the count task to an authorized operator.
+5. Physically count the stock at the specified location.
+6. Record the observed quantity and count timestamp.
+7. Compare the physical quantity with the system quantity.
+8. Record any difference as a count discrepancy.
+9. Submit discrepancies for investigation and supervisor review.
+10. Apply inventory corrections only through the approved adjustment process.
+11. Record the final count and authorization.
+
+Controls:
+- Do not change system stock merely to make it match an unverified count.
+- Record the actual physical quantity, not an estimated quantity.
+- Escalate repeated discrepancies for investigation.
+
+Expected Records:
+Count reference, SKU, warehouse, location, system quantity, physical quantity, variance, counter, review status, and adjustment reference.

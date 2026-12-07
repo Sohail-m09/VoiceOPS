@@ -1,0 +1,29 @@
+﻿SOP: Wave Picking
+Category: Order Fulfilment
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how multiple order-picking tasks can be grouped into a scheduled picking wave.
+
+Procedure:
+1. Review orders eligible for picking.
+2. Confirm order status, warehouse, priority, and required dispatch window.
+3. Check stock availability for each order.
+4. Group compatible orders into a picking wave.
+5. Generate picking tasks with SKU, quantity, and source location.
+6. Assign the wave to authorized picking operators.
+7. Pick products according to the generated task sequence.
+8. Verify SKU and picked quantity at each location.
+9. Record missing, damaged, or incorrect products as exceptions.
+10. Move completed picks to the designated packing or staging area.
+11. Reconcile picked quantities against the wave requirements.
+12. Close the wave when all tasks are completed or exceptions are recorded.
+
+Controls:
+- Do not include orders that are not eligible for picking.
+- Do not treat a partially picked order as fully picked.
+- Record short picks and exceptions against the affected order.
+- Do not substitute products without authorization.
+
+Expected Records:
+Wave reference, order IDs, warehouse, SKU, required quantity, picked quantity, source location, operator, and task status.

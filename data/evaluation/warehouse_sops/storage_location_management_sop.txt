@@ -1,0 +1,27 @@
+﻿SOP: Storage Location Management
+Category: Warehouse Controls
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Define how warehouse storage locations are identified, maintained, and assigned.
+
+Procedure:
+1. Identify each warehouse storage area and its location code.
+2. Maintain a unique identifier for each active storage location.
+3. Record location type, capacity information, and applicable storage restrictions.
+4. Verify location suitability before assigning inventory.
+5. Confirm the warehouse and location code during putaway.
+6. Record inventory movement when stock changes locations.
+7. Review locations reported as blocked, damaged, or unavailable.
+8. Restrict new putaway assignments to locations approved for use.
+9. Investigate inventory recorded in unknown or inactive locations.
+10. Retain location history for audit and reconciliation.
+
+Controls:
+- Do not assign stock to an inactive or blocked location.
+- Do not reuse location codes without following the approved master-data process.
+- Do not record a location change without a corresponding physical movement.
+- Escalate capacity or storage restriction violations.
+
+Expected Records:
+Warehouse code, location code, location type, capacity, status, restrictions, SKU, quantity, and movement reference.

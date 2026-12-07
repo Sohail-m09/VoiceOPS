@@ -1,0 +1,24 @@
+﻿SOP: Goods Receiving
+Category: Inbound Operations
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Define a consistent process for recording goods received from suppliers.
+
+Procedure:
+1. Retrieve the purchase order and verify that it is authorized.
+2. Confirm the supplier name, purchase order number, expected products, and quantities.
+3. Inspect incoming packages for visible damage before unloading is completed.
+4. Count the received units and compare the quantities against the purchase order.
+5. Record the received quantity, SKU, warehouse, receiving location, and receipt reference.
+6. Record the receiving event in the warehouse system.
+7. Move accepted goods to the designated receiving or inspection area.
+8. Send discrepancies or damaged goods through the relevant exception process.
+
+Controls:
+- Do not record goods as received before physically verifying them.
+- Do not increase available inventory solely because a purchase order exists.
+- Keep receiving records linked to the purchase order and supplier.
+
+Expected Records:
+Purchase order reference, supplier, SKU, received quantity, warehouse, receiving date, discrepancy details, and receiving event.

@@ -1,0 +1,30 @@
+﻿SOP: Warehouse Equipment Inspection
+Category: Warehouse Controls
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe a basic inspection and reporting process for warehouse equipment.
+
+Equipment Examples:
+Forklifts, pallet trucks, conveyor systems, storage racks, and material-handling equipment.
+
+Procedure:
+1. Identify the equipment using its asset or equipment reference.
+2. Review the applicable inspection checklist.
+3. Inspect visible condition and required safety features.
+4. Record any damage, unusual operation, or missing component.
+5. Report identified defects to the responsible supervisor or maintenance team.
+6. Mark equipment as unavailable when required by the approved safety process.
+7. Do not return restricted equipment to service without the required clearance.
+8. Record maintenance or corrective action.
+9. Verify completion of the required inspection before returning equipment to service.
+10. Retain inspection and maintenance history.
+
+Controls:
+- Do not operate equipment identified as unsafe or restricted.
+- Do not bypass safety devices or inspection requirements.
+- Follow manufacturer instructions and applicable workplace safety rules.
+- Only authorized personnel may clear equipment restrictions.
+
+Expected Records:
+Equipment ID, equipment type, warehouse, inspection date, inspector, findings, restriction status, maintenance reference, and clearance.

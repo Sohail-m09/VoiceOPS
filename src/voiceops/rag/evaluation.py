@@ -40,6 +40,26 @@ def _unique_in_order(chunk_ids: list[str]) -> list[str]:
     return list(dict.fromkeys(chunk_ids))
 
 
+def precision_at_k(
+    retrieved_chunk_ids: list[str],
+    relevant_chunk_ids: set[str],
+    k: int = 5,
+) -> float:
+    """Calculate the fraction of unique retrieved top-K chunks that are relevant."""
+
+    validate_k(k)
+    validate_chunk_ids(retrieved_chunk_ids, relevant_chunk_ids)
+
+    top_results = _unique_in_order(retrieved_chunk_ids)[:k]
+
+    if not top_results:
+        return 0.0
+
+    relevant_found = set(top_results).intersection(relevant_chunk_ids)
+
+    return len(relevant_found) / len(top_results)
+
+
 def recall_at_k(
     retrieved_chunk_ids: list[str],
     relevant_chunk_ids: set[str],
@@ -145,6 +165,7 @@ def evaluate_retrieval(
 
             retrieved_ids.append(chunk_id)
 
+        precision = precision_at_k(retrieved_ids, relevant_ids, k)
         recall = recall_at_k(retrieved_ids, relevant_ids, k)
         reciprocal_rank = reciprocal_rank_at_k(
             retrieved_ids,
@@ -169,6 +190,7 @@ def evaluate_retrieval(
             "retrieved_count": len(unique_results),
             "relevant_count": len(relevant_ids),
             "first_relevant_rank": first_relevant_rank,
+            "precision_at_k": precision,
             "recall_at_k": recall,
             "reciprocal_rank_at_k": reciprocal_rank,
             "hit_rate_at_k": hit_rate,
@@ -179,6 +201,9 @@ def evaluate_retrieval(
     return {
         "k": k,
         "query_count": query_count,
+        "mean_precision_at_k": (
+            sum(item["precision_at_k"] for item in per_query) / query_count
+        ),
         "mean_recall_at_k": (
             sum(item["recall_at_k"] for item in per_query) / query_count
         ),

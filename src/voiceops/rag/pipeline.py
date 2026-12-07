@@ -4,12 +4,16 @@ import selectors
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from voiceops.config import Settings, get_settings
 from voiceops.database.models.document_chunk import DocumentChunk
-from voiceops.rag.chunking import chunk_document
+from voiceops.rag.chunking import (
+    DEFAULT_CHUNK_OVERLAP,
+    DEFAULT_CHUNK_SIZE,
+    chunk_document,
+)
 from voiceops.rag.embeddings import (
     create_gemini_client,
     generate_chunk_embeddings,
@@ -18,6 +22,16 @@ from voiceops.rag.ingestion import discover_documents
 from voiceops.rag.parsing import extract_document
 
 
+def _get_corpus_filter(*, evaluation_corpus: bool):
+    """Return a filter that isolates normal and evaluation corpus chunks."""
+
+    marker = DocumentChunk.chunk_metadata["evaluation_corpus"].as_boolean()
+
+    if evaluation_corpus:
+        return marker.is_(True)
+
+    return or_(marker.is_(False), marker.is_(None))
+
 async def ingest_documents(
     directory: Path,
     session: AsyncSession,
@@ -25,6 +39,9 @@ async def ingest_documents(
     settings: Settings | None = None,
     client: Any = None,
     force_reingest: bool = False,
+    chunk_size: int = DEFAULT_CHUNK_SIZE,
+    chunk_overlap: int = DEFAULT_CHUNK_OVERLAP,
+    evaluation_corpus: bool = False,
 ) -> dict[str, int]:
     """Parse, chunk, embed, and persist SOP documents."""
 
@@ -43,10 +60,17 @@ async def ingest_documents(
             file_path = str(document_metadata["file_path"])
             file_hash = str(document_metadata["sha256"])
 
+            corpus_filter = _get_corpus_filter(
+                evaluation_corpus=evaluation_corpus,
+            )
+
             existing_result = await session.execute(
                 select(DocumentChunk).where(
-                    DocumentChunk.chunk_metadata["file_path"].as_string()
-                    == file_path
+                    and_(
+                        DocumentChunk.chunk_metadata["file_path"].as_string()
+                        == file_path,
+                        corpus_filter,
+                    )
                 )
             )
             existing_chunks = existing_result.scalars().all()
@@ -64,7 +88,11 @@ async def ingest_documents(
                 document_metadata,
             )
 
-            chunks = chunk_document(extracted_document)
+            chunks = chunk_document(
+                extracted_document,
+                chunk_size=chunk_size,
+                chunk_overlap=chunk_overlap,
+            )
 
             if not chunks:
                 raise ValueError(
@@ -95,11 +123,14 @@ async def ingest_documents(
                 dimensions=settings.gemini_embedding_dimensions,
             )
 
-            # Replace previous versions only after new embeddings succeed.
+            # Replace previous versions only within the selected corpus.
             await session.execute(
                 delete(DocumentChunk).where(
-                    DocumentChunk.chunk_metadata["file_path"].as_string()
-                    == file_path
+                    and_(
+                        DocumentChunk.chunk_metadata["file_path"].as_string()
+                        == file_path,
+                        corpus_filter,
+                    )
                 )
             )
 
@@ -111,6 +142,9 @@ async def ingest_documents(
                     for key, value in chunk.items()
                     if key not in {"text", "embedding"}
                 }
+
+                if evaluation_corpus:
+                    metadata["evaluation_corpus"] = True
 
                 rows.append(
                     DocumentChunk(

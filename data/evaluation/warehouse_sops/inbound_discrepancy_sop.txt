@@ -1,0 +1,32 @@
+﻿SOP: Inbound Discrepancy Handling
+Category: Inbound Operations
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how to handle differences between expected and physically received goods.
+
+Common Discrepancies:
+- Received quantity is lower than ordered quantity.
+- Received quantity is higher than ordered quantity.
+- Incorrect SKU received.
+- Goods arrive damaged.
+- Purchase order or supplier reference is missing.
+
+Procedure:
+1. Identify the purchase order and receiving reference.
+2. Count the affected goods again to verify the discrepancy.
+3. Record the expected quantity and actual quantity.
+4. Record the SKU, supplier, warehouse, receiving location, and discrepancy type.
+5. Separate affected goods from accepted stock when required by the responsible supervisor.
+6. Notify the receiving supervisor or inventory manager.
+7. Attach available supporting evidence, such as photographs or delivery documents.
+8. Follow the approved resolution process before changing inventory records.
+9. Record the final resolution and authorization.
+
+Controls:
+- Never silently adjust received quantities to match the purchase order.
+- Do not make unauthorized inventory adjustments.
+- Keep the discrepancy open until an authorized resolution is recorded.
+
+Expected Records:
+Purchase order, supplier, SKU, expected quantity, actual quantity, discrepancy type, evidence, approval, and resolution.

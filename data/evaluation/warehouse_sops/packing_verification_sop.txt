@@ -1,0 +1,29 @@
+﻿SOP: Packing Verification
+Category: Order Fulfilment
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Define checks to ensure that picked products are correctly packed against customer orders.
+
+Procedure:
+1. Retrieve the order and its associated picking reference.
+2. Confirm that picking has been completed or review recorded exceptions.
+3. Verify each SKU against the order details.
+4. Count the physical quantity of each product.
+5. Inspect products for visible damage or incorrect items.
+6. Confirm that required accessories or components are included.
+7. Select suitable packaging according to product handling requirements.
+8. Pack the verified items and apply the required order identification label.
+9. Perform a final order-to-package comparison.
+10. Record packing completion and the operator responsible.
+11. Move the package to the designated dispatch staging area.
+12. Report any mismatch before closing the packing task.
+
+Controls:
+- Do not pack an unverified SKU or quantity.
+- Do not substitute products without authorization.
+- Keep incomplete orders separate from completed packages.
+- Packing completion does not mean that the shipment has been dispatched.
+
+Expected Records:
+Order ID, picking reference, SKU, verified quantity, package reference, packing operator, packing status, and exceptions.

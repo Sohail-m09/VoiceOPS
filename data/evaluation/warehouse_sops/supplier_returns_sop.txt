@@ -1,0 +1,33 @@
+﻿SOP: Supplier Returns
+Category: Inbound Operations
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Provide a controlled workflow for returning goods to a supplier.
+
+Possible Reasons:
+- Damaged goods.
+- Incorrect products.
+- Quality inspection failure.
+- Excess quantity received.
+- Supplier-approved return request.
+
+Procedure:
+1. Identify the supplier, original purchase order, and receiving reference.
+2. Confirm the affected SKU and return quantity.
+3. Record the reason for the proposed return.
+4. Obtain authorization through the applicable supplier-return approval process.
+5. Keep return goods separate from available inventory.
+6. Verify packaging and return documentation.
+7. Record the return reference and planned dispatch details.
+8. Hand over goods only after the required authorization and documentation are available.
+9. Record the supplier handover and retain supporting evidence.
+10. Reconcile the return against the original receiving record.
+
+Controls:
+- A return request is not proof that goods have been dispatched.
+- Do not remove stock from inventory without the authorized transaction.
+- Do not dispatch goods without the required approval.
+
+Expected Records:
+Supplier, purchase order, SKU, return quantity, return reason, approval reference, dispatch reference, and handover evidence.

@@ -48,3 +48,25 @@ def test_gemini_realtime_model_can_be_overridden(monkeypatch):
     settings = Settings(_env_file=None)
 
     assert settings.gemini_realtime_model == "gemini-3.1-flash-live-preview"
+
+
+
+def test_eval_database_url_is_read_as_secret(monkeypatch):
+    database_url = (
+        "postgresql+asyncpg://eval_user:eval_password@localhost:5432/voiceops_eval"
+    )
+    monkeypatch.setenv("VOICEOPS_EVAL_DATABASE_URL", database_url)
+
+    settings = Settings(_env_file=None)
+
+    assert settings.voiceops_eval_database_url is not None
+    assert settings.voiceops_eval_database_url.get_secret_value() == database_url
+    assert "eval_password" not in str(settings.voiceops_eval_database_url)
+
+
+def test_eval_database_url_defaults_to_none(monkeypatch):
+    monkeypatch.delenv("VOICEOPS_EVAL_DATABASE_URL", raising=False)
+
+    settings = Settings(_env_file=None)
+
+    assert settings.voiceops_eval_database_url is None

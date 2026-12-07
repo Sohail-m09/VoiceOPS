@@ -1,0 +1,26 @@
+﻿SOP: Stock Replenishment
+Category: Inventory Management
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how to replenish picking locations when available stock becomes insufficient.
+
+Procedure:
+1. Identify picking locations where stock has reached the configured replenishment threshold.
+2. Verify the SKU, warehouse, current quantity, and required replenishment quantity.
+3. Check whether suitable reserve stock is available.
+4. Confirm that the reserve stock belongs to the correct SKU and warehouse.
+5. Create or review the replenishment task.
+6. Assign an authorized operator to move the stock.
+7. Verify the source and destination locations before movement.
+8. Record the quantity moved.
+9. Confirm the updated quantity in the picking location.
+10. Close the replenishment task after physical movement is verified.
+
+Controls:
+- Do not replenish using stock reserved for another order.
+- Do not move stock across warehouses using a normal replenishment task.
+- Report insufficient reserve stock instead of recording an unsupported movement.
+
+Expected Records:
+SKU, warehouse, source location, destination location, requested quantity, moved quantity, operator, and task status.

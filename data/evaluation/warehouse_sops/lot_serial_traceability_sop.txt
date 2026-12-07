@@ -1,0 +1,31 @@
+﻿SOP: Lot and Serial Number Traceability
+Category: Warehouse Controls
+Document Type: Synthetic Portfolio Evaluation Example
+
+Purpose:
+Describe how batch, lot, and serial information is recorded to support product traceability.
+
+Definitions:
+A lot or batch identifies a group of products associated with a common production or receipt reference.
+A serial number uniquely identifies an individual product unit.
+
+Procedure:
+1. Identify products that require lot, batch, or serial tracking.
+2. Verify the product SKU and applicable tracking requirements.
+3. Capture the lot or batch number during receiving.
+4. Capture individual serial numbers when unit-level tracking is required.
+5. Link tracking identifiers to the receiving reference and supplier details.
+6. Record the warehouse and storage location.
+7. Preserve lot and serial information during putaway, picking, and transfers.
+8. Verify the tracking identifier before dispatch when required.
+9. Record the order and shipment associated with the dispatched unit.
+10. Investigate missing, duplicated, or unreadable identifiers.
+
+Controls:
+- Do not invent or reuse a missing serial number.
+- Do not combine different lots without preserving their individual traceability.
+- Do not dispatch a unit with an unresolved mandatory tracking mismatch.
+- Maintain traceability through every recorded inventory movement.
+
+Expected Records:
+SKU, lot number, batch number, serial number, supplier, receiving reference, warehouse, location, order ID, and shipment reference.

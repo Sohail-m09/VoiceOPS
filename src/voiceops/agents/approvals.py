@@ -14,17 +14,45 @@ from voiceops.harness.policy_engine import PolicyDeniedError
 class ApprovalsAgent:
     """Read-only specialist for authenticated approval status queries."""
 
-    ACTION_REQUEST_PATTERN = re.compile(
+    # Chat and voice are read-only. A message is a mutation REQUEST when any
+    # clause of it starts (after optional politeness) with a mutation verb.
+    # Status questions start with words like "has", "what", "show", "is".
+    LEADING_POLITENESS_PATTERN = re.compile(
         r"^\s*"
         r"(?:(?:please|kindly)\s+)?"
-        r"(?:(?:can|could|would)\s+you\s+(?:please\s+)?)?"
-        r"(?:(?:i|we)\s+(?:want|need)\s+to\s+)?"
-        r"(?:request|submit|create|approve|reject|cancel|execute)\b"
-        r".{0,80}\b(?:approval|approvals|request|order)\b"
-        r"|^\s*(?:(?:please|kindly)\s+)?"
-        r"(?:approve|reject|cancel|execute)\s+(?:it|this|that|the)\b",
+        r"(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?"
+        r"(?:(?:i|we)\s+(?:want|need|would\s+like)\s+to\s+)?"
+        r"(?:go\s+ahead\s+and\s+)?"
+        r"(?:please\s+)?",
         re.IGNORECASE,
     )
+
+    MUTATION_COMMAND_PATTERN = re.compile(
+        r"(?:request(?!\s+(?:the\s+)?(?:status|update|details?|info))"
+        r"|submit|create|approve|reject|cancel|execute|confirm)\b",
+        re.IGNORECASE,
+    )
+
+    CLAUSE_SPLIT_PATTERN = re.compile(
+        r"[.,;!?]|\b(?:and|then|but|also)\b",
+        re.IGNORECASE,
+    )
+
+    @classmethod
+    def is_mutation_request(cls, text: str) -> bool:
+        """Return True when the message asks to change an approval."""
+
+        for clause in cls.CLAUSE_SPLIT_PATTERN.split(text):
+            command = cls.LEADING_POLITENESS_PATTERN.sub(
+                "",
+                clause.strip(),
+                count=1,
+            )
+
+            if cls.MUTATION_COMMAND_PATTERN.match(command):
+                return True
+
+        return False
 
     def __init__(self, tool_executor: ToolExecutor | None = None) -> None:
         self.tool_executor = tool_executor
@@ -81,7 +109,7 @@ class ApprovalsAgent:
                 "Approval status request text is missing.",
             )
 
-        if self.ACTION_REQUEST_PATTERN.search(request_text):
+        if self.is_mutation_request(request_text):
             result: AgentResult = {
                 "status": "success",
                 "summary": (
