@@ -6,6 +6,9 @@
   "query_count": 12,
   "mean_precision_at_k": 0.2833333333333334,
   "mean_recall_at_k": 1.0,
+  "mean_recall_at_1": 0.7916666666666666,
+  "mean_recall_at_3": 0.9166666666666666,
+  "average_retrieved_chunks": 5.0,
   "mrr_at_k": 1.0,
   "hit_rate_at_k": 1.0,
   "per_query": [
@@ -19,8 +22,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.2,
       "recall_at_k": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 1047.91,
+      "context_char_count": 3983,
+      "estimated_context_tokens": 996
     },
     {
       "query_id": "RAG-002",
@@ -32,8 +40,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.4,
       "recall_at_k": 1.0,
+      "recall_at_1": 0.5,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 768.01,
+      "context_char_count": 3253,
+      "estimated_context_tokens": 814
     },
     {
       "query_id": "RAG-003",
@@ -45,8 +58,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.4,
       "recall_at_k": 1.0,
+      "recall_at_1": 0.5,
+      "recall_at_3": 0.5,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 647.53,
+      "context_char_count": 4402,
+      "estimated_context_tokens": 1101
     },
     {
       "query_id": "RAG-004",
@@ -58,8 +76,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.4,
       "recall_at_k": 1.0,
+      "recall_at_1": 0.5,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 546.75,
+      "context_char_count": 4402,
+      "estimated_context_tokens": 1101
     },
     {
       "query_id": "RAG-005",
@@ -71,8 +94,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.2,
       "recall_at_k": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 565.26,
+      "context_char_count": 4229,
+      "estimated_context_tokens": 1058
     },
     {
       "query_id": "RAG-006",
@@ -84,8 +112,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.2,
       "recall_at_k": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 632.97,
+      "context_char_count": 3696,
+      "estimated_context_tokens": 924
     },
     {
       "query_id": "RAG-007",
@@ -97,8 +130,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.2,
       "recall_at_k": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 639.33,
+      "context_char_count": 4111,
+      "estimated_context_tokens": 1028
     },
     {
       "query_id": "RAG-008",
@@ -110,8 +148,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.4,
       "recall_at_k": 1.0,
+      "recall_at_1": 0.5,
+      "recall_at_3": 0.5,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 632.27,
+      "context_char_count": 3809,
+      "estimated_context_tokens": 953
     },
     {
       "query_id": "RAG-009",
@@ -123,8 +166,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.2,
       "recall_at_k": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 561.04,
+      "context_char_count": 4955,
+      "estimated_context_tokens": 1239
     },
     {
       "query_id": "RAG-010",
@@ -136,8 +184,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.4,
       "recall_at_k": 1.0,
+      "recall_at_1": 0.5,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 562.56,
+      "context_char_count": 3931,
+      "estimated_context_tokens": 983
     },
     {
       "query_id": "RAG-011",
@@ -149,8 +202,13 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.2,
       "recall_at_k": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 637.88,
+      "context_char_count": 4274,
+      "estimated_context_tokens": 1069
     },
     {
       "query_id": "RAG-012",
@@ -162,8 +220,16 @@
       "first_relevant_rank": 1,
       "precision_at_k": 0.2,
       "recall_at_k": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
-      "hit_rate_at_k": 1.0
+      "hit_rate_at_k": 1.0,
+      "retrieval_latency_ms": 554.64,
+      "context_char_count": 4374,
+      "estimated_context_tokens": 1094
     }
-  ]
+  ],
+  "average_context_char_count": 4118.25,
+  "average_estimated_context_tokens": 1030.0,
+  "average_retrieval_latency_ms": 649.6791666666667
 }

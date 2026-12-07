@@ -36,6 +36,49 @@ SCORE_FIELDS = (
 
 SOURCE_PATTERN = re.compile(r"\[Source\s+(\d+)\]")
 API_REQUEST_INTERVAL_SECONDS = 5.0
+MAX_API_ATTEMPTS = 5
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
+
+async def generate_content_with_retry(
+    *,
+    client: Any,
+    model: str,
+    contents: str,
+    config: dict[str, Any],
+) -> Any:
+    """Call Gemini with pacing and retries for temporary API failures."""
+
+    for attempt in range(1, MAX_API_ATTEMPTS + 1):
+        await asyncio.sleep(API_REQUEST_INTERVAL_SECONDS)
+
+        try:
+            return await client.aio.models.generate_content(
+                model=model,
+                contents=contents,
+                config=config,
+            )
+        except Exception as exc:
+            status_code = (
+                getattr(exc, "status_code", None)
+                or getattr(exc, "code", None)
+            )
+
+            if status_code not in RETRYABLE_STATUS_CODES:
+                raise
+
+            if attempt == MAX_API_ATTEMPTS:
+                raise
+
+            wait_seconds = min(10 * (2 ** (attempt - 1)), 60)
+
+            print(
+                f"Gemini temporary error {status_code}. "
+                f"Attempt {attempt}/{MAX_API_ATTEMPTS}. "
+                f"Retrying in {wait_seconds} seconds..."
+            )
+
+            await asyncio.sleep(wait_seconds)
 
 
 def load_answer_cases(split: str) -> list[dict[str, Any]]:
@@ -426,8 +469,8 @@ async def generate_answer(
         question=case["query"],
         context=context,
     )
-    await asyncio.sleep(API_REQUEST_INTERVAL_SECONDS)
-    response = await client.aio.models.generate_content(
+    response = await generate_content_with_retry(
+        client=client,
         model=model,
         contents=prompt,
         config={
@@ -461,8 +504,8 @@ async def judge_answer(
         answer=answer,
         context=context,
     )
-    await asyncio.sleep(API_REQUEST_INTERVAL_SECONDS)
-    response = await client.aio.models.generate_content(
+    response = await generate_content_with_retry(
+        client=client,
         model=model,
         contents=prompt,
         config={
@@ -568,6 +611,57 @@ async def run_answer_evaluation(
 
     cases = load_answer_cases(split)
 
+    if output_path is None:
+        output_path = REPORT_DIR / f"{split}_answer_report.json"
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    checkpoint_path = output_path.with_name(
+        f"{split}_answer_checkpoint.json"
+    )
+
+    checkpoint_metadata = {
+        "split": split,
+        "top_k": top_k,
+        "candidate_k": candidate_k,
+        "query_ids": [case["query_id"] for case in cases],
+    }
+
+    completed_results: dict[str, dict[str, Any]] = {}
+
+    if checkpoint_path.exists():
+        checkpoint = json.loads(
+            checkpoint_path.read_text(encoding="utf-8")
+        )
+
+        if checkpoint.get("metadata") != checkpoint_metadata:
+            raise ValueError(
+                "Existing checkpoint does not match this evaluation. "
+                "Inspect or archive the checkpoint before continuing."
+            )
+
+        completed_results = checkpoint.get("completed_results", {})
+
+        print(
+            f"Resuming evaluation: "
+            f"{len(completed_results)}/{len(cases)} queries already completed."
+        )
+
+    def save_checkpoint() -> None:
+        checkpoint_data = {
+            "metadata": checkpoint_metadata,
+            "completed_results": completed_results,
+        }
+
+        checkpoint_path.write_text(
+            json.dumps(
+                checkpoint_data,
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+
     settings = get_settings()
 
     if settings.gemini_api_key is None:
@@ -617,6 +711,17 @@ async def run_answer_evaluation(
             retrieval_results,
             strict=True,
         ):
+            query_id = case["query_id"]
+
+            if query_id in completed_results:
+                per_query_results.append(
+                    completed_results[query_id]
+                )
+                print(f"Resumed completed query: {query_id}")
+                continue
+
+            print(f"Evaluating query: {query_id}")
+
             context = retrieval["context"]
             sources = retrieval["sources"]
 
@@ -642,7 +747,7 @@ async def run_answer_evaluation(
                 judge=judge,
             )
 
-            per_query_results.append({
+            query_result = {
                 **assessment,
                 "category": case.get("category"),
                 "difficulty": case.get("difficulty"),
@@ -650,7 +755,17 @@ async def run_answer_evaluation(
                 "answer": answer,
                 "retrieved_count": retrieval["retrieved_count"],
                 "sources": sources,
-            })
+            }
+
+            completed_results[query_id] = query_result
+            per_query_results.append(query_result)
+
+            save_checkpoint()
+
+            print(
+                f"Completed {query_id}: "
+                f"{len(completed_results)}/{len(cases)}"
+            )
 
         report = build_report(
             split=split,

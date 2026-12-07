@@ -1,4 +1,3 @@
-
 from typing import Any
 
 
@@ -18,19 +17,13 @@ def validate_chunk_ids(
     if not isinstance(retrieved_chunk_ids, list):
         raise ValueError("Retrieved chunk IDs must be a list.")
 
-    if not all(
-        isinstance(chunk_id, str) and chunk_id.strip()
-        for chunk_id in retrieved_chunk_ids
-    ):
+    if not all(isinstance(chunk_id, str) and chunk_id.strip() for chunk_id in retrieved_chunk_ids):
         raise ValueError("Retrieved chunk IDs must be non-empty strings.")
 
     if not isinstance(relevant_chunk_ids, set) or not relevant_chunk_ids:
         raise ValueError("Relevant chunk IDs must be a non-empty set.")
 
-    if not all(
-        isinstance(chunk_id, str) and chunk_id.strip()
-        for chunk_id in relevant_chunk_ids
-    ):
+    if not all(isinstance(chunk_id, str) and chunk_id.strip() for chunk_id in relevant_chunk_ids):
         raise ValueError("Relevant chunk IDs must be non-empty strings.")
 
 
@@ -126,13 +119,11 @@ def evaluate_retrieval(
         raise ValueError("Retrieval results must be a list.")
 
     if len(evaluation_cases) != len(retrieval_results):
-        raise ValueError(
-            "Each evaluation case must have corresponding retrieval results."
-        )
+        raise ValueError("Each evaluation case must have corresponding retrieval results.")
 
     per_query: list[dict[str, Any]] = []
 
-    for case, results in zip(evaluation_cases, retrieval_results):
+    for case, results in zip(evaluation_cases, retrieval_results, strict=True):
         if not isinstance(case, dict):
             raise ValueError("Each evaluation case must be a dictionary.")
 
@@ -143,9 +134,7 @@ def evaluate_retrieval(
             raise ValueError("Each evaluation case needs a valid query.")
 
         if not isinstance(relevant_ids, set) or not relevant_ids:
-            raise ValueError(
-                "Each evaluation case needs relevant chunk IDs as a set."
-            )
+            raise ValueError("Each evaluation case needs relevant chunk IDs as a set.")
 
         if not isinstance(results, list):
             raise ValueError("Each retrieval result must be a list.")
@@ -159,14 +148,14 @@ def evaluate_retrieval(
             chunk_id = result.get("chunk_id")
 
             if not isinstance(chunk_id, str) or not chunk_id.strip():
-                raise ValueError(
-                    "Each retrieved result needs a valid chunk ID."
-                )
+                raise ValueError("Each retrieved result needs a valid chunk ID.")
 
             retrieved_ids.append(chunk_id)
 
         precision = precision_at_k(retrieved_ids, relevant_ids, k)
         recall = recall_at_k(retrieved_ids, relevant_ids, k)
+        recall_1 = recall_at_k(retrieved_ids, relevant_ids, 1)
+        recall_3 = recall_at_k(retrieved_ids, relevant_ids, 3)
         reciprocal_rank = reciprocal_rank_at_k(
             retrieved_ids,
             relevant_ids,
@@ -185,36 +174,34 @@ def evaluate_retrieval(
             None,
         )
 
-        per_query.append({
-            "query": query,
-            "retrieved_count": len(unique_results),
-            "relevant_count": len(relevant_ids),
-            "first_relevant_rank": first_relevant_rank,
-            "precision_at_k": precision,
-            "recall_at_k": recall,
-            "reciprocal_rank_at_k": reciprocal_rank,
-            "hit_rate_at_k": hit_rate,
-        })
+        per_query.append(
+            {
+                "query": query,
+                "retrieved_count": len(unique_results),
+                "relevant_count": len(relevant_ids),
+                "first_relevant_rank": first_relevant_rank,
+                "precision_at_k": precision,
+                "recall_at_k": recall,
+                "recall_at_1": recall_1,
+                "recall_at_3": recall_3,
+                "reciprocal_rank_at_k": reciprocal_rank,
+                "hit_rate_at_k": hit_rate,
+            }
+        )
 
     query_count = len(per_query)
 
     return {
         "k": k,
         "query_count": query_count,
-        "mean_precision_at_k": (
-            sum(item["precision_at_k"] for item in per_query) / query_count
+        "mean_precision_at_k": (sum(item["precision_at_k"] for item in per_query) / query_count),
+        "mean_recall_at_k": (sum(item["recall_at_k"] for item in per_query) / query_count),
+        "mean_recall_at_1": (sum(item["recall_at_1"] for item in per_query) / query_count),
+        "mean_recall_at_3": (sum(item["recall_at_3"] for item in per_query) / query_count),
+        "average_retrieved_chunks": (
+            sum(item["retrieved_count"] for item in per_query) / query_count
         ),
-        "mean_recall_at_k": (
-            sum(item["recall_at_k"] for item in per_query) / query_count
-        ),
-        "mrr_at_k": (
-            sum(
-                item["reciprocal_rank_at_k"]
-                for item in per_query
-            ) / query_count
-        ),
-        "hit_rate_at_k": (
-            sum(item["hit_rate_at_k"] for item in per_query) / query_count
-        ),
+        "mrr_at_k": (sum(item["reciprocal_rank_at_k"] for item in per_query) / query_count),
+        "hit_rate_at_k": (sum(item["hit_rate_at_k"] for item in per_query) / query_count),
         "per_query": per_query,
     }

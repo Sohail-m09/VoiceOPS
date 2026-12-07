@@ -84,7 +84,10 @@
           "similarity_score": 0.6557337866464915,
           "chunk_text": "SOP: Storage Location Management\nCategory: Warehouse Controls\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine how warehouse storage locations are identified, maintained, and assigned.\n\nProcedure:\n1. Identify each warehouse storage area and its location code.\n2. Maintain a unique identifier for each active storage location.\n3. Record location type, capacity information, and applicable storage restrictions.\n4. Verify location suitability before assigning inventory.\n5. Confirm the warehouse and location code during putaway.\n6. Record inventory movement when stock changes locations.\n7. Review locations reported as blocked, damaged, or unavailable.\n8. Restrict new putaway assignments to locations approved for use.\n9. Investigate inventory recorded in unknown or inactive locations."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 915.35,
+      "context_char_count": 4391,
+      "estimated_context_tokens": 1098
     },
     {
       "query_id": "RAG-014",
@@ -165,7 +168,10 @@
           "similarity_score": 0.6166804333445871,
           "chunk_text": "INVESTIGATION\nThe responsible supervisor should investigate the cause and determine the appropriate disposition, such as return to supplier, repair, quarantine, or approved disposal.\n\nRECORDS\nMaintain damage reports, photographs where permitted, related transaction references, investigation notes, and approval records.\n\nIMPORTANT\nThis is a synthetic example. Quarantine requirements, safety precautions, and disposal authorization must follow official warehouse policy."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 569.07,
+      "context_char_count": 3709,
+      "estimated_context_tokens": 928
     },
     {
       "query_id": "RAG-015",
@@ -246,7 +252,10 @@
           "similarity_score": 0.7444063729755487,
           "chunk_text": "9. Escalate missing or unreadable expiry information.\n10. Retain traceability records for batch movements.\n\nControls:\n- FEFO is based on expiry date, not simply the date goods were received.\n- Do not dispatch expired or blocked stock.\n- Do not change expiry dates without an authorized correction.\n- Follow product-specific handling and regulatory requirements.\n\nExpected Records:\nSKU, batch or lot number, expiry date, warehouse, location, quantity, hold status, and picking reference."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 630.93,
+      "context_char_count": 4464,
+      "estimated_context_tokens": 1116
     },
     {
       "query_id": "RAG-016",
@@ -327,7 +336,10 @@
           "similarity_score": 0.6958063917968139,
           "chunk_text": "SOP: Storage Location Management\nCategory: Warehouse Controls\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine how warehouse storage locations are identified, maintained, and assigned.\n\nProcedure:\n1. Identify each warehouse storage area and its location code.\n2. Maintain a unique identifier for each active storage location.\n3. Record location type, capacity information, and applicable storage restrictions.\n4. Verify location suitability before assigning inventory.\n5. Confirm the warehouse and location code during putaway.\n6. Record inventory movement when stock changes locations.\n7. Review locations reported as blocked, damaged, or unavailable.\n8. Restrict new putaway assignments to locations approved for use.\n9. Investigate inventory recorded in unknown or inactive locations."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 543.36,
+      "context_char_count": 3917,
+      "estimated_context_tokens": 980
     },
     {
       "query_id": "RAG-017",
@@ -409,7 +421,10 @@
           "similarity_score": 0.6825642614181618,
           "chunk_text": "SOP: Supplier Returns\nCategory: Inbound Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nProvide a controlled workflow for returning goods to a supplier.\n\nPossible Reasons:\n- Damaged goods.\n- Incorrect products.\n- Quality inspection failure.\n- Excess quantity received.\n- Supplier-approved return request.\n\nProcedure:\n1. Identify the supplier, original purchase order, and receiving reference.\n2. Confirm the affected SKU and return quantity.\n3. Record the reason for the proposed return.\n4. Obtain authorization through the applicable supplier-return approval process.\n5. Keep return goods separate from available inventory.\n6. Verify packaging and return documentation.\n7. Record the return reference and planned dispatch details.\n8. Hand over goods only after the required authorization and documentation are available.\n9. Record the supplier handover and retain supporting evidence."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 594.86,
+      "context_char_count": 4195,
+      "estimated_context_tokens": 1049
     },
     {
       "query_id": "RAG-018",
@@ -490,7 +505,10 @@
           "similarity_score": 0.6455969369167007,
           "chunk_text": "8. Follow the approved resolution process before changing inventory records.\n9. Record the final resolution and authorization.\n\nControls:\n- Never silently adjust received quantities to match the purchase order.\n- Do not make unauthorized inventory adjustments.\n- Keep the discrepancy open until an authorized resolution is recorded.\n\nExpected Records:\nPurchase order, supplier, SKU, expected quantity, actual quantity, discrepancy type, evidence, approval, and resolution."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 575.61,
+      "context_char_count": 3949,
+      "estimated_context_tokens": 988
     },
     {
       "query_id": "RAG-019",
@@ -572,7 +590,10 @@
           "similarity_score": 0.6704335229546706,
           "chunk_text": "SOP: Backorder Handling\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how orders with insufficient available stock are managed until the required goods become available.\n\nDefinitions:\nA backorder is an order or order line that cannot currently be fulfilled because the required inventory is unavailable.\n\nProcedure:\n1. Identify the order line with insufficient available stock.\n2. Verify the SKU, ordered quantity, available quantity, and warehouse.\n3. Confirm that the shortage is not caused by an incorrect stock record or pending movement.\n4. Record the unfulfilled quantity.\n5. Apply the configured backorder status or exception process.\n6. Notify the relevant order management team.\n7. Review expected replenishment or supplier availability information.\n8. Reassess the backorder when eligible inventory becomes available.\n9. Confirm stock availability before releasing the order line for picking."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 555.69,
+      "context_char_count": 3949,
+      "estimated_context_tokens": 988
     },
     {
       "query_id": "RAG-020",
@@ -653,7 +674,10 @@
           "similarity_score": 0.6699184593145269,
           "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Damaged and Returned Goods SOP\nVERSION: 1.0\n\nPURPOSE\nThis example describes how warehouse personnel should record and escalate damaged or returned goods.\n\nPROCEDURE\n1. Identify the affected product and its SKU.\n2. Record the warehouse, storage location, and available quantity.\n3. Separate the affected goods from normal available stock when instructed by the responsible supervisor.\n4. Record the observed damage and the date it was identified.\n5. Capture the relevant order, receipt, or shipment reference when available.\n6. Notify the inventory supervisor or designated responsible person.\n7. Do not return damaged goods to available inventory without authorization.\n8. Do not dispose of or transfer damaged goods without following the approved process.\n9. Record the inspection outcome and authorized disposition.\n10. Update the inventory system only through the approved workflow."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 621.12,
+      "context_char_count": 4255,
+      "estimated_context_tokens": 1064
     },
     {
       "query_id": "RAG-021",
@@ -734,7 +758,10 @@
           "similarity_score": 0.6844741982688808,
           "chunk_text": "10. Close the replenishment task after physical movement is verified.\n\nControls:\n- Do not replenish using stock reserved for another order.\n- Do not move stock across warehouses using a normal replenishment task.\n- Report insufficient reserve stock instead of recording an unsupported movement.\n\nExpected Records:\nSKU, warehouse, source location, destination location, requested quantity, moved quantity, operator, and task status."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 595.48,
+      "context_char_count": 4283,
+      "estimated_context_tokens": 1071
     },
     {
       "query_id": "RAG-022",
@@ -815,7 +842,10 @@
           "similarity_score": 0.6237592478802969,
           "chunk_text": "SOP: Warehouse System Outage Recovery\nCategory: Warehouse Controls\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how warehouse activities are controlled when the warehouse management system becomes unavailable.\n\nProcedure:\n1. Report the system outage to the designated support team.\n2. Record the outage start time and affected warehouse operations.\n3. Notify warehouse supervisors and affected operational teams.\n4. Determine which activities must be paused and which may continue under an approved contingency process.\n5. If manual records are authorized, use controlled outage forms with unique references.\n6. Record each affected SKU, quantity, location, order, and movement.\n7. Keep manual transactions traceable to the responsible operator and timestamp.\n8. Avoid duplicate processing when system access is restored.\n9. Reconcile authorized manual transactions against the warehouse system.\n10. Investigate missing, duplicated, or conflicting transactions."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 552.04,
+      "context_char_count": 3991,
+      "estimated_context_tokens": 998
     },
     {
       "query_id": "RAG-023",
@@ -896,7 +926,10 @@
           "similarity_score": 0.652386468364463,
           "chunk_text": "SOP: Expiry and FEFO Inventory Management\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to identify and manage inventory with expiry dates using the First Expired, First Out (FEFO) principle.\n\nDefinitions:\nFEFO means selecting eligible stock with the earliest expiry date before stock with a later expiry date.\n\nProcedure:\n1. Identify products and batches that require expiry tracking.\n2. Record the SKU, batch or lot number, warehouse, location, and expiry date.\n3. Review upcoming expiry dates using the configured monitoring process.\n4. Flag expired or potentially expired inventory for inspection.\n5. Separate expired or held stock from available inventory according to the approved process.\n6. For eligible stock, prioritize picking the batch with the earliest expiry date.\n7. Verify batch identity and expiry date during picking.\n8. Record the batch and quantity issued against the relevant order."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 558.95,
+      "context_char_count": 4583,
+      "estimated_context_tokens": 1146
     },
     {
       "query_id": "RAG-024",
@@ -977,7 +1010,10 @@
           "similarity_score": 0.6104917827590775,
           "chunk_text": "SOP: Warehouse System Outage Recovery\nCategory: Warehouse Controls\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how warehouse activities are controlled when the warehouse management system becomes unavailable.\n\nProcedure:\n1. Report the system outage to the designated support team.\n2. Record the outage start time and affected warehouse operations.\n3. Notify warehouse supervisors and affected operational teams.\n4. Determine which activities must be paused and which may continue under an approved contingency process.\n5. If manual records are authorized, use controlled outage forms with unique references.\n6. Record each affected SKU, quantity, location, order, and movement.\n7. Keep manual transactions traceable to the responsible operator and timestamp.\n8. Avoid duplicate processing when system access is restored.\n9. Reconcile authorized manual transactions against the warehouse system.\n10. Investigate missing, duplicated, or conflicting transactions."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 518.82,
+      "context_char_count": 4350,
+      "estimated_context_tokens": 1088
     },
     {
       "query_id": "RAG-025",
@@ -1058,7 +1094,10 @@
           "similarity_score": 0.6428018765691583,
           "chunk_text": "SOP: Inter-Warehouse Stock Transfers\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine a controlled process for transferring inventory between warehouse locations.\n\nProcedure:\n1. Identify the source warehouse and destination warehouse.\n2. Verify that the requested SKU exists at the source warehouse.\n3. Check available stock and any existing reservations.\n4. Record the requested transfer quantity and business reason.\n5. Obtain required transfer authorization.\n6. Create a transfer reference linking both warehouses.\n7. Pick and verify the physical quantity at the source warehouse.\n8. Record dispatch from the source warehouse.\n9. Track the movement while goods are in transit.\n10. Verify the received quantity at the destination warehouse.\n11. Record the destination receipt and reconcile any difference."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 524.04,
+      "context_char_count": 4873,
+      "estimated_context_tokens": 1219
     },
     {
       "query_id": "RAG-026",
@@ -1142,7 +1181,10 @@
           "similarity_score": 0.7158707644246199,
           "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Damaged and Returned Goods SOP\nVERSION: 1.0\n\nPURPOSE\nThis example describes how warehouse personnel should record and escalate damaged or returned goods.\n\nPROCEDURE\n1. Identify the affected product and its SKU.\n2. Record the warehouse, storage location, and available quantity.\n3. Separate the affected goods from normal available stock when instructed by the responsible supervisor.\n4. Record the observed damage and the date it was identified.\n5. Capture the relevant order, receipt, or shipment reference when available.\n6. Notify the inventory supervisor or designated responsible person.\n7. Do not return damaged goods to available inventory without authorization.\n8. Do not dispose of or transfer damaged goods without following the approved process.\n9. Record the inspection outcome and authorized disposition.\n10. Update the inventory system only through the approved workflow."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 609.96,
+      "context_char_count": 4087,
+      "estimated_context_tokens": 1022
     },
     {
       "query_id": "RAG-027",
@@ -1224,7 +1266,10 @@
           "similarity_score": 0.6735161129197805,
           "chunk_text": "12. Close the wave when all tasks are completed or exceptions are recorded.\n\nControls:\n- Do not include orders that are not eligible for picking.\n- Do not treat a partially picked order as fully picked.\n- Record short picks and exceptions against the affected order.\n- Do not substitute products without authorization.\n\nExpected Records:\nWave reference, order IDs, warehouse, SKU, required quantity, picked quantity, source location, operator, and task status."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 531.87,
+      "context_char_count": 3918,
+      "estimated_context_tokens": 980
     },
     {
       "query_id": "RAG-028",
@@ -1305,7 +1350,10 @@
           "similarity_score": 0.7046418894191052,
           "chunk_text": "SOP: Shipment Staging\nCategory: Dispatch Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how packed orders are organized and verified before carrier handover.\n\nProcedure:\n1. Retrieve packages marked as ready for dispatch.\n2. Verify the order ID and package reference.\n3. Confirm that packing verification has been completed.\n4. Identify the intended carrier, destination, and dispatch grouping.\n5. Assign the package to the appropriate staging area.\n6. Verify that the package label matches the shipment details.\n7. Keep packages for different destinations or carriers separated as required.\n8. Record the staging location and staging status.\n9. Reconcile the staged packages against the dispatch manifest.\n10. Report missing, damaged, or incorrectly staged packages."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 549.89,
+      "context_char_count": 4306,
+      "estimated_context_tokens": 1077
     },
     {
       "query_id": "RAG-029",
@@ -1386,7 +1434,10 @@
           "similarity_score": 0.6893355065188713,
           "chunk_text": "SOP: Stock Replenishment\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to replenish picking locations when available stock becomes insufficient.\n\nProcedure:\n1. Identify picking locations where stock has reached the configured replenishment threshold.\n2. Verify the SKU, warehouse, current quantity, and required replenishment quantity.\n3. Check whether suitable reserve stock is available.\n4. Confirm that the reserve stock belongs to the correct SKU and warehouse.\n5. Create or review the replenishment task.\n6. Assign an authorized operator to move the stock.\n7. Verify the source and destination locations before movement.\n8. Record the quantity moved.\n9. Confirm the updated quantity in the picking location."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 555.99,
+      "context_char_count": 4360,
+      "estimated_context_tokens": 1090
     },
     {
       "query_id": "RAG-030",
@@ -1469,7 +1520,10 @@
           "similarity_score": 0.6547601776457515,
           "chunk_text": "SOP: Stock Replenishment\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to replenish picking locations when available stock becomes insufficient.\n\nProcedure:\n1. Identify picking locations where stock has reached the configured replenishment threshold.\n2. Verify the SKU, warehouse, current quantity, and required replenishment quantity.\n3. Check whether suitable reserve stock is available.\n4. Confirm that the reserve stock belongs to the correct SKU and warehouse.\n5. Create or review the replenishment task.\n6. Assign an authorized operator to move the stock.\n7. Verify the source and destination locations before movement.\n8. Record the quantity moved.\n9. Confirm the updated quantity in the picking location."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 546.0,
+      "context_char_count": 3716,
+      "estimated_context_tokens": 929
     },
     {
       "query_id": "RAG-031",
@@ -1551,7 +1605,10 @@
           "similarity_score": 0.7120288367116845,
           "chunk_text": "SOP: Inbound Discrepancy Handling\nCategory: Inbound Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to handle differences between expected and physically received goods.\n\nCommon Discrepancies:\n- Received quantity is lower than ordered quantity.\n- Received quantity is higher than ordered quantity.\n- Incorrect SKU received.\n- Goods arrive damaged.\n- Purchase order or supplier reference is missing.\n\nProcedure:\n1. Identify the purchase order and receiving reference.\n2. Count the affected goods again to verify the discrepancy.\n3. Record the expected quantity and actual quantity.\n4. Record the SKU, supplier, warehouse, receiving location, and discrepancy type.\n5. Separate affected goods from accepted stock when required by the responsible supervisor.\n6. Notify the receiving supervisor or inventory manager.\n7. Attach available supporting evidence, such as photographs or delivery documents."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 551.23,
+      "context_char_count": 4272,
+      "estimated_context_tokens": 1068
     },
     {
       "query_id": "RAG-032",
@@ -1632,7 +1689,10 @@
           "similarity_score": 0.7048325782814916,
           "chunk_text": "8. Follow the approved resolution process before changing inventory records.\n9. Record the final resolution and authorization.\n\nControls:\n- Never silently adjust received quantities to match the purchase order.\n- Do not make unauthorized inventory adjustments.\n- Keep the discrepancy open until an authorized resolution is recorded.\n\nExpected Records:\nPurchase order, supplier, SKU, expected quantity, actual quantity, discrepancy type, evidence, approval, and resolution."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 554.06,
+      "context_char_count": 3809,
+      "estimated_context_tokens": 953
     },
     {
       "query_id": "RAG-033",
@@ -1715,7 +1775,10 @@
           "similarity_score": 0.6798035525924372,
           "chunk_text": "10. Update the shipment record with the final outcome.\n\nControls:\n- Do not mark a shipment delivered without verified delivery evidence.\n- Do not assume a tracking delay means that a package is lost.\n- Do not change shipment status based only on an unverified verbal update.\n- Preserve the original exception details for audit purposes.\n\nExpected Records:\nShipment reference, carrier, exception type, reported time, tracking details, evidence, corrective action, and resolution."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 546.86,
+      "context_char_count": 3568,
+      "estimated_context_tokens": 892
     },
     {
       "query_id": "RAG-035",
@@ -1796,7 +1859,10 @@
           "similarity_score": 0.6670824092746069,
           "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Shipment and Dispatch SOP\nVERSION: 1.0\n\nPURPOSE\nThis example describes the basic warehouse shipment preparation and dispatch workflow.\n\nPROCEDURE\n1. Retrieve the authorized shipment or dispatch instruction.\n2. Verify the shipment identifier and associated order references.\n3. Confirm that the required items have passed picking and packing verification.\n4. Check that package labels and shipment details match the authorized records.\n5. Verify the destination and carrier information.\n6. Record the shipment preparation status.\n7. Hand over the shipment to the authorized carrier or dispatch personnel.\n8. Record the dispatch event using the approved system.\n9. Retain the carrier handover reference or proof of dispatch.\n10. Monitor shipment status through the authorized tracking system."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 523.24,
+      "context_char_count": 4241,
+      "estimated_context_tokens": 1061
     },
     {
       "query_id": "RAG-037",
@@ -1877,7 +1943,10 @@
           "similarity_score": 0.6617284386246568,
           "chunk_text": "SOP: Batch Picking\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how items for multiple orders can be picked together to reduce repeated travel through warehouse locations.\n\nProcedure:\n1. Identify orders eligible for batch picking.\n2. Verify order status, warehouse, SKU requirements, and available quantities.\n3. Group compatible orders into a picking batch.\n4. Generate a consolidated picking list showing SKU, location, and total required quantity.\n5. Assign the picking batch to an authorized operator.\n6. Visit each source location and verify the SKU.\n7. Pick the consolidated quantity required for the batch.\n8. Record the actual quantity picked from each location.\n9. Sort picked units into their respective order containers.\n10. Verify each order container against its order requirements.\n11. Move completed containers to packing."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 611.7,
+      "context_char_count": 4102,
+      "estimated_context_tokens": 1026
     },
     {
       "query_id": "RAG-039",
@@ -1958,7 +2027,10 @@
           "similarity_score": 0.678471030915594,
           "chunk_text": "SOP: Stock Replenishment\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to replenish picking locations when available stock becomes insufficient.\n\nProcedure:\n1. Identify picking locations where stock has reached the configured replenishment threshold.\n2. Verify the SKU, warehouse, current quantity, and required replenishment quantity.\n3. Check whether suitable reserve stock is available.\n4. Confirm that the reserve stock belongs to the correct SKU and warehouse.\n5. Create or review the replenishment task.\n6. Assign an authorized operator to move the stock.\n7. Verify the source and destination locations before movement.\n8. Record the quantity moved.\n9. Confirm the updated quantity in the picking location."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 620.55,
+      "context_char_count": 4117,
+      "estimated_context_tokens": 1030
     },
     {
       "query_id": "RAG-041",
@@ -2040,7 +2112,10 @@
           "similarity_score": 0.6616245306506485,
           "chunk_text": "SOP: Inventory Putaway\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine the process for moving received goods from a receiving area to an approved storage location.\n\nProcedure:\n1. Confirm that goods have completed the required receiving and inspection checks.\n2. Identify the SKU, quantity, warehouse, and receiving reference.\n3. Check the product storage requirements and available locations.\n4. Select an appropriate authorized storage location.\n5. Verify that the selected location belongs to the correct warehouse.\n6. Move the goods to the assigned location.\n7. Scan or record the SKU and destination location.\n8. Confirm the actual quantity placed in storage.\n9. Record the putaway transaction in the warehouse system."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 640.32,
+      "context_char_count": 4154,
+      "estimated_context_tokens": 1039
     },
     {
       "query_id": "RAG-043",
@@ -2121,7 +2196,10 @@
           "similarity_score": 0.657361987580561,
           "chunk_text": "SOP: Inter-Warehouse Stock Transfers\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine a controlled process for transferring inventory between warehouse locations.\n\nProcedure:\n1. Identify the source warehouse and destination warehouse.\n2. Verify that the requested SKU exists at the source warehouse.\n3. Check available stock and any existing reservations.\n4. Record the requested transfer quantity and business reason.\n5. Obtain required transfer authorization.\n6. Create a transfer reference linking both warehouses.\n7. Pick and verify the physical quantity at the source warehouse.\n8. Record dispatch from the source warehouse.\n9. Track the movement while goods are in transit.\n10. Verify the received quantity at the destination warehouse.\n11. Record the destination receipt and reconcile any difference."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 638.82,
+      "context_char_count": 4107,
+      "estimated_context_tokens": 1027
     },
     {
       "query_id": "RAG-045",
@@ -2203,7 +2281,10 @@
           "similarity_score": 0.640371234262263,
           "chunk_text": "SOP: Warehouse Equipment Inspection\nCategory: Warehouse Controls\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe a basic inspection and reporting process for warehouse equipment.\n\nEquipment Examples:\nForklifts, pallet trucks, conveyor systems, storage racks, and material-handling equipment.\n\nProcedure:\n1. Identify the equipment using its asset or equipment reference.\n2. Review the applicable inspection checklist.\n3. Inspect visible condition and required safety features.\n4. Record any damage, unusual operation, or missing component.\n5. Report identified defects to the responsible supervisor or maintenance team.\n6. Mark equipment as unavailable when required by the approved safety process.\n7. Do not return restricted equipment to service without the required clearance.\n8. Record maintenance or corrective action.\n9. Verify completion of the required inspection before returning equipment to service."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 631.58,
+      "context_char_count": 4573,
+      "estimated_context_tokens": 1144
     },
     {
       "query_id": "RAG-047",
@@ -2284,7 +2365,10 @@
           "similarity_score": 0.6233854920867571,
           "chunk_text": "SOP: Backorder Handling\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how orders with insufficient available stock are managed until the required goods become available.\n\nDefinitions:\nA backorder is an order or order line that cannot currently be fulfilled because the required inventory is unavailable.\n\nProcedure:\n1. Identify the order line with insufficient available stock.\n2. Verify the SKU, ordered quantity, available quantity, and warehouse.\n3. Confirm that the shortage is not caused by an incorrect stock record or pending movement.\n4. Record the unfulfilled quantity.\n5. Apply the configured backorder status or exception process.\n6. Notify the relevant order management team.\n7. Review expected replenishment or supplier availability information.\n8. Reassess the backorder when eligible inventory becomes available.\n9. Confirm stock availability before releasing the order line for picking."
         }
-      ]
+      ],
+      "retrieval_latency_ms": 535.46,
+      "context_char_count": 4461,
+      "estimated_context_tokens": 1116
     }
   ]
 }
