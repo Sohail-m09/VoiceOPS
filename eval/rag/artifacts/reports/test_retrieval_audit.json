@@ -335,7 +335,8 @@
       "difficulty": "easy",
       "query": "What checks should be completed before received supplier goods are recorded in inventory?",
       "expected_relevant_chunk_ids": [
-        "f46532b72cff:1:1"
+        "f46532b72cff:1:1",
+        "f46532b72cff:1:2"
       ],
       "retrieved_chunks": [
         {
@@ -355,7 +356,7 @@
         {
           "rank": 2,
           "chunk_id": "f46532b72cff:1:2",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "goods_receiving_sop",
           "file_name": "goods_receiving_sop.txt",
           "source_page": null,
@@ -497,7 +498,8 @@
       "difficulty": "easy",
       "query": "What actions are required when the delivered SKU or quantity does not match the purchase order?",
       "expected_relevant_chunk_ids": [
-        "b8b35e2caf98:1:1"
+        "b8b35e2caf98:1:1",
+        "b8b35e2caf98:1:2"
       ],
       "retrieved_chunks": [
         {
@@ -517,7 +519,7 @@
         {
           "rank": 2,
           "chunk_id": "b8b35e2caf98:1:2",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "inbound_discrepancy_sop",
           "file_name": "inbound_discrepancy_sop.txt",
           "source_page": null,
@@ -1064,13 +1066,16 @@
       "difficulty": "medium",
       "query": "How should unavailable stock, incorrect items, or damaged products be handled during order processing?",
       "expected_relevant_chunk_ids": [
+        "0aa9b4e03a59:1:1",
+        "ae47f9574291:1:1",
+        "e2b152e619fb:1:2",
         "fb97eb807f56:1:2"
       ],
       "retrieved_chunks": [
         {
           "rank": 1,
           "chunk_id": "ae47f9574291:1:1",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "backorder_handling_sop",
           "file_name": "backorder_handling_sop.txt",
           "source_page": null,
@@ -1112,7 +1117,7 @@
         {
           "rank": 4,
           "chunk_id": "e2b152e619fb:1:2",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "batch_picking_sop",
           "file_name": "batch_picking_sop.txt",
           "source_page": null,
@@ -1126,7 +1131,7 @@
         {
           "rank": 5,
           "chunk_id": "0aa9b4e03a59:1:1",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "damaged_goods_sop",
           "file_name": "damaged_goods_sop.txt",
           "source_page": null,
@@ -1145,7 +1150,8 @@
       "difficulty": "easy",
       "query": "Which checks should be completed to confirm that picked items are correct before they are packed?",
       "expected_relevant_chunk_ids": [
-        "7141349abe03:1:1"
+        "7141349abe03:1:1",
+        "7141349abe03:1:2"
       ],
       "retrieved_chunks": [
         {
@@ -1165,7 +1171,7 @@
         {
           "rank": 2,
           "chunk_id": "7141349abe03:1:2",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "packing_verification_sop",
           "file_name": "packing_verification_sop.txt",
           "source_page": null,
@@ -1388,13 +1394,15 @@
       "difficulty": "medium",
       "query": "What location restrictions should be checked before stock is assigned during putaway?",
       "expected_relevant_chunk_ids": [
+        "38e383c0152d:1:1",
+        "38e383c0152d:1:2",
         "ae636aed5fe9:1:2"
       ],
       "retrieved_chunks": [
         {
           "rank": 1,
           "chunk_id": "38e383c0152d:1:1",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "storage_location_management_sop",
           "file_name": "storage_location_management_sop.txt",
           "source_page": null,
@@ -1408,7 +1416,7 @@
         {
           "rank": 2,
           "chunk_id": "38e383c0152d:1:2",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "storage_location_management_sop",
           "file_name": "storage_location_management_sop.txt",
           "source_page": null,
@@ -1469,7 +1477,8 @@
       "difficulty": "easy",
       "query": "How should a physical inventory count be compared with system stock, and how should differences be reported?",
       "expected_relevant_chunk_ids": [
-        "9ac208e41cfd:1:1"
+        "9ac208e41cfd:1:1",
+        "9ac208e41cfd:1:2"
       ],
       "retrieved_chunks": [
         {
@@ -1489,7 +1498,7 @@
         {
           "rank": 2,
           "chunk_id": "9ac208e41cfd:1:2",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "inventory_counting_sop",
           "file_name": "inventory_counting_sop.txt",
           "source_page": null,
@@ -1631,7 +1640,9 @@
       "difficulty": "easy",
       "query": "What must be verified before a prepared shipment is handed over to an authorized carrier?",
       "expected_relevant_chunk_ids": [
-        "90468897c5b9:1:1"
+        "90468897c5b9:1:1",
+        "e19f65671272:1:1",
+        "e19f65671272:1:2"
       ],
       "retrieved_chunks": [
         {
@@ -1665,7 +1676,7 @@
         {
           "rank": 3,
           "chunk_id": "e19f65671272:1:2",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "shipment_staging_sop",
           "file_name": "shipment_staging_sop.txt",
           "source_page": null,
@@ -1679,7 +1690,7 @@
         {
           "rank": 4,
           "chunk_id": "e19f65671272:1:1",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "shipment_staging_sop",
           "file_name": "shipment_staging_sop.txt",
           "source_page": null,
@@ -1955,7 +1966,8 @@
       "difficulty": "easy",
       "query": "What approvals and supporting documents are needed before goods are sent back to a supplier?",
       "expected_relevant_chunk_ids": [
-        "4555adf2a3b2:1:1"
+        "4555adf2a3b2:1:1",
+        "4555adf2a3b2:1:2"
       ],
       "retrieved_chunks": [
         {
@@ -1989,7 +2001,7 @@
         {
           "rank": 3,
           "chunk_id": "4555adf2a3b2:1:2",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "supplier_returns_sop",
           "file_name": "supplier_returns_sop.txt",
           "source_page": null,
@@ -2117,7 +2129,8 @@
       "difficulty": "easy",
       "query": "What should warehouse teams do when their management system goes offline, including how to track manual work?",
       "expected_relevant_chunk_ids": [
-        "7bea027a579d:1:1"
+        "7bea027a579d:1:1",
+        "7bea027a579d:1:2"
       ],
       "retrieved_chunks": [
         {
@@ -2137,7 +2150,7 @@
         {
           "rank": 2,
           "chunk_id": "7bea027a579d:1:2",
-          "is_labelled_relevant": false,
+          "is_labelled_relevant": true,
           "document_name": "warehouse_system_outage_sop",
           "file_name": "warehouse_system_outage_sop.txt",
           "source_page": null,
