@@ -46,6 +46,11 @@ from voiceops.database.models.user_warehouse import UserWarehouse
 from voiceops.database.models.warehouse import Warehouse
 from voiceops.harness.context_manager import ContextManager
 from voiceops.mcp.server import create_mcp_server
+from voiceops.observability.tracing import (
+    get_trace_channel,
+    reset_trace_channel,
+    set_trace_channel,
+)
 from voiceops.repositories.audit_logs import AuditRepository
 from voiceops.repositories.products import ProductRepository
 from voiceops.repositories.shipments import ShipmentRepository
@@ -1200,7 +1205,24 @@ async def chat(
                 config={
                     "configurable": {
                         "thread_id": str(conversation_id),
-                    }
+                    },
+                    "run_name": "VoiceOps Agent Workflow",
+                    "tags": [
+                        "voiceops",
+                        "agent-workflow",
+                        get_trace_channel(),
+                    ],
+                    "metadata": {
+                        "request_id": str(context.request_id),
+                        "conversation_id": str(conversation_id),
+                        "user_role": str(current_user.role),
+                        "channel": get_trace_channel(),
+                        "source": (
+                            "voice_internal"
+                            if get_trace_channel() == "voice"
+                            else "streamlit_chat"
+                        ),
+                    },
                 },
             )
 
@@ -1489,14 +1511,20 @@ async def voice_internal_chat(
     # 7. Reuse the existing authenticated chat workflow.
     # This preserves conversation history, warehouse permissions,
     # LangGraph routing, MCP tools, and existing response handling.
-    return await chat(
-        payload=ChatRequest(
-            message=payload.message,
-            conversation_id=payload.conversation_id,
-        ),
-        current_user=current_user,
-        session=session,
-    )
+
+    trace_token = set_trace_channel("voice")
+
+    try:
+        return await chat(
+            payload=ChatRequest(
+                message=payload.message,
+                conversation_id=payload.conversation_id,
+            ),
+            current_user=current_user,
+            session=session,
+        )
+    finally:
+        reset_trace_channel(trace_token)
 
 
 # ---------------------------------------------------------------------------

@@ -14,10 +14,13 @@ from voiceops.api.v1.router import (
 )
 from voiceops.config import get_settings
 from voiceops.harness.logging_manager import configure_logging
+from voiceops.observability.tracing import configure_tracing
 
 configure_logging(get_settings().log_level)
+configure_tracing()
+
 logger = logging.getLogger(__name__)
-configure_logging()
+
 
 app = FastAPI(
     title="VoiceOps",

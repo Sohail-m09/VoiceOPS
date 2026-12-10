@@ -1,17 +1,35 @@
 
+import logging
 import math
+from time import perf_counter
 from typing import Any
 
 from google import genai
 
+from voiceops.config import get_settings
 
-def create_gemini_client(api_key: str) -> genai.Client:
-    """Create a Gemini client using an explicitly supplied API key."""
+logger = logging.getLogger(__name__)
+
+
+def create_gemini_client(
+    api_key: str,
+    *,
+    trace: bool = False,
+) -> genai.Client:
+    """Create a Gemini client, optionally enabling LangSmith tracing."""
 
     if not api_key.strip():
         raise ValueError("Gemini API key cannot be empty.")
 
-    return genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key)
+
+    settings = get_settings()
+    if trace and settings.langsmith_tracing:
+        from langsmith.wrappers import wrap_gemini
+
+        return wrap_gemini(client)
+
+    return client
 
 
 def prepare_document_text(chunk: dict[str, Any]) -> str:
@@ -48,11 +66,28 @@ def generate_embedding(
     if dimensions <= 0:
         raise ValueError("Embedding dimensions must be greater than zero.")
 
-    response = client.models.embed_content(
-        model=model,
-        contents=text,
-        config={"output_dimensionality": dimensions},
-    )
+    logger.warning("RAG DEBUG | Calling Gemini embedding API")
+
+    embedding_started = perf_counter()
+
+    try:
+        response = client.models.embed_content(
+            model=model,
+            contents=text,
+            config={"output_dimensionality": dimensions},
+        )
+
+        logger.warning(
+            "RAG DEBUG | Gemini embedding API completed in %.3fs",
+            perf_counter() - embedding_started,
+        )
+
+    except Exception:
+        logger.exception(
+            "RAG DEBUG | Gemini embedding API failed after %.3fs",
+            perf_counter() - embedding_started,
+        )
+        raise
 
     embeddings = getattr(response, "embeddings", None)
 

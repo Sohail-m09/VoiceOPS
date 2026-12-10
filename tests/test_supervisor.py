@@ -291,3 +291,60 @@ def test_transfer_order_approval_status_does_not_select_order_agent(
 
     assert intent == "approvals"
     assert agents == ["approvals"]
+
+
+@pytest.mark.parametrize(
+    ("user_request", "expected"),
+    [
+        (
+            "Explain the complete workflow from goods receiving to putaway in a warehouse.",
+            ["knowledge"],
+        ),
+        (
+            "Explain how warehouse employees should manage quarantined inventory"
+            "and prevent its accidental dispatch.",
+            ["knowledge"],
+        ),
+        (
+            "Explain responsibilities of warehouse staff during order fulfillment and dispatch.",
+            ["knowledge"],
+        ),
+        (
+            "Describe the safety procedures for operating material handling equipment.",
+            ["knowledge"],
+        ),
+        (
+            "Explain the process for receiving damaged goods.",
+            ["knowledge"],
+        ),
+        (
+            "Check inventory stock and explain the stock adjustment procedure.",
+            ["inventory", "knowledge"],
+        ),
+        (
+            "What is the status of order ORD-1001? Who approves purchase orders?",
+            ["order", "knowledge"],
+        ),
+        (
+            "Why is order ORD-1052 delayed?",
+            ["order", "shipment"],
+        ),
+        (
+            "Track shipment SHP-1052",
+            ["shipment"],
+        ),
+        (
+            "Check inventory availability for product P-101",
+            ["inventory"],
+        ),
+    ],
+)
+def test_supervisor_routes_knowledge_and_operational_requests(
+    user_request,
+    expected,
+):
+    supervisor = SupervisorAgent()
+
+    _, selected_agents = supervisor.classify_request(user_request)
+
+    assert selected_agents == expected

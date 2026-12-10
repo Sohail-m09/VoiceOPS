@@ -1,3 +1,4 @@
+import json
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -62,7 +63,9 @@ def consolidate_agent_outputs(
 ) -> dict[str, Any]:
     """Validate and consolidate specialist results, evidence, and errors."""
 
-    selected_agents = state.get("selected_agents", [])
+    selected_agents = list(
+        dict.fromkeys(state.get("selected_agents", []))
+    )
     agent_results: list[StructuredAgentResult] = []
     errors = [
         error for error in state.get("errors", []) if isinstance(error, str) and error.strip()
@@ -100,8 +103,9 @@ def consolidate_agent_outputs(
             )
         )
 
-    # Validate and retain evidence from all completed investigations.
+    # Validate and retain unique evidence from completed investigations.
     evidence: list[StructuredEvidence] = []
+    seen_evidence: set[str] = set()
 
     for index, raw_evidence in enumerate(state.get("evidence", [])):
         try:
@@ -110,6 +114,16 @@ def consolidate_agent_outputs(
             errors.append(f"Evidence item {index + 1} was invalid and was omitted.")
             continue
 
+        evidence_key = json.dumps(
+            evidence_item.model_dump(mode="json"),
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+
+        if evidence_key in seen_evidence:
+            continue
+
+        seen_evidence.add(evidence_key)
         evidence.append(evidence_item)
 
     # Determine the overall investigation status.

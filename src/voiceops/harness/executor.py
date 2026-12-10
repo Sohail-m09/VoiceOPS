@@ -5,6 +5,8 @@ import logging
 import time
 from typing import Any
 
+from langsmith import traceable
+
 from voiceops.harness.argument_validator import ToolArgumentValidator
 from voiceops.harness.context_manager import ExecutionContext
 from voiceops.harness.idempotency_manager import (
@@ -23,6 +25,15 @@ class ToolExecutionError(Exception):
     """Raised when a registered tool fails during execution."""
 
 
+def _tool_trace_inputs(
+    inputs: dict[str, Any],
+) -> dict[str, Any]:
+    """Capture operational tool inputs without credentials or user identity."""
+
+    return {
+        "tool_name": inputs.get("tool_name"),
+        "arguments": inputs.get("arguments"),
+    }
 class ToolExecutor:
     """Validates, authorizes and executes registered tools."""
 
@@ -39,7 +50,11 @@ class ToolExecutor:
         self.idempotency_manager = (
             idempotency_manager or IdempotencyManager()
         )
-
+    @traceable(
+            name="VoiceOps MCP Tool Execution",
+            run_type="tool",
+            process_inputs=_tool_trace_inputs,
+        )
 
     async def execute(
         self,

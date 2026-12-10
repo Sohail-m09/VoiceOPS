@@ -1,12 +1,16 @@
 
+import logging
+from time import perf_counter
 from typing import Any
 
+from langsmith import traceable
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from voiceops.rag.embeddings import generate_embedding
 from voiceops.rag.hybrid_search import hybrid_search
 
 DEFAULT_MAX_CONTEXT_CHARS = 12_000
+logger = logging.getLogger(__name__)
 
 
 def validate_retrieval_query(query_text: str) -> str:
@@ -124,6 +128,40 @@ def build_retrieval_context(
     }
 
 
+def _retrieval_trace_inputs(
+    inputs: dict[str, Any],
+) -> dict[str, Any]:
+    """Keep retrieval parameters while excluding live client objects."""
+
+    allowed_keys = {
+        "query_text",
+        "model",
+        "dimensions",
+        "top_k",
+        "candidate_k",
+        "rrf_constant",
+        "max_context_chars",
+        "document_name",
+        "file_hash",
+        "source_segment_type",
+        "source_page",
+        "metadata_filters",
+        "include_source_text",
+    }
+
+    return {
+        key: value
+        for key, value in inputs.items()
+        if key in allowed_keys
+    }
+
+@traceable(
+    name="VoiceOps SOP Hybrid Retrieval",
+    run_type="retriever",
+    process_inputs=_retrieval_trace_inputs,
+)
+
+
 async def retrieve_relevant_context(
     *,
     session: AsyncSession,
@@ -158,6 +196,10 @@ async def retrieve_relevant_context(
         raise ValueError("Embedding dimensions must be a positive integer.")
 
     # Convert the user's question into an embedding.
+    # Measure query embedding generation.
+    logger.warning("RAG DEBUG | retrieve_relevant_context reached")
+    embedding_started = perf_counter()
+
     query_embedding = generate_embedding(
         validated_query,
         client=client,
@@ -165,7 +207,17 @@ async def retrieve_relevant_context(
         dimensions=dimensions,
     )
 
+    embedding_duration = perf_counter() - embedding_started
+
+    logger.info(
+        "RAG timing | query_embedding=%.3fs",
+        embedding_duration,
+    )
+
     # Retrieve relevant SOP chunks using both search methods.
+    # Measure hybrid database retrieval and ranking.
+    retrieval_started = perf_counter()
+
     search_results = await hybrid_search(
         session=session,
         query_text=validated_query,
@@ -178,6 +230,14 @@ async def retrieve_relevant_context(
         source_segment_type=source_segment_type,
         source_page=source_page,
         metadata_filters=metadata_filters,
+    )
+
+    retrieval_duration = perf_counter() - retrieval_started
+
+    logger.info(
+        "RAG timing | hybrid_search=%.3fs | results=%d",
+        retrieval_duration,
+        len(search_results),
     )
 
     # Prepare evidence and source references for the next stage.

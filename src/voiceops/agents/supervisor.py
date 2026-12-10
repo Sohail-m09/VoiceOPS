@@ -61,14 +61,27 @@ class SupervisorAgent:
         "protocols",
         "process",
         "processes",
+        "workflow",
+        "workflows",
         "work instruction",
         "standard operating procedure",
+        "receiving",
+        "putaway",
+        "quarantine",
+        "safety",
+        "responsibilities",
+        "fulfillment",
     }
 
     PROCEDURAL_PATTERNS = (
         # Questions asking what an operator or staff member should do.
         r"\bwhat\s+should\s+(?:an?\s+)?"
         r"(?:operator|staff|employee|worker|user)\s+do\b",
+
+        # Explanations of how employees should manage operational situations.
+        r"\b(?:explain|describe)\s+how\b"
+        r".{0,100}\b(?:should|must|can)\b"
+        r".{0,100}\b(?:manage|handle|prevent|control|process)\b",
 
         # Questions asking what should happen in a particular situation.
         r"\bwhat\s+should\s+happen\b",
@@ -87,6 +100,25 @@ class SupervisorAgent:
         # Requests for steps or instructions.
         r"\bsteps?\s+to\b",
         r"\bhow\s+to\s+(?:perform|handle|process|manage)\b",
+
+                # Explanatory requests about operational workflows.
+        r"\b(?:explain|describe|outline)\b"
+        r".{0,100}\b(?:workflow|process|procedure|"
+        r"receiving|putaway|quarantine|fulfillment|safety)\b",
+
+        # General questions about how warehouse employees should work.
+        r"\bhow\s+should\b"
+        r".{0,100}\b(?:warehouse\s+)?"
+        r"(?:employees?|staff|operators?|workers?)\b",
+
+        # Questions asking how a warehouse workflow operates.
+        r"\bhow\s+does\b"
+        r".{0,100}\b(?:warehouse|receiving|putaway|"
+        r"quarantine|fulfillment)\b",
+
+        # Requests for an explanation of responsibilities.
+        r"\b(?:explain|describe)\b"
+        r".{0,100}\b(?:responsibilities|duties|roles)\b",
 
     )
 
@@ -235,6 +267,12 @@ class SupervisorAgent:
             r".{0,60}\b(order|orders|purchase)\b"
         )
 
+        order_status_pattern = (
+            r"\b(?:what\s+is|show|check|get|find)\b"
+            r".{0,40}\bstatus\b"
+            r".{0,40}\b(?:order|orders|ord-\w+)\b"
+        )
+
         shipment_action_pattern = (
             r"\b(track|check|show|get|find|lookup|look up|"
             r"verify)\b"
@@ -246,6 +284,7 @@ class SupervisorAgent:
         )
         has_order_action = bool(
             re.search(order_action_pattern, routing_text)
+            or re.search(order_status_pattern, routing_text)
         )
         has_shipment_action = bool(
             re.search(shipment_action_pattern, routing_text)
@@ -293,7 +332,9 @@ class SupervisorAgent:
             self.ORDER_KEYWORDS,
         )
 
-        if has_order:
+        if has_order and (
+            not has_knowledge or has_order_action
+        ):
             selected_agents.append("order")
 
         has_shipment = self._contains_keyword(
@@ -301,12 +342,19 @@ class SupervisorAgent:
             self.SHIPMENT_KEYWORDS,
         )
 
-        if has_shipment or (
+        has_delayed_order = (
             has_order
             and any(
                 keyword in routing_text
                 for keyword in ("delay", "delayed", "delivery", "tracking")
             )
+        )
+
+        if (
+            has_shipment
+            and (not has_knowledge or has_shipment_action)
+        ) or (
+            has_delayed_order and not has_knowledge
         ):
             if "shipment" not in selected_agents:
                 selected_agents.append("shipment")

@@ -135,7 +135,10 @@ async def resolve_conversation_request(
                 )
 
             api_key = settings.gemini_api_key.get_secret_value()
-            resolved_client = create_gemini_client(api_key)
+            resolved_client = create_gemini_client(
+                api_key,
+                trace=True,
+            )
 
         resolved_model = model or settings.gemini_generation_model
 

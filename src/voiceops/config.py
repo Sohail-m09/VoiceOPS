@@ -23,7 +23,6 @@ class Settings(BaseSettings):
     livekit_api_secret: SecretStr | None = None
     voice_worker_secret: SecretStr | None = None
     voiceops_backend_url: str | None = None
-    voiceops_backend_url: str | None = None
 
     mcp_server_name: str = "VoiceOps MCP"
 
@@ -33,6 +32,10 @@ class Settings(BaseSettings):
     gemini_generation_model: str = "gemini-3.1-flash-lite"
     gemini_realtime_model: str = "gemini-3.8-live"
     gemini_audio_model: str = "gemini-3.5-transcribe"
+
+    langsmith_tracing: bool = False
+    langsmith_api_key: SecretStr | None = None
+    langsmith_project: str = "voiceops-dev"
 
 
 @lru_cache

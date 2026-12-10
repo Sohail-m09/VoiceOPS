@@ -1,4 +1,6 @@
 
+import logging
+from time import perf_counter
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,6 +14,7 @@ from voiceops.rag.search import (
 
 DEFAULT_CANDIDATE_K = 20
 DEFAULT_RRF_CONSTANT = 60
+logger = logging.getLogger(__name__)
 
 
 def validate_rrf_constant(rrf_constant: int) -> None:
@@ -117,12 +120,28 @@ async def hybrid_search(
 
     # Sequential calls are intentional: one AsyncSession should
     # not be used by concurrent database operations.
+    # One AsyncSession is intentionally used sequentially.
+
+    # Measure vector search.
+    vector_started = perf_counter()
+
     vector_results = await vector_similarity_search(
         session=session,
         query_embedding=query_embedding,
         top_k=candidate_k,
         **filters,
     )
+
+    vector_duration = perf_counter() - vector_started
+
+    logger.info(
+        "RAG timing | vector_search=%.3fs | results=%d",
+        vector_duration,
+        len(vector_results),
+    )
+
+    # Measure keyword search.
+    keyword_started = perf_counter()
 
     keyword_results = await keyword_search(
         session=session,
@@ -131,10 +150,28 @@ async def hybrid_search(
         **filters,
     )
 
+    keyword_duration = perf_counter() - keyword_started
+
+    logger.info(
+        "RAG timing | keyword_search=%.3fs | results=%d",
+        keyword_duration,
+        len(keyword_results),
+    )
+
+    # Measure reciprocal rank fusion.
+    fusion_started = perf_counter()
+
     fused_results = reciprocal_rank_fusion(
         vector_results=vector_results,
         keyword_results=keyword_results,
         rrf_constant=rrf_constant,
+    )
+
+    fusion_duration = perf_counter() - fusion_started
+
+    logger.info(
+        "RAG timing | rrf_fusion=%.3fs",
+        fusion_duration,
     )
 
     return fused_results[:top_k]

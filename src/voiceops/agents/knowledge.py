@@ -23,6 +23,7 @@ def create_knowledge_agent(
     """Create a Knowledge Agent node for LangGraph."""
 
     resolved_client = client
+    resolved_embedding_client = client
     resolved_generation_model = generation_model
 
     async def knowledge_agent_node(
@@ -30,7 +31,7 @@ def create_knowledge_agent(
     ) -> dict[str, Any]:
         """Retrieve SOP evidence and generate a grounded answer."""
 
-        nonlocal resolved_client, resolved_generation_model
+        nonlocal resolved_client, resolved_generation_model, resolved_embedding_client
 
         request_text = get_effective_request(state)
 
@@ -51,7 +52,18 @@ def create_knowledge_agent(
                     )
 
                 api_key = settings.gemini_api_key.get_secret_value()
-                resolved_client = create_gemini_client(api_key)
+
+                # Keep LangSmith tracing for Gemini answer generation.
+                resolved_client = create_gemini_client(
+                    api_key,
+                    trace=True,
+                )
+
+                # Use an unwrapped client for query embedding generation.
+                resolved_embedding_client = create_gemini_client(
+                    api_key,
+                    trace=False,
+                )
 
             if resolved_generation_model is None:
                 resolved_generation_model = settings.gemini_generation_model
@@ -66,7 +78,7 @@ def create_knowledge_agent(
                 retrieval = await retrieve_relevant_context(
                     session=session,
                     query_text=request_text,
-                    client=resolved_client,
+                    client=resolved_embedding_client,
                     model=settings.gemini_embedding_model,
                     dimensions=settings.gemini_embedding_dimensions,
                 )

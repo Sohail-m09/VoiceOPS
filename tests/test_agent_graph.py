@@ -3,7 +3,11 @@ from typing import Any
 
 import pytest
 
-from voiceops.agents.graph import build_agent_graph
+from voiceops.agents.graph import (
+    build_agent_graph,
+    dispatch_selected_agents,
+)
+from voiceops.agents.response import consolidate_agent_outputs
 from voiceops.agents.state import create_initial_state
 from voiceops.harness.context_manager import ExecutionContext
 
@@ -313,3 +317,56 @@ async def test_inventory_and_approvals_agents_run_together():
     assert result["final_result"]["status"] == "success"
     assert len(result["final_result"]["agent_results"]) == 2
     assert len(result["final_result"]["evidence"]) == 2
+
+
+def test_graph_dispatch_deduplicates_selected_agents():
+    state = {
+        "selected_agents": [
+            "inventory",
+            "inventory",
+            "knowledge",
+            "inventory",
+            "order",
+        ]
+    }
+
+    sends = dispatch_selected_agents(state)
+
+    assert [send.node for send in sends] == [
+        "inventory",
+        "knowledge",
+        "order",
+    ]
+
+
+def test_response_consolidation_deduplicates_results_evidence_and_errors():
+    evidence_item = {
+        "source": "test.inventory",
+        "description": "Inventory test evidence.",
+        "data": {"sku": "SKU-0001"},
+    }
+
+    state = {
+        "selected_agents": ["inventory", "inventory"],
+        "inventory_result": {
+            "status": "success",
+            "summary": "Inventory investigation completed.",
+            "data": {"sku": "SKU-0001"},
+        },
+        "evidence": [
+            evidence_item,
+            evidence_item.copy(),
+        ],
+        "errors": [
+            "Inventory lookup warning.",
+            "Inventory lookup warning.",
+        ],
+    }
+
+    result = consolidate_agent_outputs(state)
+
+    assert result["status"] == "success"
+    assert len(result["agent_results"]) == 1
+    assert result["answer"].count("Inventory (success)") == 1
+    assert len(result["evidence"]) == 1
+    assert result["errors"] == ["Inventory lookup warning."]

@@ -19,9 +19,9 @@ from voiceops.mcp.harness_adapter import create_mcp_tool_executor
 
 
 def dispatch_selected_agents(state: VoiceOpsState) -> list[Send]:
-    """Dispatch selected specialist agents in parallel."""
+    """Dispatch each selected specialist once, preserving selection order."""
 
-    selected_agents = state.get("selected_agents", [])
+    selected_agents = list(dict.fromkeys(state.get("selected_agents", [])))
 
     if not selected_agents:
         return [Send("finalize", state)]
@@ -30,6 +30,7 @@ def dispatch_selected_agents(state: VoiceOpsState) -> list[Send]:
         Send(agent_name, state)
         for agent_name in selected_agents
     ]
+
 
 
 def finalize_response(state: VoiceOpsState) -> dict[str, Any]:

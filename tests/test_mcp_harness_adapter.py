@@ -10,6 +10,7 @@ from voiceops.agents.order_tools import ORDER_TOOL_NAME
 from voiceops.agents.shipment_tools import SHIPMENT_TOOL_NAME
 from voiceops.harness.context_manager import ExecutionContext
 from voiceops.harness.policy_engine import PolicyDeniedError
+from voiceops.mcp.approvals_tools import register_approvals_tools
 from voiceops.mcp.client import create_mcp_client
 from voiceops.mcp.harness_adapter import create_mcp_tool_executor
 
@@ -187,3 +188,72 @@ def test_harness_adapter_forwards_read_only_approval_status_tool():
         assert result["approvals"][0]["status"] == "pending"
 
     asyncio.run(run_test())
+
+
+@pytest.mark.asyncio
+async def test_approval_request_produces_single_execution_log_pair(
+    monkeypatch,
+    caplog,
+) -> None:
+    import logging
+
+    import voiceops.mcp.approvals_tools as approvals_mcp_module
+
+    async def fake_get_approval_statuses(
+        context,
+        session_factory,
+    ) -> dict:
+        return {
+            "count": 1,
+            "approvals": [
+                {
+                    "approval_id": "approval-1",
+                    "status": "pending",
+                }
+            ],
+        }
+
+    monkeypatch.setattr(
+        approvals_mcp_module,
+        "_get_approval_statuses",
+        fake_get_approval_statuses,
+    )
+
+    context = ExecutionContext(
+        user_id=uuid4(),
+        user_role="operator",
+        request_text="Show my pending approvals.",
+    )
+
+    server = FastMCP("Approval Execution Logging Test")
+    register_approvals_tools(server, context)
+
+    caplog.set_level(logging.INFO, logger="voiceops.harness")
+
+    async with create_mcp_client(server) as client:
+        executor = create_mcp_tool_executor(
+            client,
+            trusted_context=context,
+        )
+
+        result = await executor.execute(
+            tool_name="get_approval_statuses",
+            arguments={},
+            context=context,
+        )
+
+    execution_events = [
+        record.event
+        for record in caplog.records
+        if getattr(record, "tool_name", None) == "get_approval_statuses"
+        and getattr(record, "event", None)
+        in {
+            "tool_execution_started",
+            "tool_execution_succeeded",
+        }
+    ]
+
+    assert result["count"] == 1
+    assert execution_events.count("tool_execution_started") == 1
+    assert execution_events.count("tool_execution_succeeded") == 1
+    assert len(execution_events) == 2
