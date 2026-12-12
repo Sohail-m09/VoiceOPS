@@ -6,6 +6,14 @@ from voiceops.agents.state import create_initial_state
 from voiceops.harness.context_manager import ExecutionContext
 
 
+class FakeSupervisor:
+    async def run(self, state: dict) -> dict:
+        return {
+            "intent": "mixed",
+            "selected_agents": ["inventory", "order", "shipment"],
+        }
+
+
 @pytest.mark.asyncio
 async def test_graph_executes_specialists_through_mcp_client() -> None:
     server = FastMCP(name="VoiceOps MCP Test")
@@ -111,6 +119,7 @@ async def test_graph_executes_specialists_through_mcp_client() -> None:
 
     async with Client(server) as client:
         graph = build_agent_graph(
+            supervisor=FakeSupervisor(),
             mcp_client=client,
             execution_context=context,
         )

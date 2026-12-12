@@ -279,18 +279,42 @@ def test_effective_request_falls_back_to_original_message():
     assert get_effective_request(state) == "Check shipment SHP-204."
 
 
-def test_supervisor_uses_resolved_request():
-    supervisor = SupervisorAgent()
+
+@pytest.mark.asyncio
+async def test_supervisor_uses_resolved_request():
+    from types import SimpleNamespace
+
+    response = SimpleNamespace(
+        text=(
+            '{"selected_agents":["shipment"],'
+            '"confidence":0.95,'
+            '"needs_clarification":false}'
+        )
+    )
+
+    async def fake_generate_content(**kwargs):
+        return response
+
+    client = SimpleNamespace(
+        aio=SimpleNamespace(
+            models=SimpleNamespace(
+                generate_content=fake_generate_content
+            )
+        )
+    )
+
+    supervisor = SupervisorAgent(client=client)
 
     state = {
         "request_text": "Where is it?",
         "resolved_request": "Check shipment SHP-204.",
     }
 
-    result = supervisor.run(state)
+    result = await supervisor.run(state)
 
     assert result["intent"] == "shipment"
     assert result["selected_agents"] == ["shipment"]
+
 
 
 def test_specialist_identifier_extraction_uses_standalone_request():

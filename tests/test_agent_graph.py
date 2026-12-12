@@ -88,10 +88,27 @@ class FakeAgent:
         }
 
 
+class FakeSupervisor:
+    """Returns a controlled routing decision for graph tests."""
+
+    def __init__(self, intent: str, selected_agents: list[str]) -> None:
+        self.intent = intent
+        self.selected_agents = selected_agents
+
+    async def run(self, state: dict) -> dict:
+        return {
+            "intent": self.intent,
+            "selected_agents": self.selected_agents,
+        }
+
+
+
 def create_test_graph(
     tracker: ConcurrencyTracker | None = None,
+    supervisor: FakeSupervisor | None = None,
 ):
     return build_agent_graph(
+        supervisor=supervisor or FakeSupervisor("unknown", []),
         inventory_agent=FakeAgent("inventory", tracker),
         order_agent=FakeAgent("order", tracker),
         shipment_agent=FakeAgent("shipment", tracker),
@@ -100,9 +117,10 @@ def create_test_graph(
     )
 
 
+
 @pytest.mark.asyncio
 async def test_inventory_request_routes_to_inventory_only():
-    graph = create_test_graph()
+    graph = create_test_graph(supervisor=FakeSupervisor("inventory", ["inventory"]))
 
     state = create_initial_state(
         create_test_context("Check stock for SKU P-101 at warehouse PUN-01.")
@@ -120,7 +138,7 @@ async def test_inventory_request_routes_to_inventory_only():
 
 @pytest.mark.asyncio
 async def test_order_request_routes_to_order_only():
-    graph = create_test_graph()
+    graph = create_test_graph(supervisor=FakeSupervisor("order", ["order"]))
 
     state = create_initial_state(create_test_context("Get details for order ORD-ABC123."))
 
@@ -135,7 +153,7 @@ async def test_order_request_routes_to_order_only():
 
 @pytest.mark.asyncio
 async def test_shipment_request_routes_to_shipment_only():
-    graph = create_test_graph()
+    graph = create_test_graph(supervisor=FakeSupervisor("shipment", ["shipment"]))
 
     state = create_initial_state(create_test_context("Track shipment SHP-123."))
 
@@ -150,7 +168,9 @@ async def test_shipment_request_routes_to_shipment_only():
 
 @pytest.mark.asyncio
 async def test_mixed_request_runs_selected_agents():
-    graph = create_test_graph()
+    graph = create_test_graph(
+        supervisor=FakeSupervisor("mixed", ["inventory", "order"])
+    )
 
     state = create_initial_state(
         create_test_context(
@@ -187,7 +207,13 @@ async def test_unknown_request_skips_specialist_agents():
 @pytest.mark.asyncio
 async def test_selected_agents_execute_in_parallel():
     tracker = ConcurrencyTracker()
-    graph = create_test_graph(tracker)
+    graph = create_test_graph(
+        tracker,
+        supervisor=FakeSupervisor(
+            "mixed",
+            ["inventory", "order", "shipment"],
+        ),
+    )
 
     state = create_initial_state(
         create_test_context(
@@ -213,7 +239,9 @@ async def test_selected_agents_execute_in_parallel():
 
 @pytest.mark.asyncio
 async def test_graph_saves_checkpoint_after_execution():
-    graph = create_test_graph()
+    graph = create_test_graph(
+        supervisor=FakeSupervisor("inventory", ["inventory"])
+    )
 
     state = create_initial_state(
         create_test_context("Check stock for SKU P-101 at warehouse PUN-01.")
@@ -238,7 +266,9 @@ async def test_graph_saves_checkpoint_after_execution():
 
 @pytest.mark.asyncio
 async def test_knowledge_request_routes_to_knowledge_only():
-    graph = create_test_graph()
+    graph = create_test_graph(
+        supervisor=FakeSupervisor("knowledge", ["knowledge"])
+    )
 
     state = create_initial_state(
         create_test_context(
@@ -257,7 +287,9 @@ async def test_knowledge_request_routes_to_knowledge_only():
 
 @pytest.mark.asyncio
 async def test_inventory_and_knowledge_agents_run_together():
-    graph = create_test_graph()
+    graph = create_test_graph(
+        supervisor=FakeSupervisor("mixed", ["inventory", "knowledge"])
+    )
 
     state = create_initial_state(
         create_test_context(
@@ -280,7 +312,7 @@ async def test_inventory_and_knowledge_agents_run_together():
 
 @pytest.mark.asyncio
 async def test_approval_status_request_routes_to_read_only_approvals_agent():
-    graph = create_test_graph()
+    graph = create_test_graph(supervisor=FakeSupervisor("approvals", ["approvals"]))
     state = create_initial_state(
         create_test_context("What is the status of my approval requests?")
     )
@@ -294,7 +326,9 @@ async def test_approval_status_request_routes_to_read_only_approvals_agent():
 
 @pytest.mark.asyncio
 async def test_inventory_and_approvals_agents_run_together():
-    graph = create_test_graph()
+    graph = create_test_graph(
+        supervisor=FakeSupervisor("mixed", ["inventory", "approvals"])
+    )
 
     state = create_initial_state(
         create_test_context(
