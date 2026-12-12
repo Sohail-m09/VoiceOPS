@@ -1,0 +1,184 @@
+{
+  "evaluation": "supervisor_development",
+  "dataset": "eval\\rag\\datasets\\dev.jsonl",
+  "expected_agents": [
+    "knowledge"
+  ],
+  "query_count": 12,
+  "correct_count": 12,
+  "incorrect_count": 0,
+  "accuracy": 1.0,
+  "accuracy_percent": 100.0,
+  "api_failure_count": 0,
+  "average_latency_ms": 881.65,
+  "results": [
+    {
+      "query_id": "RAG-001",
+      "query": "What steps should be followed when an order cannot be fulfilled because the available stock is insufficient?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 2917.19,
+      "error": null
+    },
+    {
+      "query_id": "RAG-002",
+      "query": "What controls and records are required to manage an order that remains open as a backorder?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 694.77,
+      "error": null
+    },
+    {
+      "query_id": "RAG-003",
+      "query": "How should operators pick items for several orders together using a batch-picking process?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 723.61,
+      "error": null
+    },
+    {
+      "query_id": "RAG-004",
+      "query": "What checks prevent items from different orders being mixed during batch picking?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 804.68,
+      "error": null
+    },
+    {
+      "query_id": "RAG-005",
+      "query": "How should a warehouse investigate an exception reported by a shipment carrier?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 724.67,
+      "error": null
+    },
+    {
+      "query_id": "RAG-006",
+      "query": "Which shipment status updates must not be made until they are supported by carrier evidence?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 710.39,
+      "error": null
+    },
+    {
+      "query_id": "RAG-007",
+      "query": "What is the process for carrying out a cycle count and investigating a stock variance?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 622.75,
+      "error": null
+    },
+    {
+      "query_id": "RAG-008",
+      "query": "What evidence is needed before a cycle-count discrepancy can result in an inventory adjustment?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 672.31,
+      "error": null
+    },
+    {
+      "query_id": "RAG-009",
+      "query": "How should warehouse staff identify, document, and escalate damaged inventory?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 633.63,
+      "error": null
+    },
+    {
+      "query_id": "RAG-010",
+      "query": "Who decides what happens to damaged goods, and which investigation records should be retained?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 656.13,
+      "error": null
+    },
+    {
+      "query_id": "RAG-011",
+      "query": "How should an inbound vehicle appointment and receiving dock assignment be arranged?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 664.95,
+      "error": null
+    },
+    {
+      "query_id": "RAG-012",
+      "query": "What should staff do when a vehicle arrives outside its booked slot or the assigned dock cannot be used?",
+      "expected_agents": [
+        "knowledge"
+      ],
+      "predicted_intent": "knowledge",
+      "predicted_agents": [
+        "knowledge"
+      ],
+      "correct": true,
+      "latency_ms": 754.77,
+      "error": null
+    }
+  ]
+}
