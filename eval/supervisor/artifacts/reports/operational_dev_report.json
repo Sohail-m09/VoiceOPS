@@ -1,0 +1,309 @@
+{
+  "evaluation": "supervisor_operational_dev",
+  "dataset": "eval\\supervisor\\datasets\\operational_dev.jsonl",
+  "query_count": 16,
+  "successful_predictions": 16,
+  "correct_count": 16,
+  "incorrect_count": 0,
+  "api_failure_count": 0,
+  "successful_routing_accuracy": 1.0,
+  "successful_routing_accuracy_percent": 100.0,
+  "end_to_end_accuracy": 1.0,
+  "end_to_end_accuracy_percent": 100.0,
+  "no_dispatch_accuracy": 1.0,
+  "no_dispatch_query_count": 1,
+  "average_latency_ms": 838.55,
+  "per_agent_metrics": {
+    "inventory": {
+      "true_positive": 5,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "order": {
+      "true_positive": 4,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "shipment": {
+      "true_positive": 6,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "knowledge": {
+      "true_positive": 2,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "approvals": {
+      "true_positive": 2,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    }
+  },
+  "results": [
+    {
+      "query_id": "OPD-001",
+      "query": "How many units of P-204 are available at WH-MUM-01?",
+      "expected_agents": [
+        "inventory"
+      ],
+      "expected_intent": "inventory",
+      "predicted_agents": [
+        "inventory"
+      ],
+      "predicted_intent": "inventory",
+      "correct": true,
+      "latency_ms": 2019.04,
+      "error": null
+    },
+    {
+      "query_id": "OPD-002",
+      "query": "Show the current stock quantity of product P-305 at WH-BLR-01.",
+      "expected_agents": [
+        "inventory"
+      ],
+      "expected_intent": "inventory",
+      "predicted_agents": [
+        "inventory"
+      ],
+      "predicted_intent": "inventory",
+      "correct": true,
+      "latency_ms": 687.24,
+      "error": null
+    },
+    {
+      "query_id": "OPD-003",
+      "query": "Which items at WH-PUN-01 have low available quantities?",
+      "expected_agents": [
+        "inventory"
+      ],
+      "expected_intent": "inventory",
+      "predicted_agents": [
+        "inventory"
+      ],
+      "predicted_intent": "inventory",
+      "correct": true,
+      "latency_ms": 950.3,
+      "error": null
+    },
+    {
+      "query_id": "OPD-004",
+      "query": "Retrieve the details for sales order ORD-2086.",
+      "expected_agents": [
+        "order"
+      ],
+      "expected_intent": "order",
+      "predicted_agents": [
+        "order"
+      ],
+      "predicted_intent": "order",
+      "correct": true,
+      "latency_ms": 676.6,
+      "error": null
+    },
+    {
+      "query_id": "OPD-005",
+      "query": "What is the current processing status of order ORD-2087?",
+      "expected_agents": [
+        "order"
+      ],
+      "expected_intent": "order",
+      "predicted_agents": [
+        "order"
+      ],
+      "predicted_intent": "order",
+      "correct": true,
+      "latency_ms": 986.8,
+      "error": null
+    },
+    {
+      "query_id": "OPD-006",
+      "query": "Show the products and quantities included in ORD-2088.",
+      "expected_agents": [
+        "order"
+      ],
+      "expected_intent": "order",
+      "predicted_agents": [
+        "order"
+      ],
+      "predicted_intent": "order",
+      "correct": true,
+      "latency_ms": 607.06,
+      "error": null
+    },
+    {
+      "query_id": "OPD-007",
+      "query": "Where is consignment SHP-2086 currently located?",
+      "expected_agents": [
+        "shipment"
+      ],
+      "expected_intent": "shipment",
+      "predicted_agents": [
+        "shipment"
+      ],
+      "predicted_intent": "shipment",
+      "correct": true,
+      "latency_ms": 621.53,
+      "error": null
+    },
+    {
+      "query_id": "OPD-008",
+      "query": "Has shipment SHP-2087 been delivered?",
+      "expected_agents": [
+        "shipment"
+      ],
+      "expected_intent": "shipment",
+      "predicted_agents": [
+        "shipment"
+      ],
+      "predicted_intent": "shipment",
+      "correct": true,
+      "latency_ms": 639.08,
+      "error": null
+    },
+    {
+      "query_id": "OPD-009",
+      "query": "Find shipments that are currently delayed.",
+      "expected_agents": [
+        "shipment"
+      ],
+      "expected_intent": "shipment",
+      "predicted_agents": [
+        "shipment"
+      ],
+      "predicted_intent": "shipment",
+      "correct": true,
+      "latency_ms": 1416.4,
+      "error": null
+    },
+    {
+      "query_id": "OPD-010",
+      "query": "List approval items assigned to my account that are still waiting.",
+      "expected_agents": [
+        "approvals"
+      ],
+      "expected_intent": "approvals",
+      "predicted_agents": [
+        "approvals"
+      ],
+      "predicted_intent": "approvals",
+      "correct": true,
+      "latency_ms": 667.54,
+      "error": null
+    },
+    {
+      "query_id": "OPD-011",
+      "query": "Show the approval requests I need to review.",
+      "expected_agents": [
+        "approvals"
+      ],
+      "expected_intent": "approvals",
+      "predicted_agents": [
+        "approvals"
+      ],
+      "predicted_intent": "approvals",
+      "correct": true,
+      "latency_ms": 679.21,
+      "error": null
+    },
+    {
+      "query_id": "OPD-012",
+      "query": "Look up the available quantity of P-204 at WH-MUM-01 and check the delivery progress for SHP-2086.",
+      "expected_agents": [
+        "inventory",
+        "shipment"
+      ],
+      "expected_intent": "mixed",
+      "predicted_agents": [
+        "inventory",
+        "shipment"
+      ],
+      "predicted_intent": "mixed",
+      "correct": true,
+      "latency_ms": 658.07,
+      "error": null
+    },
+    {
+      "query_id": "OPD-013",
+      "query": "Open order ORD-2086 and inspect its linked delivery status.",
+      "expected_agents": [
+        "order",
+        "shipment"
+      ],
+      "expected_intent": "mixed",
+      "predicted_agents": [
+        "order",
+        "shipment"
+      ],
+      "predicted_intent": "mixed",
+      "correct": true,
+      "latency_ms": 883.61,
+      "error": null
+    },
+    {
+      "query_id": "OPD-014",
+      "query": "Tell me the stock on hand for P-305, then explain the standard stock-counting procedure.",
+      "expected_agents": [
+        "inventory",
+        "knowledge"
+      ],
+      "expected_intent": "mixed",
+      "predicted_agents": [
+        "inventory",
+        "knowledge"
+      ],
+      "predicted_intent": "mixed",
+      "correct": true,
+      "latency_ms": 620.29,
+      "error": null
+    },
+    {
+      "query_id": "OPD-015",
+      "query": "Check the current dispatch status of SHP-2091 and explain the dispatch handover steps.",
+      "expected_agents": [
+        "knowledge",
+        "shipment"
+      ],
+      "expected_intent": "mixed",
+      "predicted_agents": [
+        "knowledge",
+        "shipment"
+      ],
+      "predicted_intent": "mixed",
+      "correct": true,
+      "latency_ms": 684.93,
+      "error": null
+    },
+    {
+      "query_id": "OPD-016",
+      "query": "Can you take care of that one?",
+      "expected_agents": [],
+      "expected_intent": "unknown",
+      "predicted_agents": [],
+      "predicted_intent": "unknown",
+      "correct": true,
+      "latency_ms": 619.1,
+      "error": null
+    }
+  ]
+}

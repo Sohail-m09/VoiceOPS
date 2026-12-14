@@ -1,7 +1,7 @@
 
 import logging
 from typing import Any
-
+from voiceops.rag.answer_schema import GroundedAnswer, parse_grounded_answer
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from voiceops.agents.state import get_effective_request
@@ -113,11 +113,18 @@ def create_knowledge_agent(
                 contents=prompt,
                 config={
                     "temperature": 0.2,
-                    "max_output_tokens": 700,
+                    "max_output_tokens": 1200,
+                    "response_mime_type": "application/json",
+                    "response_schema": GroundedAnswer,
                 },
             )
 
-            answer = getattr(response, "text", None)
+            structured_answer = parse_grounded_answer(
+                response=response,
+                context=context,
+            )
+
+            answer = structured_answer.answer
 
             if not isinstance(answer, str) or not answer.strip():
                 return _failure(

@@ -1,0 +1,1557 @@
+{
+  "metadata": {
+    "split": "dev",
+    "top_k": 5,
+    "candidate_k": 20,
+    "query_ids": [
+      "RAG-001",
+      "RAG-002",
+      "RAG-003",
+      "RAG-004",
+      "RAG-005",
+      "RAG-006",
+      "RAG-007",
+      "RAG-008",
+      "RAG-009",
+      "RAG-010",
+      "RAG-011",
+      "RAG-012"
+    ]
+  },
+  "completed_results": {
+    "RAG-001": {
+      "query_id": "RAG-001",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 2,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 1.0,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 1.0,
+      "required_fact_coverage": 1.0,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "backorder_handling_sop"
+      ],
+      "matched_documents": [
+        "backorder_handling_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          1,
+          2,
+          5
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [],
+      "rationale": "The generated answer accurately captures all required steps from the retrieved evidence regarding backorder handling when stock is insufficient, provides correct source citations, maintains strict groundedness, and includes the required synthetic disclosure.",
+      "passed": true,
+      "category": null,
+      "difficulty": null,
+      "query": "What steps should be followed when an order cannot be fulfilled because the available stock is insufficient?",
+      "answer": "When an order cannot be fulfilled because available stock is insufficient, you must follow the backorder handling procedure [Source 1]. \n\n*Note: The retrieved documents identify themselves as synthetic portfolio evaluation examples and synthetic examples, rather than official warehouse policy [Source 1, Source 4, Source 5].*\n\n### Procedure\n1. Identify the order line with insufficient available stock [Source 1].\n2. Verify the SKU, ordered quantity, available quantity, and warehouse [Source 1].\n3. Confirm that the shortage is not caused by an incorrect stock record or pending movement [Source 1].\n4. Record the unfulfilled quantity [Source 1].\n5. Apply the configured backorder status or exception process [Source 1].\n6. Notify the relevant order management team [Source 1].\n7. Review expected replenishment or supplier availability information [Source 1].\n8. Reassess the backorder when eligible inventory becomes available [Source 1].\n9. Confirm stock availability before releasing the order line for picking [Source 1].\n10. Record fulfillment or cancellation according to the authorized decision [Source 2].\n\n### Controls and Exception Handling\n* **Controls:** Do not promise a replenishment date without verified information, do not allocate stock already reserved for another order, do not mark a backordered quantity as fulfilled, and preserve the relationship between the original order and its backorder record [Source 2].\n* **Exception Handling:** If stock is unavailable, record the issue and escalate it to the responsible supervisor [Source 5].\n\n### Expected Records\nYou must maintain records for the Order ID, SKU, ordered quantity, available quantity, backordered quantity, warehouse, status, expected availability information, and resolution [Source 2]. Additionally, maintain exception records [Source 5].",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "ae47f9574291:1:1",
+          "document_name": "backorder_handling_sop",
+          "file_name": "backorder_handling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03278688524590164,
+          "vector_rank": 1,
+          "keyword_rank": 1,
+          "cosine_distance": 0.24085599574827143,
+          "similarity_score": 0.7591440042517286,
+          "chunk_text": "SOP: Backorder Handling\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how orders with insufficient available stock are managed until the required goods become available.\n\nDefinitions:\nA backorder is an order or order line that cannot currently be fulfilled because the required inventory is unavailable.\n\nProcedure:\n1. Identify the order line with insufficient available stock.\n2. Verify the SKU, ordered quantity, available quantity, and warehouse.\n3. Confirm that the shortage is not caused by an incorrect stock record or pending movement.\n4. Record the unfulfilled quantity.\n5. Apply the configured backorder status or exception process.\n6. Notify the relevant order management team.\n7. Review expected replenishment or supplier availability information.\n8. Reassess the backorder when eligible inventory becomes available.\n9. Confirm stock availability before releasing the order line for picking."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "ae47f9574291:1:2",
+          "document_name": "backorder_handling_sop",
+          "file_name": "backorder_handling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03125763125763126,
+          "vector_rank": 3,
+          "keyword_rank": 5,
+          "cosine_distance": 0.3008642913971642,
+          "similarity_score": 0.6991357086028358,
+          "chunk_text": "10. Record fulfillment or cancellation according to the authorized decision.\n\nControls:\n- Do not promise a replenishment date without verified information.\n- Do not allocate stock already reserved for another order.\n- Do not mark a backordered quantity as fulfilled.\n- Preserve the relationship between the original order and its backorder record.\n\nExpected Records:\nOrder ID, SKU, ordered quantity, available quantity, backordered quantity, warehouse, status, expected availability information, and resolution."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "98118f425be1:1:1",
+          "document_name": "stock_replenishment_sop",
+          "file_name": "stock_replenishment_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03125,
+          "vector_rank": 4,
+          "keyword_rank": 4,
+          "cosine_distance": 0.30151032263409216,
+          "similarity_score": 0.6984896773659078,
+          "chunk_text": "SOP: Stock Replenishment\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to replenish picking locations when available stock becomes insufficient.\n\nProcedure:\n1. Identify picking locations where stock has reached the configured replenishment threshold.\n2. Verify the SKU, warehouse, current quantity, and required replenishment quantity.\n3. Check whether suitable reserve stock is available.\n4. Confirm that the reserve stock belongs to the correct SKU and warehouse.\n5. Create or review the replenishment task.\n6. Assign an authorized operator to move the stock.\n7. Verify the source and destination locations before movement.\n8. Record the quantity moved.\n9. Confirm the updated quantity in the picking location."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "fb97eb807f56:1:1",
+          "document_name": "order_processing_sop",
+          "file_name": "order_processing_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03036576949620428,
+          "vector_rank": 9,
+          "keyword_rank": 3,
+          "cosine_distance": 0.3448351436656838,
+          "similarity_score": 0.6551648563343162,
+          "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Warehouse Order Processing SOP\nVERSION: 1.0\n\nPURPOSE\nThis example describes the typical stages involved in processing a warehouse order.\n\nPROCEDURE\n1. Retrieve the order from the authorized order management system.\n2. Verify the order identifier and current order status.\n3. Confirm that the requested products and quantities are available.\n4. Identify the correct warehouse and storage locations.\n5. Generate or obtain the authorized picking instructions.\n6. Pick the products and verify each SKU against the order.\n7. Record any missing, damaged, or incorrect item.\n8. Do not substitute a product without the required authorization.\n9. Pack verified items using the applicable packaging instructions.\n10. Perform a final order verification before dispatch.\n11. Update the order status through the approved workflow.\n12. Retain the relevant picking and packing records."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "fb97eb807f56:1:2",
+          "document_name": "order_processing_sop",
+          "file_name": "order_processing_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.029827662395050816,
+          "vector_rank": 2,
+          "keyword_rank": 13,
+          "cosine_distance": 0.29387363268446787,
+          "similarity_score": 0.7061263673155321,
+          "chunk_text": "EXCEPTION HANDLING\nIf stock is unavailable, the order contains an incorrect item, or a product is damaged, record the issue and escalate it to the responsible supervisor.\n\nRECORDS\nMaintain order references, picking results, packing verification, and exception records.\n\nIMPORTANT\nThis is a synthetic example. Actual order priorities, service levels, and approval requirements must follow official warehouse policy."
+        }
+      ]
+    },
+    "RAG-002": {
+      "query_id": "RAG-002",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 1,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 0.5,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 0.9,
+      "required_fact_coverage": 0.6667,
+      "required_facts_covered": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "backorder_handling_sop"
+      ],
+      "matched_documents": [
+        "backorder_handling_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          2
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [
+        "Maintain traceability of the shortage reason, status updates, and follow-up.",
+        "Track replenishment and relevant communications or revised expectations."
+      ],
+      "rationale": "The generated answer covers most of the required facts and includes the necessary synthetic disclosure. It correctly identifies controls and expected records from the retrieved evidence. However, it misses some details regarding the traceability of shortage reasons, status updates, follow-up, and specific tracking of communications or revised expectations as requested in the full list of required facts.",
+      "passed": false,
+      "category": null,
+      "difficulty": null,
+      "query": "What controls and records are required to manage an order that remains open as a backorder?",
+      "answer": "*Limitation Disclosures:* Source 1 (`backorder_handling_sop`) identifies itself as a \"Synthetic Portfolio Evaluation Example\" and should be treated as an illustrative portfolio document rather than an official warehouse policy.\n\nTo manage an order that remains open as a backorder, specific controls and records must be maintained according to the backorder handling procedure [Source 1, Source 2]. \n\n**Controls:**\n- Do not promise a replenishment date without verified information [Source 2].\n- Do not allocate stock already reserved for another order [Source 2].\n- Do not mark a backordered quantity as fulfilled [Source 2].\n- Preserve the relationship between the original order and its backorder record [Source 2].\n\n**Expected Records:**\nThe required records for managing a backorder include the Order ID, SKU, ordered quantity, available quantity, backordered quantity, warehouse, status, expected availability information, and resolution [Source 2].",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "ae47f9574291:1:1",
+          "document_name": "backorder_handling_sop",
+          "file_name": "backorder_handling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03252247488101534,
+          "vector_rank": 2,
+          "keyword_rank": 1,
+          "cosine_distance": 0.2536807976250621,
+          "similarity_score": 0.7463192023749379,
+          "chunk_text": "SOP: Backorder Handling\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how orders with insufficient available stock are managed until the required goods become available.\n\nDefinitions:\nA backorder is an order or order line that cannot currently be fulfilled because the required inventory is unavailable.\n\nProcedure:\n1. Identify the order line with insufficient available stock.\n2. Verify the SKU, ordered quantity, available quantity, and warehouse.\n3. Confirm that the shortage is not caused by an incorrect stock record or pending movement.\n4. Record the unfulfilled quantity.\n5. Apply the configured backorder status or exception process.\n6. Notify the relevant order management team.\n7. Review expected replenishment or supplier availability information.\n8. Reassess the backorder when eligible inventory becomes available.\n9. Confirm stock availability before releasing the order line for picking."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "ae47f9574291:1:2",
+          "document_name": "backorder_handling_sop",
+          "file_name": "backorder_handling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03177805800756621,
+          "vector_rank": 1,
+          "keyword_rank": 5,
+          "cosine_distance": 0.22282482213889854,
+          "similarity_score": 0.7771751778611015,
+          "chunk_text": "10. Record fulfillment or cancellation according to the authorized decision.\n\nControls:\n- Do not promise a replenishment date without verified information.\n- Do not allocate stock already reserved for another order.\n- Do not mark a backordered quantity as fulfilled.\n- Preserve the relationship between the original order and its backorder record.\n\nExpected Records:\nOrder ID, SKU, ordered quantity, available quantity, backordered quantity, warehouse, status, expected availability information, and resolution."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "e2b152e619fb:1:2",
+          "document_name": "batch_picking_sop",
+          "file_name": "batch_picking_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.031024531024531024,
+          "vector_rank": 3,
+          "keyword_rank": 6,
+          "cosine_distance": 0.3203037369521724,
+          "similarity_score": 0.6796962630478276,
+          "chunk_text": "12. Record short picks and incomplete orders as exceptions.\n\nControls:\n- Do not mix products between orders during sorting.\n- Do not record unpicked quantities as completed picks.\n- Verify each order separately before sending it to packing.\n- Report damaged or incorrect stock through the applicable exception process.\n\nExpected Records:\nBatch reference, order IDs, SKU, source location, total requested quantity, picked quantity, operator, and order allocation."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "b8b35e2caf98:1:2",
+          "document_name": "inbound_discrepancy_sop",
+          "file_name": "inbound_discrepancy_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.029910714285714284,
+          "vector_rank": 4,
+          "keyword_rank": 10,
+          "cosine_distance": 0.327666102319754,
+          "similarity_score": 0.672333897680246,
+          "chunk_text": "8. Follow the approved resolution process before changing inventory records.\n9. Record the final resolution and authorization.\n\nControls:\n- Never silently adjust received quantities to match the purchase order.\n- Do not make unauthorized inventory adjustments.\n- Keep the discrepancy open until an authorized resolution is recorded.\n\nExpected Records:\nPurchase order, supplier, SKU, expected quantity, actual quantity, discrepancy type, evidence, approval, and resolution."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "2f60afa6de4b:1:2",
+          "document_name": "wave_picking_sop",
+          "file_name": "wave_picking_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.028594771241830064,
+          "vector_rank": 12,
+          "keyword_rank": 8,
+          "cosine_distance": 0.339776139808618,
+          "similarity_score": 0.660223860191382,
+          "chunk_text": "12. Close the wave when all tasks are completed or exceptions are recorded.\n\nControls:\n- Do not include orders that are not eligible for picking.\n- Do not treat a partially picked order as fully picked.\n- Record short picks and exceptions against the affected order.\n- Do not substitute products without authorization.\n\nExpected Records:\nWave reference, order IDs, warehouse, SKU, required quantity, picked quantity, source location, operator, and task status."
+        }
+      ]
+    },
+    "RAG-003": {
+      "query_id": "RAG-003",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 2,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 1.0,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 1.0,
+      "required_fact_coverage": 1.0,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "batch_picking_sop"
+      ],
+      "matched_documents": [
+        "batch_picking_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          1,
+          4
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [],
+      "rationale": "The generated answer accurately covers all required facts using the retrieved evidence from the batch picking SOP, includes correct citations, and properly discloses that the source is a synthetic example.",
+      "passed": true,
+      "category": null,
+      "difficulty": null,
+      "query": "How should operators pick items for several orders together using a batch-picking process?",
+      "answer": "Operators should perform batch picking by following the documented procedure to pick items for multiple orders together [Source 1]. \n\n**Procedure:**\n1. Identify orders eligible for batch picking [Source 1].\n2. Verify order status, warehouse, SKU requirements, and available quantities [Source 1].\n3. Group compatible orders into a picking batch [Source 1].\n4. Generate a consolidated picking list showing SKU, location, and total required quantity [Source 1].\n5. Assign the picking batch to an authorized operator [Source 1].\n6. Visit each source location and verify the SKU [Source 1].\n7. Pick the consolidated quantity required for the batch [Source 1].\n8. Record the actual quantity picked from each location [Source 1].\n9. Sort picked units into their respective order containers [Source 1].\n10. Verify each order container against its order requirements [Source 1].\n11. Move completed containers to packing [Source 1].\n12. Record short picks and incomplete orders as exceptions [Source 4].\n\n**Controls and Records:**\n- **Controls:** Do not mix products between orders during sorting [Source 4]. Do not record unpicked quantities as completed picks [Source 4]. Verify each order separately before sending it to packing [Source 4]. Report damaged or incorrect stock through the applicable exception process [Source 4].\n- **Expected Records:** Batch reference, order IDs, SKU, source location, total requested quantity, picked quantity, operator, and order allocation [Source 4].\n\n**Limitations:**\nThe supplied documents identify *batch_picking_sop*, *wave_picking_sop*, and *packing_verification_sop* as synthetic portfolio evaluation examples rather than official or approved warehouse policies [Source 1, Source 2, Source 5].",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "e2b152e619fb:1:1",
+          "document_name": "batch_picking_sop",
+          "file_name": "batch_picking_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03278688524590164,
+          "vector_rank": 1,
+          "keyword_rank": 1,
+          "cosine_distance": 0.20967729293520454,
+          "similarity_score": 0.7903227070647955,
+          "chunk_text": "SOP: Batch Picking\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how items for multiple orders can be picked together to reduce repeated travel through warehouse locations.\n\nProcedure:\n1. Identify orders eligible for batch picking.\n2. Verify order status, warehouse, SKU requirements, and available quantities.\n3. Group compatible orders into a picking batch.\n4. Generate a consolidated picking list showing SKU, location, and total required quantity.\n5. Assign the picking batch to an authorized operator.\n6. Visit each source location and verify the SKU.\n7. Pick the consolidated quantity required for the batch.\n8. Record the actual quantity picked from each location.\n9. Sort picked units into their respective order containers.\n10. Verify each order container against its order requirements.\n11. Move completed containers to packing."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "2f60afa6de4b:1:1",
+          "document_name": "wave_picking_sop",
+          "file_name": "wave_picking_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03225806451612903,
+          "vector_rank": 2,
+          "keyword_rank": 2,
+          "cosine_distance": 0.2710166735062677,
+          "similarity_score": 0.7289833264937323,
+          "chunk_text": "SOP: Wave Picking\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how multiple order-picking tasks can be grouped into a scheduled picking wave.\n\nProcedure:\n1. Review orders eligible for picking.\n2. Confirm order status, warehouse, priority, and required dispatch window.\n3. Check stock availability for each order.\n4. Group compatible orders into a picking wave.\n5. Generate picking tasks with SKU, quantity, and source location.\n6. Assign the wave to authorized picking operators.\n7. Pick products according to the generated task sequence.\n8. Verify SKU and picked quantity at each location.\n9. Record missing, damaged, or incorrect products as exceptions.\n10. Move completed picks to the designated packing or staging area.\n11. Reconcile picked quantities against the wave requirements."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "fb97eb807f56:1:1",
+          "document_name": "order_processing_sop",
+          "file_name": "order_processing_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03149801587301587,
+          "vector_rank": 4,
+          "keyword_rank": 3,
+          "cosine_distance": 0.3245371193245459,
+          "similarity_score": 0.6754628806754541,
+          "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Warehouse Order Processing SOP\nVERSION: 1.0\n\nPURPOSE\nThis example describes the typical stages involved in processing a warehouse order.\n\nPROCEDURE\n1. Retrieve the order from the authorized order management system.\n2. Verify the order identifier and current order status.\n3. Confirm that the requested products and quantities are available.\n4. Identify the correct warehouse and storage locations.\n5. Generate or obtain the authorized picking instructions.\n6. Pick the products and verify each SKU against the order.\n7. Record any missing, damaged, or incorrect item.\n8. Do not substitute a product without the required authorization.\n9. Pack verified items using the applicable packaging instructions.\n10. Perform a final order verification before dispatch.\n11. Update the order status through the approved workflow.\n12. Retain the relevant picking and packing records."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "e2b152e619fb:1:2",
+          "document_name": "batch_picking_sop",
+          "file_name": "batch_picking_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.031024531024531024,
+          "vector_rank": 3,
+          "keyword_rank": 6,
+          "cosine_distance": 0.2855996660233687,
+          "similarity_score": 0.7144003339766313,
+          "chunk_text": "12. Record short picks and incomplete orders as exceptions.\n\nControls:\n- Do not mix products between orders during sorting.\n- Do not record unpicked quantities as completed picks.\n- Verify each order separately before sending it to packing.\n- Report damaged or incorrect stock through the applicable exception process.\n\nExpected Records:\nBatch reference, order IDs, SKU, source location, total requested quantity, picked quantity, operator, and order allocation."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "7141349abe03:1:1",
+          "document_name": "packing_verification_sop",
+          "file_name": "packing_verification_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03076923076923077,
+          "vector_rank": 5,
+          "keyword_rank": 5,
+          "cosine_distance": 0.3498412341163324,
+          "similarity_score": 0.6501587658836676,
+          "chunk_text": "SOP: Packing Verification\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine checks to ensure that picked products are correctly packed against customer orders.\n\nProcedure:\n1. Retrieve the order and its associated picking reference.\n2. Confirm that picking has been completed or review recorded exceptions.\n3. Verify each SKU against the order details.\n4. Count the physical quantity of each product.\n5. Inspect products for visible damage or incorrect items.\n6. Confirm that required accessories or components are included.\n7. Select suitable packaging according to product handling requirements.\n8. Pack the verified items and apply the required order identification label.\n9. Perform a final order-to-package comparison.\n10. Record packing completion and the operator responsible.\n11. Move the package to the designated dispatch staging area."
+        }
+      ]
+    },
+    "RAG-004": {
+      "query_id": "RAG-004",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 1,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 0.5,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 0.9,
+      "required_fact_coverage": 0.7143,
+      "required_facts_covered": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "expected_documents": [
+        "batch_picking_sop"
+      ],
+      "matched_documents": [
+        "batch_picking_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          3
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [
+        "Verify the SKU at each source location.",
+        "Record short picks and incomplete orders as exceptions."
+      ],
+      "rationale": "The generated answer covers most of the checks preventing mixed items during batch picking, including sorting into order containers, container verification, anti-mixing rules, and separate order verification. It also correctly includes synthetic disclosure. However, it misses the facts regarding verifying the SKU at each source location and recording short picks/incomplete orders as exceptions.",
+      "passed": false,
+      "category": null,
+      "difficulty": null,
+      "query": "What checks prevent items from different orders being mixed during batch picking?",
+      "answer": "To prevent items from different orders from being mixed during batch picking, the batch picking procedure includes specific sorting and verification controls [Source 3]. \n\nThe documented controls and verification steps are:\n- Sort picked units into their respective order containers [Source 1, Step 9].\n- Verify each order container against its order requirements [Source 1, Step 10].\n- Do not mix products between orders during sorting [Source 3].\n- Verify each order separately before sending it to packing [Source 3].\n\n**Limitation:**\nThe supplied documents are identified as synthetic portfolio evaluation examples [Source 1, Source 2, Source 4, Source 5].",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "e2b152e619fb:1:1",
+          "document_name": "batch_picking_sop",
+          "file_name": "batch_picking_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03252247488101534,
+          "vector_rank": 2,
+          "keyword_rank": 1,
+          "cosine_distance": 0.2640228557688683,
+          "similarity_score": 0.7359771442311317,
+          "chunk_text": "SOP: Batch Picking\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how items for multiple orders can be picked together to reduce repeated travel through warehouse locations.\n\nProcedure:\n1. Identify orders eligible for batch picking.\n2. Verify order status, warehouse, SKU requirements, and available quantities.\n3. Group compatible orders into a picking batch.\n4. Generate a consolidated picking list showing SKU, location, and total required quantity.\n5. Assign the picking batch to an authorized operator.\n6. Visit each source location and verify the SKU.\n7. Pick the consolidated quantity required for the batch.\n8. Record the actual quantity picked from each location.\n9. Sort picked units into their respective order containers.\n10. Verify each order container against its order requirements.\n11. Move completed containers to packing."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "2f60afa6de4b:1:1",
+          "document_name": "wave_picking_sop",
+          "file_name": "wave_picking_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03200204813108039,
+          "vector_rank": 3,
+          "keyword_rank": 2,
+          "cosine_distance": 0.3241227043040693,
+          "similarity_score": 0.6758772956959307,
+          "chunk_text": "SOP: Wave Picking\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how multiple order-picking tasks can be grouped into a scheduled picking wave.\n\nProcedure:\n1. Review orders eligible for picking.\n2. Confirm order status, warehouse, priority, and required dispatch window.\n3. Check stock availability for each order.\n4. Group compatible orders into a picking wave.\n5. Generate picking tasks with SKU, quantity, and source location.\n6. Assign the wave to authorized picking operators.\n7. Pick products according to the generated task sequence.\n8. Verify SKU and picked quantity at each location.\n9. Record missing, damaged, or incorrect products as exceptions.\n10. Move completed picks to the designated packing or staging area.\n11. Reconcile picked quantities against the wave requirements."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "e2b152e619fb:1:2",
+          "document_name": "batch_picking_sop",
+          "file_name": "batch_picking_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03177805800756621,
+          "vector_rank": 1,
+          "keyword_rank": 5,
+          "cosine_distance": 0.261335341771157,
+          "similarity_score": 0.738664658228843,
+          "chunk_text": "12. Record short picks and incomplete orders as exceptions.\n\nControls:\n- Do not mix products between orders during sorting.\n- Do not record unpicked quantities as completed picks.\n- Verify each order separately before sending it to packing.\n- Report damaged or incorrect stock through the applicable exception process.\n\nExpected Records:\nBatch reference, order IDs, SKU, source location, total requested quantity, picked quantity, operator, and order allocation."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "7141349abe03:1:1",
+          "document_name": "packing_verification_sop",
+          "file_name": "packing_verification_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03125,
+          "vector_rank": 4,
+          "keyword_rank": 4,
+          "cosine_distance": 0.3262518838794054,
+          "similarity_score": 0.6737481161205946,
+          "chunk_text": "SOP: Packing Verification\nCategory: Order Fulfilment\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine checks to ensure that picked products are correctly packed against customer orders.\n\nProcedure:\n1. Retrieve the order and its associated picking reference.\n2. Confirm that picking has been completed or review recorded exceptions.\n3. Verify each SKU against the order details.\n4. Count the physical quantity of each product.\n5. Inspect products for visible damage or incorrect items.\n6. Confirm that required accessories or components are included.\n7. Select suitable packaging according to product handling requirements.\n8. Pack the verified items and apply the required order identification label.\n9. Perform a final order-to-package comparison.\n10. Record packing completion and the operator responsible.\n11. Move the package to the designated dispatch staging area."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "fb97eb807f56:1:1",
+          "document_name": "order_processing_sop",
+          "file_name": "order_processing_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03057889822595705,
+          "vector_rank": 8,
+          "keyword_rank": 3,
+          "cosine_distance": 0.36579088756929035,
+          "similarity_score": 0.6342091124307097,
+          "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Warehouse Order Processing SOP\nVERSION: 1.0\n\nPURPOSE\nThis example describes the typical stages involved in processing a warehouse order.\n\nPROCEDURE\n1. Retrieve the order from the authorized order management system.\n2. Verify the order identifier and current order status.\n3. Confirm that the requested products and quantities are available.\n4. Identify the correct warehouse and storage locations.\n5. Generate or obtain the authorized picking instructions.\n6. Pick the products and verify each SKU against the order.\n7. Record any missing, damaged, or incorrect item.\n8. Do not substitute a product without the required authorization.\n9. Pack verified items using the applicable packaging instructions.\n10. Perform a final order verification before dispatch.\n11. Update the order status through the approved workflow.\n12. Retain the relevant picking and packing records."
+        }
+      ]
+    },
+    "RAG-005": {
+      "query_id": "RAG-005",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 2,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 1.0,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 1.0,
+      "required_fact_coverage": 1.0,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "carrier_exception_handling_sop"
+      ],
+      "matched_documents": [
+        "carrier_exception_handling_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          1,
+          3
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [],
+      "rationale": "The generated answer covers all required facts comprehensively, uses the retrieved evidence accurately, provides appropriate source citations, and correctly includes the required synthetic disclosure.",
+      "passed": true,
+      "category": null,
+      "difficulty": null,
+      "query": "How should a warehouse investigate an exception reported by a shipment carrier?",
+      "answer": "To investigate an exception reported by a shipment carrier, follow the documented procedure, controls, and record requirements outlined below.\n\n**Procedure:**\n1. Identify the shipment reference and carrier [Source 1].\n2. Retrieve the latest available tracking information [Source 1].\n3. Record the exception type and reported timestamp [Source 1].\n4. Verify the shipment status against internal dispatch records [Source 1].\n5. Collect available evidence from the carrier or warehouse team [Source 1].\n6. Notify the responsible logistics coordinator [Source 1].\n7. Determine whether further carrier investigation is required [Source 1].\n8. Record the approved corrective action [Source 1].\n9. Monitor the shipment until a verified resolution is available [Source 1].\n10. Update the shipment record with the final outcome [Source 3].\n\n**Controls:**\n- Do not mark a shipment delivered without verified delivery evidence [Source 3].\n- Do not assume a tracking delay means that a package is lost [Source 3].\n- Do not change shipment status based only on an unverified verbal update [Source 3].\n- Preserve the original exception details for audit purposes [Source 3].\n\n**Expected Records:**\n- Shipment reference [Source 3]\n- Carrier [Source 3]\n- Exception type [Source 3]\n- Reported time [Source 3]\n- Tracking details [Source 3]\n- Evidence [Source 3]\n- Corrective action [Source 3]\n- Resolution [Source 3]\n\n**Limitations and Disclosures:**\n- Source 1 and Source 3 identify themselves as synthetic portfolio evaluation examples (`carrier_exception_handling_sop`) [Source 1, Source 3]. They must be disclosed as such and are not established as official warehouse policy by the supplied evidence.",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "cef41029d4fc:1:1",
+          "document_name": "carrier_exception_handling_sop",
+          "file_name": "carrier_exception_handling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03278688524590164,
+          "vector_rank": 1,
+          "keyword_rank": 1,
+          "cosine_distance": 0.21804593962837482,
+          "similarity_score": 0.7819540603716252,
+          "chunk_text": "SOP: Carrier Exception Handling\nCategory: Dispatch Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how shipment issues reported by a carrier are recorded and investigated.\n\nCommon Exceptions:\n- Carrier pickup delay.\n- Failed delivery attempt.\n- Package reported damaged.\n- Shipment tracking not updated.\n- Incorrect delivery destination.\n- Package reported missing.\n\nProcedure:\n1. Identify the shipment reference and carrier.\n2. Retrieve the latest available tracking information.\n3. Record the exception type and reported timestamp.\n4. Verify the shipment status against internal dispatch records.\n5. Collect available evidence from the carrier or warehouse team.\n6. Notify the responsible logistics coordinator.\n7. Determine whether further carrier investigation is required.\n8. Record the approved corrective action.\n9. Monitor the shipment until a verified resolution is available."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "90468897c5b9:1:2",
+          "document_name": "shipment_dispatch_sop",
+          "file_name": "shipment_dispatch_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.0315136476426799,
+          "vector_rank": 2,
+          "keyword_rank": 5,
+          "cosine_distance": 0.2577796271109972,
+          "similarity_score": 0.7422203728890028,
+          "chunk_text": "EXCEPTION HANDLING\nIf a shipment is delayed, damaged, missing, or has incorrect destination information, record the issue and escalate it to the responsible dispatch supervisor.\n\nSTATUS ACCURACY\nDo not report a shipment as dispatched or delivered unless the corresponding event is confirmed by an authorized record.\n\nRECORDS\nMaintain shipment identifiers, order references, carrier details, dispatch timestamps, and exception records.\n\nIMPORTANT\nThis is a synthetic example. Actual carrier handover procedures and dispatch authorization rules must follow official policy."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "cef41029d4fc:1:2",
+          "document_name": "carrier_exception_handling_sop",
+          "file_name": "carrier_exception_handling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.031024531024531024,
+          "vector_rank": 3,
+          "keyword_rank": 6,
+          "cosine_distance": 0.267748041883216,
+          "similarity_score": 0.732251958116784,
+          "chunk_text": "10. Update the shipment record with the final outcome.\n\nControls:\n- Do not mark a shipment delivered without verified delivery evidence.\n- Do not assume a tracking delay means that a package is lost.\n- Do not change shipment status based only on an unverified verbal update.\n- Preserve the original exception details for audit purposes.\n\nExpected Records:\nShipment reference, carrier, exception type, reported time, tracking details, evidence, corrective action, and resolution."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "90468897c5b9:1:1",
+          "document_name": "shipment_dispatch_sop",
+          "file_name": "shipment_dispatch_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.030834914611005692,
+          "vector_rank": 8,
+          "keyword_rank": 2,
+          "cosine_distance": 0.3142802289545362,
+          "similarity_score": 0.6857197710454638,
+          "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Shipment and Dispatch SOP\nVERSION: 1.0\n\nPURPOSE\nThis example describes the basic warehouse shipment preparation and dispatch workflow.\n\nPROCEDURE\n1. Retrieve the authorized shipment or dispatch instruction.\n2. Verify the shipment identifier and associated order references.\n3. Confirm that the required items have passed picking and packing verification.\n4. Check that package labels and shipment details match the authorized records.\n5. Verify the destination and carrier information.\n6. Record the shipment preparation status.\n7. Hand over the shipment to the authorized carrier or dispatch personnel.\n8. Record the dispatch event using the approved system.\n9. Retain the carrier handover reference or proof of dispatch.\n10. Monitor shipment status through the authorized tracking system."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "7bea027a579d:1:1",
+          "document_name": "warehouse_system_outage_sop",
+          "file_name": "warehouse_system_outage_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.030117753623188408,
+          "vector_rank": 9,
+          "keyword_rank": 4,
+          "cosine_distance": 0.3163804661093741,
+          "similarity_score": 0.6836195338906259,
+          "chunk_text": "SOP: Warehouse System Outage Recovery\nCategory: Warehouse Controls\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how warehouse activities are controlled when the warehouse management system becomes unavailable.\n\nProcedure:\n1. Report the system outage to the designated support team.\n2. Record the outage start time and affected warehouse operations.\n3. Notify warehouse supervisors and affected operational teams.\n4. Determine which activities must be paused and which may continue under an approved contingency process.\n5. If manual records are authorized, use controlled outage forms with unique references.\n6. Record each affected SKU, quantity, location, order, and movement.\n7. Keep manual transactions traceable to the responsible operator and timestamp.\n8. Avoid duplicate processing when system access is restored.\n9. Reconcile authorized manual transactions against the warehouse system.\n10. Investigate missing, duplicated, or conflicting transactions."
+        }
+      ]
+    },
+    "RAG-006": {
+      "query_id": "RAG-006",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 2,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 1.0,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 1.0,
+      "required_fact_coverage": 1.0,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "carrier_exception_handling_sop"
+      ],
+      "matched_documents": [
+        "carrier_exception_handling_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          1,
+          3
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [],
+      "rationale": "The generated answer accurately identifies the shipment status updates that must not be made without supporting evidence, includes proper citations from the retrieved evidence, covers all required facts effectively, and correctly includes the synthetic material disclosure.",
+      "passed": true,
+      "category": null,
+      "difficulty": null,
+      "query": "Which shipment status updates must not be made until they are supported by carrier evidence?",
+      "answer": "A shipment must not be marked as delivered without verified delivery evidence [Source 1], and a shipment must not be reported as dispatched or delivered unless the corresponding event is confirmed by an authorized record [Source 3]. Additionally, shipment status must not be changed based only on an unverified verbal update [Source 1].\n\n**Limitations:**\nThe supplied documents are identified as synthetic portfolio evaluation examples and are not official warehouse policy [Source 2, Source 3, Source 5].",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "cef41029d4fc:1:2",
+          "document_name": "carrier_exception_handling_sop",
+          "file_name": "carrier_exception_handling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.032266458495966696,
+          "vector_rank": 1,
+          "keyword_rank": 3,
+          "cosine_distance": 0.2599156808752633,
+          "similarity_score": 0.7400843191247367,
+          "chunk_text": "10. Update the shipment record with the final outcome.\n\nControls:\n- Do not mark a shipment delivered without verified delivery evidence.\n- Do not assume a tracking delay means that a package is lost.\n- Do not change shipment status based only on an unverified verbal update.\n- Preserve the original exception details for audit purposes.\n\nExpected Records:\nShipment reference, carrier, exception type, reported time, tracking details, evidence, corrective action, and resolution."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "cef41029d4fc:1:1",
+          "document_name": "carrier_exception_handling_sop",
+          "file_name": "carrier_exception_handling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03177805800756621,
+          "vector_rank": 5,
+          "keyword_rank": 1,
+          "cosine_distance": 0.3216634361437164,
+          "similarity_score": 0.6783365638562836,
+          "chunk_text": "SOP: Carrier Exception Handling\nCategory: Dispatch Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how shipment issues reported by a carrier are recorded and investigated.\n\nCommon Exceptions:\n- Carrier pickup delay.\n- Failed delivery attempt.\n- Package reported damaged.\n- Shipment tracking not updated.\n- Incorrect delivery destination.\n- Package reported missing.\n\nProcedure:\n1. Identify the shipment reference and carrier.\n2. Retrieve the latest available tracking information.\n3. Record the exception type and reported timestamp.\n4. Verify the shipment status against internal dispatch records.\n5. Collect available evidence from the carrier or warehouse team.\n6. Notify the responsible logistics coordinator.\n7. Determine whether further carrier investigation is required.\n8. Record the approved corrective action.\n9. Monitor the shipment until a verified resolution is available."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "90468897c5b9:1:2",
+          "document_name": "shipment_dispatch_sop",
+          "file_name": "shipment_dispatch_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03149801587301587,
+          "vector_rank": 3,
+          "keyword_rank": 4,
+          "cosine_distance": 0.28563274655537163,
+          "similarity_score": 0.7143672534446284,
+          "chunk_text": "EXCEPTION HANDLING\nIf a shipment is delayed, damaged, missing, or has incorrect destination information, record the issue and escalate it to the responsible dispatch supervisor.\n\nSTATUS ACCURACY\nDo not report a shipment as dispatched or delivered unless the corresponding event is confirmed by an authorized record.\n\nRECORDS\nMaintain shipment identifiers, order references, carrier details, dispatch timestamps, and exception records.\n\nIMPORTANT\nThis is a synthetic example. Actual carrier handover procedures and dispatch authorization rules must follow official policy."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "e19f65671272:1:2",
+          "document_name": "shipment_staging_sop",
+          "file_name": "shipment_staging_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03128054740957967,
+          "vector_rank": 2,
+          "keyword_rank": 6,
+          "cosine_distance": 0.2727382291463356,
+          "similarity_score": 0.7272617708536644,
+          "chunk_text": "11. Release packages for carrier handover only after required checks are complete.\n\nControls:\n- A staged shipment is not necessarily dispatched.\n- Do not place packages in an unverified dispatch group.\n- Do not mark a package as handed over before physical handover occurs.\n- Maintain package-to-order traceability.\n\nExpected Records:\nOrder ID, shipment reference, package reference, carrier, destination, staging location, manifest reference, and staging status."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "e19f65671272:1:1",
+          "document_name": "shipment_staging_sop",
+          "file_name": "shipment_staging_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.031009615384615385,
+          "vector_rank": 4,
+          "keyword_rank": 5,
+          "cosine_distance": 0.3163329174320042,
+          "similarity_score": 0.6836670825679958,
+          "chunk_text": "SOP: Shipment Staging\nCategory: Dispatch Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how packed orders are organized and verified before carrier handover.\n\nProcedure:\n1. Retrieve packages marked as ready for dispatch.\n2. Verify the order ID and package reference.\n3. Confirm that packing verification has been completed.\n4. Identify the intended carrier, destination, and dispatch grouping.\n5. Assign the package to the appropriate staging area.\n6. Verify that the package label matches the shipment details.\n7. Keep packages for different destinations or carriers separated as required.\n8. Record the staging location and staging status.\n9. Reconcile the staged packages against the dispatch manifest.\n10. Report missing, damaged, or incorrectly staged packages."
+        }
+      ]
+    },
+    "RAG-007": {
+      "query_id": "RAG-007",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 2,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 1.0,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 1.0,
+      "required_fact_coverage": 1.0,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "cycle_counting_sop"
+      ],
+      "matched_documents": [
+        "cycle_counting_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [],
+      "rationale": "The generated answer covers all required facts accurately, uses proper citations from the retrieved evidence, includes the necessary synthetic material disclosure, and is fully grounded in the provided sources.",
+      "passed": true,
+      "category": null,
+      "difficulty": null,
+      "query": "What is the process for carrying out a cycle count and investigating a stock variance?",
+      "answer": "The process for carrying out a cycle count and investigating a stock variance involves reviewing the count list, physically counting and recording quantities, comparing them with system quantities, submitting discrepancies for supervisor investigation, and applying corrections only through the approved adjustment process.\n\n**Cycle Counting and Discrepancy Investigation Procedure**\n1. Generate or review the approved cycle count list [Source 1] (or obtain the approved stock-count list from the inventory supervisor [Source 2]).\n2. Confirm the warehouse, SKU, storage locations, and counting scope [Source 1, Source 2].\n3. Review any active inventory movements that could affect the count [Source 1], or pause/account for stock movements in the area following the warehouse supervisor's instructions [Source 2].\n4. Assign the count task to an authorized operator [Source 1].\n5. Physically count the available units at the specified location [Source 1, Source 2].\n6. Record the observed/counted quantity, count timestamp, correct SKU, and storage location [Source 1, Source 2].\n7. Compare the physical quantity with the inventory system quantity [Source 1, Source 2].\n8. Record any difference or discrepancy, including the SKU, expected quantity, counted quantity, location, and observation [Source 1, Source 2, Source 3].\n9. Submit discrepancies to the authorized inventory supervisor for investigation and approval [Source 1, Source 3].\n10. Update or apply inventory corrections only through the approved inventory adjustment process [Source 1, Source 3].\n11. Record the final count and authorization [Source 4].\n\n**Controls and Exception Handling**\n- Do not independently modify inventory records or change system stock merely to make it match an unverified count or to hide/resolve a discrepancy [Source 3, Source 4].\n- Record the actual physical quantity, not an estimated quantity [Source 4].\n- Discrepancies must be investigated before an adjustment is approved [Source 3]. Possible causes include incorrect receipts, unrecorded dispatches, misplaced stock, damaged goods, and counting errors [Source 3]. Note: These are listed as possible causes, not confirmed facts [Rule 8].\n- Escalate repeated discrepancies for investigation [Source 4].\n\n**Required Records**\nMaintain the count sheet, discrepancy report, investigation notes, count reference, SKU, warehouse, location, system quantity, physical quantity, variance, counter, review status, and approved adjustment reference [Source 3, Source 4].\n\n**Limitations**\nThe retrieved documents are synthetic portfolio evaluation examples and are not official warehouse policies; actual count frequency, approval levels, and adjustment rules must be defined by the warehouse's official policy [Source 1, Source 3].",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "b5d61a8ece6f:1:1",
+          "document_name": "cycle_counting_sop",
+          "file_name": "cycle_counting_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03252247488101534,
+          "vector_rank": 1,
+          "keyword_rank": 2,
+          "cosine_distance": 0.24274565236244383,
+          "similarity_score": 0.7572543476375562,
+          "chunk_text": "SOP: Cycle Counting\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how selected inventory items are counted periodically without waiting for a full warehouse stocktake.\n\nProcedure:\n1. Generate or review the approved cycle count list.\n2. Confirm the warehouse, SKU, and storage locations included in the count.\n3. Review any active inventory movements that could affect the count.\n4. Assign the count task to an authorized operator.\n5. Physically count the stock at the specified location.\n6. Record the observed quantity and count timestamp.\n7. Compare the physical quantity with the system quantity.\n8. Record any difference as a count discrepancy.\n9. Submit discrepancies for investigation and supervisor review.\n10. Apply inventory corrections only through the approved adjustment process."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "9ac208e41cfd:1:1",
+          "document_name": "inventory_counting_sop",
+          "file_name": "inventory_counting_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.032266458495966696,
+          "vector_rank": 3,
+          "keyword_rank": 1,
+          "cosine_distance": 0.2689565374954642,
+          "similarity_score": 0.7310434625045358,
+          "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Physical Inventory Counting SOP\nVERSION: 1.0\n\nPURPOSE\nThis procedure describes an illustrative process for physically counting warehouse inventory and comparing it with recorded stock.\n\nSCOPE\nThis example covers warehouse operators and inventory supervisors performing routine or scheduled stock counts.\n\nPROCEDURE\n1. Obtain the approved stock-count list from the inventory supervisor.\n2. Confirm the warehouse, storage location, product SKU, and counting scope.\n3. Pause or account for stock movements in the area being counted, following the warehouse supervisor's instructions.\n4. Physically count the available units for each SKU.\n5. Record the counted quantity against the correct SKU and storage location.\n6. Compare the physical count with the inventory system quantity.\n7. Record any discrepancy, including the SKU, expected quantity, counted quantity, location, and observation."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "9ac208e41cfd:1:2",
+          "document_name": "inventory_counting_sop",
+          "file_name": "inventory_counting_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03200204813108039,
+          "vector_rank": 2,
+          "keyword_rank": 3,
+          "cosine_distance": 0.2680743263077269,
+          "similarity_score": 0.7319256736922731,
+          "chunk_text": "8. Do not independently modify inventory records to hide or resolve a discrepancy.\n9. Submit discrepancies to the authorized inventory supervisor for investigation and approval.\n10. Update inventory records only through the approved inventory adjustment process.\n\nDISCREPANCY HANDLING\nDiscrepancies should be investigated before an adjustment is approved. Possible causes include incorrect receipts, unrecorded dispatches, misplaced stock, damaged goods, and counting errors.\n\nRECORDS\nMaintain the count sheet, discrepancy report, investigation notes, and approved adjustment reference.\n\nIMPORTANT\nThis is a synthetic example. Actual count frequency, approval levels, and adjustment rules must be defined by the warehouse's official policy."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "b5d61a8ece6f:1:2",
+          "document_name": "cycle_counting_sop",
+          "file_name": "cycle_counting_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.030776515151515152,
+          "vector_rank": 4,
+          "keyword_rank": 6,
+          "cosine_distance": 0.30146931462378135,
+          "similarity_score": 0.6985306853762187,
+          "chunk_text": "11. Record the final count and authorization.\n\nControls:\n- Do not change system stock merely to make it match an unverified count.\n- Record the actual physical quantity, not an estimated quantity.\n- Escalate repeated discrepancies for investigation.\n\nExpected Records:\nCount reference, SKU, warehouse, location, system quantity, physical quantity, variance, counter, review status, and adjustment reference."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "98118f425be1:1:1",
+          "document_name": "stock_replenishment_sop",
+          "file_name": "stock_replenishment_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.030776515151515152,
+          "vector_rank": 6,
+          "keyword_rank": 4,
+          "cosine_distance": 0.3160379686445921,
+          "similarity_score": 0.6839620313554079,
+          "chunk_text": "SOP: Stock Replenishment\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to replenish picking locations when available stock becomes insufficient.\n\nProcedure:\n1. Identify picking locations where stock has reached the configured replenishment threshold.\n2. Verify the SKU, warehouse, current quantity, and required replenishment quantity.\n3. Check whether suitable reserve stock is available.\n4. Confirm that the reserve stock belongs to the correct SKU and warehouse.\n5. Create or review the replenishment task.\n6. Assign an authorized operator to move the stock.\n7. Verify the source and destination locations before movement.\n8. Record the quantity moved.\n9. Confirm the updated quantity in the picking location."
+        }
+      ]
+    },
+    "RAG-008": {
+      "query_id": "RAG-008",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 2,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 1.0,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 1.0,
+      "required_fact_coverage": 1.0,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "cycle_counting_sop"
+      ],
+      "matched_documents": [
+        "cycle_counting_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          1,
+          2,
+          4
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [],
+      "rationale": "The generated answer covers all required facts accurately, uses proper citations from the retrieved evidence, avoids unsupported claims, and includes the required synthetic disclosure.",
+      "passed": true,
+      "category": null,
+      "difficulty": null,
+      "query": "What evidence is needed before a cycle-count discrepancy can result in an inventory adjustment?",
+      "answer": "Before a cycle-count discrepancy can result in an inventory adjustment, the discrepancy must be submitted for investigation and supervisor review [Source 2], and investigated before an adjustment is approved [Source 1]. \n\nTo support the discrepancy handling, investigation, and subsequent adjustment, the following records and evidence must be maintained:\n- Count sheet, discrepancy report, investigation notes, and approved adjustment reference [Source 1].\n- Count reference, SKU, warehouse, location, system quantity, physical quantity, variance, counter, review status, and adjustment reference [Source 4].\n\nRelevant controls and conditions include:\n- Do not independently modify inventory records to hide or resolve a discrepancy [Source 1].\n- Do not change system stock merely to make it match an unverified count [Source 4].\n- Record the actual physical quantity, not an estimated quantity [Source 4].\n- Escalate repeated discrepancies for investigation [Source 4].\n- Update inventory records only through the approved inventory adjustment process [Source 1, Source 2].\n\n**Limitations:**\nThe supplied documents identify themselves as synthetic portfolio evaluation examples and state that actual count frequency, approval levels, and adjustment rules must be defined by the warehouse's official policy [Source 1, Source 2, Source 3].",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "9ac208e41cfd:1:2",
+          "document_name": "inventory_counting_sop",
+          "file_name": "inventory_counting_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.032266458495966696,
+          "vector_rank": 1,
+          "keyword_rank": 3,
+          "cosine_distance": 0.25416456435978463,
+          "similarity_score": 0.7458354356402154,
+          "chunk_text": "8. Do not independently modify inventory records to hide or resolve a discrepancy.\n9. Submit discrepancies to the authorized inventory supervisor for investigation and approval.\n10. Update inventory records only through the approved inventory adjustment process.\n\nDISCREPANCY HANDLING\nDiscrepancies should be investigated before an adjustment is approved. Possible causes include incorrect receipts, unrecorded dispatches, misplaced stock, damaged goods, and counting errors.\n\nRECORDS\nMaintain the count sheet, discrepancy report, investigation notes, and approved adjustment reference.\n\nIMPORTANT\nThis is a synthetic example. Actual count frequency, approval levels, and adjustment rules must be defined by the warehouse's official policy."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "b5d61a8ece6f:1:1",
+          "document_name": "cycle_counting_sop",
+          "file_name": "cycle_counting_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.032266458495966696,
+          "vector_rank": 3,
+          "keyword_rank": 1,
+          "cosine_distance": 0.2817656045453447,
+          "similarity_score": 0.7182343954546553,
+          "chunk_text": "SOP: Cycle Counting\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how selected inventory items are counted periodically without waiting for a full warehouse stocktake.\n\nProcedure:\n1. Generate or review the approved cycle count list.\n2. Confirm the warehouse, SKU, and storage locations included in the count.\n3. Review any active inventory movements that could affect the count.\n4. Assign the count task to an authorized operator.\n5. Physically count the stock at the specified location.\n6. Record the observed quantity and count timestamp.\n7. Compare the physical quantity with the system quantity.\n8. Record any difference as a count discrepancy.\n9. Submit discrepancies for investigation and supervisor review.\n10. Apply inventory corrections only through the approved adjustment process."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "9ac208e41cfd:1:1",
+          "document_name": "inventory_counting_sop",
+          "file_name": "inventory_counting_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.0315136476426799,
+          "vector_rank": 5,
+          "keyword_rank": 2,
+          "cosine_distance": 0.3134008646010572,
+          "similarity_score": 0.6865991353989428,
+          "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Physical Inventory Counting SOP\nVERSION: 1.0\n\nPURPOSE\nThis procedure describes an illustrative process for physically counting warehouse inventory and comparing it with recorded stock.\n\nSCOPE\nThis example covers warehouse operators and inventory supervisors performing routine or scheduled stock counts.\n\nPROCEDURE\n1. Obtain the approved stock-count list from the inventory supervisor.\n2. Confirm the warehouse, storage location, product SKU, and counting scope.\n3. Pause or account for stock movements in the area being counted, following the warehouse supervisor's instructions.\n4. Physically count the available units for each SKU.\n5. Record the counted quantity against the correct SKU and storage location.\n6. Compare the physical count with the inventory system quantity.\n7. Record any discrepancy, including the SKU, expected quantity, counted quantity, location, and observation."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "b5d61a8ece6f:1:2",
+          "document_name": "cycle_counting_sop",
+          "file_name": "cycle_counting_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.031054405392392875,
+          "vector_rank": 2,
+          "keyword_rank": 7,
+          "cosine_distance": 0.2760841107869757,
+          "similarity_score": 0.7239158892130243,
+          "chunk_text": "11. Record the final count and authorization.\n\nControls:\n- Do not change system stock merely to make it match an unverified count.\n- Record the actual physical quantity, not an estimated quantity.\n- Escalate repeated discrepancies for investigation.\n\nExpected Records:\nCount reference, SKU, warehouse, location, system quantity, physical quantity, variance, counter, review status, and adjustment reference."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "b8b35e2caf98:1:2",
+          "document_name": "inbound_discrepancy_sop",
+          "file_name": "inbound_discrepancy_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.031009615384615385,
+          "vector_rank": 4,
+          "keyword_rank": 5,
+          "cosine_distance": 0.2944885422864617,
+          "similarity_score": 0.7055114577135383,
+          "chunk_text": "8. Follow the approved resolution process before changing inventory records.\n9. Record the final resolution and authorization.\n\nControls:\n- Never silently adjust received quantities to match the purchase order.\n- Do not make unauthorized inventory adjustments.\n- Keep the discrepancy open until an authorized resolution is recorded.\n\nExpected Records:\nPurchase order, supplier, SKU, expected quantity, actual quantity, discrepancy type, evidence, approval, and resolution."
+        }
+      ]
+    },
+    "RAG-009": {
+      "query_id": "RAG-009",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 2,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 1.0,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 1.0,
+      "required_fact_coverage": 1.0,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "damaged_goods_sop"
+      ],
+      "matched_documents": [
+        "damaged_goods_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          1,
+          5
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [],
+      "rationale": "The generated answer accurately covers all required facts using the retrieved evidence, cites the sources correctly, adheres strictly to the provided information without introducing unsupported claims, and appropriately includes the required synthetic portfolio disclosure.",
+      "passed": true,
+      "category": null,
+      "difficulty": null,
+      "query": "How should warehouse staff identify, document, and escalate damaged inventory?",
+      "answer": "Warehouse staff should identify, document, and escalate damaged inventory by following the documented procedure for damaged and returned goods, alongside relevant inbound discrepancy handling procedures when damage occurs upon arrival [Source 1, Source 5].\n\n**Procedure for Damaged and Returned Goods:**\n1. Identify the affected product and its SKU [Source 1].\n2. Record the warehouse, storage location, and available quantity [Source 1].\n3. Separate the affected goods from normal available stock when instructed by the responsible supervisor [Source 1].\n4. Record the observed damage and the date it was identified [Source 1].\n5. Capture the relevant order, receipt, or shipment reference when available [Source 1].\n6. Notify the inventory supervisor or designated responsible person [Source 1].\n7. Do not return damaged goods to available inventory without authorization [Source 1].\n8. Do not dispose of or transfer damaged goods without following the approved process [Source 1].\n9. Record the inspection outcome and authorized disposition [Source 1].\n10. Update the inventory system only through the approved workflow [Source 1].\n\n**Inbound Discrepancies (Goods Arriving Damaged):**\nWhen goods arrive damaged as an inbound discrepancy, staff must follow these additional steps:\n1. Identify the purchase order and receiving reference [Source 5].\n2. Count the affected goods again to verify the discrepancy [Source 5].\n3. Record the expected quantity and actual quantity [Source 5].\n4. Record the SKU, supplier, warehouse, receiving location, and discrepancy type [Source 5].\n5. Separate affected goods from accepted stock when required by the responsible supervisor [Source 5].\n6. Notify the receiving supervisor or inventory manager [Source 5].\n7. Attach available supporting evidence, such as photographs or delivery documents [Source 5].\n\n**Limitations:**\nThe supplied documents explicitly identify themselves as synthetic portfolio examples or evaluation examples rather than official or approved warehouse policies [Source 1, Source 2, Source 3, Source 4, Source 5].",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "0aa9b4e03a59:1:1",
+          "document_name": "damaged_goods_sop",
+          "file_name": "damaged_goods_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03278688524590164,
+          "vector_rank": 1,
+          "keyword_rank": 1,
+          "cosine_distance": 0.17670966595004,
+          "similarity_score": 0.82329033404996,
+          "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Damaged and Returned Goods SOP\nVERSION: 1.0\n\nPURPOSE\nThis example describes how warehouse personnel should record and escalate damaged or returned goods.\n\nPROCEDURE\n1. Identify the affected product and its SKU.\n2. Record the warehouse, storage location, and available quantity.\n3. Separate the affected goods from normal available stock when instructed by the responsible supervisor.\n4. Record the observed damage and the date it was identified.\n5. Capture the relevant order, receipt, or shipment reference when available.\n6. Notify the inventory supervisor or designated responsible person.\n7. Do not return damaged goods to available inventory without authorization.\n8. Do not dispose of or transfer damaged goods without following the approved process.\n9. Record the inspection outcome and authorized disposition.\n10. Update the inventory system only through the approved workflow."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "7bea027a579d:1:1",
+          "document_name": "warehouse_system_outage_sop",
+          "file_name": "warehouse_system_outage_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.030303030303030304,
+          "vector_rank": 6,
+          "keyword_rank": 6,
+          "cosine_distance": 0.30749314576793985,
+          "similarity_score": 0.6925068542320602,
+          "chunk_text": "SOP: Warehouse System Outage Recovery\nCategory: Warehouse Controls\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how warehouse activities are controlled when the warehouse management system becomes unavailable.\n\nProcedure:\n1. Report the system outage to the designated support team.\n2. Record the outage start time and affected warehouse operations.\n3. Notify warehouse supervisors and affected operational teams.\n4. Determine which activities must be paused and which may continue under an approved contingency process.\n5. If manual records are authorized, use controlled outage forms with unique references.\n6. Record each affected SKU, quantity, location, order, and movement.\n7. Keep manual transactions traceable to the responsible operator and timestamp.\n8. Avoid duplicate processing when system access is restored.\n9. Reconcile authorized manual transactions against the warehouse system.\n10. Investigate missing, duplicated, or conflicting transactions."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "38e383c0152d:1:1",
+          "document_name": "storage_location_management_sop",
+          "file_name": "storage_location_management_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.029957522915269395,
+          "vector_rank": 11,
+          "keyword_rank": 3,
+          "cosine_distance": 0.3231156944928141,
+          "similarity_score": 0.6768843055071859,
+          "chunk_text": "SOP: Storage Location Management\nCategory: Warehouse Controls\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine how warehouse storage locations are identified, maintained, and assigned.\n\nProcedure:\n1. Identify each warehouse storage area and its location code.\n2. Maintain a unique identifier for each active storage location.\n3. Record location type, capacity information, and applicable storage restrictions.\n4. Verify location suitability before assigning inventory.\n5. Confirm the warehouse and location code during putaway.\n6. Record inventory movement when stock changes locations.\n7. Review locations reported as blocked, damaged, or unavailable.\n8. Restrict new putaway assignments to locations approved for use.\n9. Investigate inventory recorded in unknown or inactive locations."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "e796752915fd:1:1",
+          "document_name": "inter_warehouse_transfer_sop",
+          "file_name": "inter_warehouse_transfer_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.029827662395050816,
+          "vector_rank": 13,
+          "keyword_rank": 2,
+          "cosine_distance": 0.33272381652645777,
+          "similarity_score": 0.6672761834735422,
+          "chunk_text": "SOP: Inter-Warehouse Stock Transfers\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine a controlled process for transferring inventory between warehouse locations.\n\nProcedure:\n1. Identify the source warehouse and destination warehouse.\n2. Verify that the requested SKU exists at the source warehouse.\n3. Check available stock and any existing reservations.\n4. Record the requested transfer quantity and business reason.\n5. Obtain required transfer authorization.\n6. Create a transfer reference linking both warehouses.\n7. Pick and verify the physical quantity at the source warehouse.\n8. Record dispatch from the source warehouse.\n9. Track the movement while goods are in transit.\n10. Verify the received quantity at the destination warehouse.\n11. Record the destination receipt and reconcile any difference."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "b8b35e2caf98:1:1",
+          "document_name": "inbound_discrepancy_sop",
+          "file_name": "inbound_discrepancy_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.029386529386529386,
+          "vector_rank": 3,
+          "keyword_rank": 14,
+          "cosine_distance": 0.28360528731028944,
+          "similarity_score": 0.7163947126897106,
+          "chunk_text": "SOP: Inbound Discrepancy Handling\nCategory: Inbound Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to handle differences between expected and physically received goods.\n\nCommon Discrepancies:\n- Received quantity is lower than ordered quantity.\n- Received quantity is higher than ordered quantity.\n- Incorrect SKU received.\n- Goods arrive damaged.\n- Purchase order or supplier reference is missing.\n\nProcedure:\n1. Identify the purchase order and receiving reference.\n2. Count the affected goods again to verify the discrepancy.\n3. Record the expected quantity and actual quantity.\n4. Record the SKU, supplier, warehouse, receiving location, and discrepancy type.\n5. Separate affected goods from accepted stock when required by the responsible supervisor.\n6. Notify the receiving supervisor or inventory manager.\n7. Attach available supporting evidence, such as photographs or delivery documents."
+        }
+      ]
+    },
+    "RAG-010": {
+      "query_id": "RAG-010",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 2,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 1.0,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 1.0,
+      "required_fact_coverage": 1.0,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "damaged_goods_sop"
+      ],
+      "matched_documents": [
+        "damaged_goods_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          2
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [],
+      "rationale": "The generated answer accurately addresses who decides the disposition of damaged goods (the responsible supervisor) and lists the records that should be retained, fully supported by the retrieved evidence. It correctly includes the synthetic disclosure and adheres to all rules.",
+      "passed": true,
+      "category": null,
+      "difficulty": null,
+      "query": "Who decides what happens to damaged goods, and which investigation records should be retained?",
+      "answer": "The responsible supervisor investigates the cause of damaged goods and determines their appropriate disposition, such as return to supplier, repair, quarantine, or approved disposal [Source 2].\n\nThe investigation and disposition records that should be retained include:\n- Damage reports [Source 2]\n- Photographs where permitted [Source 2]\n- Related transaction references [Source 2]\n- Investigation notes [Source 2]\n- Approval records [Source 2]\n\n*Limitation:* The supplied evidence consists of a synthetic portfolio example and states that quarantine requirements, safety precautions, and disposal authorization must follow official warehouse policy [Source 2].",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "0aa9b4e03a59:1:1",
+          "document_name": "damaged_goods_sop",
+          "file_name": "damaged_goods_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03252247488101534,
+          "vector_rank": 2,
+          "keyword_rank": 1,
+          "cosine_distance": 0.28364691897342387,
+          "similarity_score": 0.7163530810265761,
+          "chunk_text": "DOCUMENT TYPE: SYNTHETIC PORTFOLIO EXAMPLE\nDOCUMENT: Damaged and Returned Goods SOP\nVERSION: 1.0\n\nPURPOSE\nThis example describes how warehouse personnel should record and escalate damaged or returned goods.\n\nPROCEDURE\n1. Identify the affected product and its SKU.\n2. Record the warehouse, storage location, and available quantity.\n3. Separate the affected goods from normal available stock when instructed by the responsible supervisor.\n4. Record the observed damage and the date it was identified.\n5. Capture the relevant order, receipt, or shipment reference when available.\n6. Notify the inventory supervisor or designated responsible person.\n7. Do not return damaged goods to available inventory without authorization.\n8. Do not dispose of or transfer damaged goods without following the approved process.\n9. Record the inspection outcome and authorized disposition.\n10. Update the inventory system only through the approved workflow."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "0aa9b4e03a59:1:2",
+          "document_name": "damaged_goods_sop",
+          "file_name": "damaged_goods_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03131881575727918,
+          "vector_rank": 1,
+          "keyword_rank": 7,
+          "cosine_distance": 0.19029460069000304,
+          "similarity_score": 0.809705399309997,
+          "chunk_text": "INVESTIGATION\nThe responsible supervisor should investigate the cause and determine the appropriate disposition, such as return to supplier, repair, quarantine, or approved disposal.\n\nRECORDS\nMaintain damage reports, photographs where permitted, related transaction references, investigation notes, and approval records.\n\nIMPORTANT\nThis is a synthetic example. Quarantine requirements, safety precautions, and disposal authorization must follow official warehouse policy."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "9ac208e41cfd:1:2",
+          "document_name": "inventory_counting_sop",
+          "file_name": "inventory_counting_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03125763125763126,
+          "vector_rank": 5,
+          "keyword_rank": 3,
+          "cosine_distance": 0.32505225691019357,
+          "similarity_score": 0.6749477430898064,
+          "chunk_text": "8. Do not independently modify inventory records to hide or resolve a discrepancy.\n9. Submit discrepancies to the authorized inventory supervisor for investigation and approval.\n10. Update inventory records only through the approved inventory adjustment process.\n\nDISCREPANCY HANDLING\nDiscrepancies should be investigated before an adjustment is approved. Possible causes include incorrect receipts, unrecorded dispatches, misplaced stock, damaged goods, and counting errors.\n\nRECORDS\nMaintain the count sheet, discrepancy report, investigation notes, and approved adjustment reference.\n\nIMPORTANT\nThis is a synthetic example. Actual count frequency, approval levels, and adjustment rules must be defined by the warehouse's official policy."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "f46532b72cff:1:2",
+          "document_name": "goods_receiving_sop",
+          "file_name": "goods_receiving_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03057889822595705,
+          "vector_rank": 3,
+          "keyword_rank": 8,
+          "cosine_distance": 0.3059690594672959,
+          "similarity_score": 0.6940309405327041,
+          "chunk_text": "8. Send discrepancies or damaged goods through the relevant exception process.\n\nControls:\n- Do not record goods as received before physically verifying them.\n- Do not increase available inventory solely because a purchase order exists.\n- Keep receiving records linked to the purchase order and supplier.\n\nExpected Records:\nPurchase order reference, supplier, SKU, received quantity, warehouse, receiving date, discrepancy details, and receiving event."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "b8b35e2caf98:1:1",
+          "document_name": "inbound_discrepancy_sop",
+          "file_name": "inbound_discrepancy_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.030536130536130537,
+          "vector_rank": 6,
+          "keyword_rank": 5,
+          "cosine_distance": 0.3315858047255097,
+          "similarity_score": 0.6684141952744903,
+          "chunk_text": "SOP: Inbound Discrepancy Handling\nCategory: Inbound Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to handle differences between expected and physically received goods.\n\nCommon Discrepancies:\n- Received quantity is lower than ordered quantity.\n- Received quantity is higher than ordered quantity.\n- Incorrect SKU received.\n- Goods arrive damaged.\n- Purchase order or supplier reference is missing.\n\nProcedure:\n1. Identify the purchase order and receiving reference.\n2. Count the affected goods again to verify the discrepancy.\n3. Record the expected quantity and actual quantity.\n4. Record the SKU, supplier, warehouse, receiving location, and discrepancy type.\n5. Separate affected goods from accepted stock when required by the responsible supervisor.\n6. Notify the receiving supervisor or inventory manager.\n7. Attach available supporting evidence, such as photographs or delivery documents."
+        }
+      ]
+    },
+    "RAG-011": {
+      "query_id": "RAG-011",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 2,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 1.0,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 1.0,
+      "required_fact_coverage": 1.0,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected_documents": [
+        "dock_scheduling_sop"
+      ],
+      "matched_documents": [
+        "dock_scheduling_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          1,
+          2
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [],
+      "rationale": "The generated answer accurately addresses the question using the provided evidence, covers all required facts comprehensively, includes proper source citations, and correctly discloses that the source material is a synthetic portfolio example rather than official company policy.",
+      "passed": true,
+      "category": null,
+      "difficulty": null,
+      "query": "How should an inbound vehicle appointment and receiving dock assignment be arranged?",
+      "answer": "To arrange an inbound vehicle appointment and receiving dock assignment, follow the documented procedure for coordinating vehicle arrivals and dock availability [Source 1]. \n\nNote: The supplied document identifies itself as a synthetic portfolio evaluation example rather than an official warehouse policy [Source 1].\n\n1. Collect the supplier or carrier name and expected arrival details [Source 1].\n2. Identify the purchase order or inbound delivery reference [Source 1].\n3. Record the expected vehicle arrival window [Source 1].\n4. Check the availability of the assigned receiving dock [Source 1].\n5. Assign a dock and communicate the appointment details to the relevant parties [Source 1].\n\n**Controls and Exception Handling:**\n- Avoid assigning the same dock to conflicting appointments [Source 2].\n- If a vehicle arrives outside its appointment window, notify the receiving coordinator [Source 2].\n- If the assigned dock is unavailable, arrange an alternative through the responsible coordinator [Source 2].\n- Record cancellations, delays, and rescheduling decisions [Source 2].\n\n**Expected Records:**\n- Supplier, carrier, delivery reference, appointment window, dock assignment, arrival time, unloading status, and exceptions [Source 2].\n\n**Missing Information:**\n- The retrieved context does not specify the exact communication channels or software systems required to communicate appointment details or record arrival data.",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "82ef16b726d3:1:1",
+          "document_name": "dock_scheduling_sop",
+          "file_name": "dock_scheduling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03278688524590164,
+          "vector_rank": 1,
+          "keyword_rank": 1,
+          "cosine_distance": 0.22842035287269014,
+          "similarity_score": 0.7715796471273099,
+          "chunk_text": "SOP: Dock Scheduling\nCategory: Inbound Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe a basic process for coordinating inbound vehicle arrivals and warehouse dock availability.\n\nProcedure:\n1. Collect the supplier or carrier name and expected arrival details.\n2. Identify the purchase order or inbound delivery reference.\n3. Record the expected vehicle arrival window.\n4. Check the availability of the assigned receiving dock.\n5. Assign a dock and communicate the appointment details to the relevant parties.\n6. Record actual vehicle arrival time.\n7. Notify receiving personnel when the vehicle is ready for unloading.\n8. Record unloading completion and any delay or exception.\n9. Release the dock after the receiving activity is completed."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "82ef16b726d3:1:2",
+          "document_name": "dock_scheduling_sop",
+          "file_name": "dock_scheduling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03225806451612903,
+          "vector_rank": 2,
+          "keyword_rank": 2,
+          "cosine_distance": 0.2680411105302135,
+          "similarity_score": 0.7319588894697865,
+          "chunk_text": "10. Retain appointment and arrival records.\n\nException Handling:\n- If a vehicle arrives outside its appointment window, notify the receiving coordinator.\n- If the assigned dock is unavailable, arrange an alternative through the responsible coordinator.\n- Record cancellations, delays, and rescheduling decisions.\n\nControls:\n- A scheduled appointment does not confirm that goods have been received.\n- Do not mark unloading complete before the activity is verified.\n- Avoid assigning the same dock to conflicting appointments.\n\nExpected Records:\nSupplier, carrier, delivery reference, appointment window, dock assignment, arrival time, unloading status, and exceptions."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "f46532b72cff:1:1",
+          "document_name": "goods_receiving_sop",
+          "file_name": "goods_receiving_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03149801587301587,
+          "vector_rank": 3,
+          "keyword_rank": 4,
+          "cosine_distance": 0.3236928354777422,
+          "similarity_score": 0.6763071645222578,
+          "chunk_text": "SOP: Goods Receiving\nCategory: Inbound Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine a consistent process for recording goods received from suppliers.\n\nProcedure:\n1. Retrieve the purchase order and verify that it is authorized.\n2. Confirm the supplier name, purchase order number, expected products, and quantities.\n3. Inspect incoming packages for visible damage before unloading is completed.\n4. Count the received units and compare the quantities against the purchase order.\n5. Record the received quantity, SKU, warehouse, receiving location, and receipt reference.\n6. Record the receiving event in the warehouse system.\n7. Move accepted goods to the designated receiving or inspection area."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "b8b35e2caf98:1:1",
+          "document_name": "inbound_discrepancy_sop",
+          "file_name": "inbound_discrepancy_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03149801587301587,
+          "vector_rank": 4,
+          "keyword_rank": 3,
+          "cosine_distance": 0.3310134007961517,
+          "similarity_score": 0.6689865992038483,
+          "chunk_text": "SOP: Inbound Discrepancy Handling\nCategory: Inbound Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to handle differences between expected and physically received goods.\n\nCommon Discrepancies:\n- Received quantity is lower than ordered quantity.\n- Received quantity is higher than ordered quantity.\n- Incorrect SKU received.\n- Goods arrive damaged.\n- Purchase order or supplier reference is missing.\n\nProcedure:\n1. Identify the purchase order and receiving reference.\n2. Count the affected goods again to verify the discrepancy.\n3. Record the expected quantity and actual quantity.\n4. Record the SKU, supplier, warehouse, receiving location, and discrepancy type.\n5. Separate affected goods from accepted stock when required by the responsible supervisor.\n6. Notify the receiving supervisor or inventory manager.\n7. Attach available supporting evidence, such as photographs or delivery documents."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "ae636aed5fe9:1:1",
+          "document_name": "putaway_sop",
+          "file_name": "putaway_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.030536130536130537,
+          "vector_rank": 5,
+          "keyword_rank": 6,
+          "cosine_distance": 0.34068374189551043,
+          "similarity_score": 0.6593162581044896,
+          "chunk_text": "SOP: Inventory Putaway\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine the process for moving received goods from a receiving area to an approved storage location.\n\nProcedure:\n1. Confirm that goods have completed the required receiving and inspection checks.\n2. Identify the SKU, quantity, warehouse, and receiving reference.\n3. Check the product storage requirements and available locations.\n4. Select an appropriate authorized storage location.\n5. Verify that the selected location belongs to the correct warehouse.\n6. Move the goods to the assigned location.\n7. Scan or record the SKU and destination location.\n8. Confirm the actual quantity placed in storage.\n9. Record the putaway transaction in the warehouse system."
+        }
+      ]
+    },
+    "RAG-012": {
+      "query_id": "RAG-012",
+      "scores": {
+        "factual_correctness": 2,
+        "completeness": 1,
+        "groundedness": 2,
+        "citation_quality": 2,
+        "synthetic_disclosure": 2
+      },
+      "normalized_scores": {
+        "factual_correctness": 1.0,
+        "completeness": 0.5,
+        "groundedness": 1.0,
+        "citation_quality": 1.0,
+        "synthetic_disclosure": 1.0
+      },
+      "overall_score": 0.9,
+      "required_fact_coverage": 0.7143,
+      "required_facts_covered": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "expected_documents": [
+        "dock_scheduling_sop"
+      ],
+      "matched_documents": [
+        "dock_scheduling_sop"
+      ],
+      "missing_documents": [],
+      "expected_document_recall": 1.0,
+      "citation_check": {
+        "cited_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "valid_source_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "invalid_source_numbers": [],
+        "all_citations_valid": true
+      },
+      "unsupported_claims": [],
+      "missing_facts": [
+        "Do not treat a scheduled appointment as confirmation that goods have been received.",
+        "Do not mark unloading complete before the activity is verified."
+      ],
+      "rationale": "The generated answer covers most of the required facts from Source 1 and successfully includes the synthetic disclosure. However, it misses two specific control facts mentioned in the evidence (that a scheduled appointment does not confirm receipt and not to mark unloading complete before verification).",
+      "passed": false,
+      "category": null,
+      "difficulty": null,
+      "query": "What should staff do when a vehicle arrives outside its booked slot or the assigned dock cannot be used?",
+      "answer": "When a vehicle arrives outside its booked slot or the assigned dock cannot be used, staff must follow specific exception handling guidelines [Source 1]. \n\n**Exception Handling Steps:**\n1. If a vehicle arrives outside its appointment window, notify the receiving coordinator [Source 1].\n2. If the assigned dock is unavailable, arrange an alternative through the responsible coordinator [Source 1].\n\n**Required Controls and Records:**\n- Staff must record cancellations, delays, and rescheduling decisions [Source 1].\n- Expected records for these events include the supplier, carrier, delivery reference, appointment window, dock assignment, arrival time, unloading status, and exceptions [Source 1].\n\n**Limitations:**\n- Note: Documents [Source 2], [Source 3], [Source 4], and [Source 5] identify themselves as Synthetic Portfolio Evaluation Examples and should be disclosed as synthetic or illustrative rather than official warehouse policy [Source 2, Source 3, Source 4, Source 5]. (The retrieved context does not specify any additional procedural steps or controls for these specific exceptions beyond the notifications and alternative dock arrangements noted above.)",
+      "retrieved_count": 5,
+      "sources": [
+        {
+          "source_number": 1,
+          "chunk_id": "82ef16b726d3:1:2",
+          "document_name": "dock_scheduling_sop",
+          "file_name": "dock_scheduling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03252247488101534,
+          "vector_rank": 1,
+          "keyword_rank": 2,
+          "cosine_distance": 0.27219821645009645,
+          "similarity_score": 0.7278017835499035,
+          "chunk_text": "10. Retain appointment and arrival records.\n\nException Handling:\n- If a vehicle arrives outside its appointment window, notify the receiving coordinator.\n- If the assigned dock is unavailable, arrange an alternative through the responsible coordinator.\n- Record cancellations, delays, and rescheduling decisions.\n\nControls:\n- A scheduled appointment does not confirm that goods have been received.\n- Do not mark unloading complete before the activity is verified.\n- Avoid assigning the same dock to conflicting appointments.\n\nExpected Records:\nSupplier, carrier, delivery reference, appointment window, dock assignment, arrival time, unloading status, and exceptions."
+        },
+        {
+          "source_number": 2,
+          "chunk_id": "82ef16b726d3:1:1",
+          "document_name": "dock_scheduling_sop",
+          "file_name": "dock_scheduling_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.03252247488101534,
+          "vector_rank": 2,
+          "keyword_rank": 1,
+          "cosine_distance": 0.29828885773287006,
+          "similarity_score": 0.7017111422671299,
+          "chunk_text": "SOP: Dock Scheduling\nCategory: Inbound Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe a basic process for coordinating inbound vehicle arrivals and warehouse dock availability.\n\nProcedure:\n1. Collect the supplier or carrier name and expected arrival details.\n2. Identify the purchase order or inbound delivery reference.\n3. Record the expected vehicle arrival window.\n4. Check the availability of the assigned receiving dock.\n5. Assign a dock and communicate the appointment details to the relevant parties.\n6. Record actual vehicle arrival time.\n7. Notify receiving personnel when the vehicle is ready for unloading.\n8. Record unloading completion and any delay or exception.\n9. Release the dock after the receiving activity is completed."
+        },
+        {
+          "source_number": 3,
+          "chunk_id": "b8b35e2caf98:1:1",
+          "document_name": "inbound_discrepancy_sop",
+          "file_name": "inbound_discrepancy_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.029957522915269395,
+          "vector_rank": 3,
+          "keyword_rank": 11,
+          "cosine_distance": 0.3469561727668846,
+          "similarity_score": 0.6530438272331154,
+          "chunk_text": "SOP: Inbound Discrepancy Handling\nCategory: Inbound Operations\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to handle differences between expected and physically received goods.\n\nCommon Discrepancies:\n- Received quantity is lower than ordered quantity.\n- Received quantity is higher than ordered quantity.\n- Incorrect SKU received.\n- Goods arrive damaged.\n- Purchase order or supplier reference is missing.\n\nProcedure:\n1. Identify the purchase order and receiving reference.\n2. Count the affected goods again to verify the discrepancy.\n3. Record the expected quantity and actual quantity.\n4. Record the SKU, supplier, warehouse, receiving location, and discrepancy type.\n5. Separate affected goods from accepted stock when required by the responsible supervisor.\n6. Notify the receiving supervisor or inventory manager.\n7. Attach available supporting evidence, such as photographs or delivery documents."
+        },
+        {
+          "source_number": 4,
+          "chunk_id": "38e383c0152d:1:1",
+          "document_name": "storage_location_management_sop",
+          "file_name": "storage_location_management_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.028373015873015873,
+          "vector_rank": 20,
+          "keyword_rank": 3,
+          "cosine_distance": 0.4053149449073724,
+          "similarity_score": 0.5946850550926276,
+          "chunk_text": "SOP: Storage Location Management\nCategory: Warehouse Controls\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDefine how warehouse storage locations are identified, maintained, and assigned.\n\nProcedure:\n1. Identify each warehouse storage area and its location code.\n2. Maintain a unique identifier for each active storage location.\n3. Record location type, capacity information, and applicable storage restrictions.\n4. Verify location suitability before assigning inventory.\n5. Confirm the warehouse and location code during putaway.\n6. Record inventory movement when stock changes locations.\n7. Review locations reported as blocked, damaged, or unavailable.\n8. Restrict new putaway assignments to locations approved for use.\n9. Investigate inventory recorded in unknown or inactive locations."
+        },
+        {
+          "source_number": 5,
+          "chunk_id": "98118f425be1:1:1",
+          "document_name": "stock_replenishment_sop",
+          "file_name": "stock_replenishment_sop.txt",
+          "source_page": null,
+          "rrf_score": 0.02821939586645469,
+          "vector_rank": 14,
+          "keyword_rank": 8,
+          "cosine_distance": 0.3948072414900885,
+          "similarity_score": 0.6051927585099115,
+          "chunk_text": "SOP: Stock Replenishment\nCategory: Inventory Management\nDocument Type: Synthetic Portfolio Evaluation Example\n\nPurpose:\nDescribe how to replenish picking locations when available stock becomes insufficient.\n\nProcedure:\n1. Identify picking locations where stock has reached the configured replenishment threshold.\n2. Verify the SKU, warehouse, current quantity, and required replenishment quantity.\n3. Check whether suitable reserve stock is available.\n4. Confirm that the reserve stock belongs to the correct SKU and warehouse.\n5. Create or review the replenishment task.\n6. Assign an authorized operator to move the stock.\n7. Verify the source and destination locations before movement.\n8. Record the quantity moved.\n9. Confirm the updated quantity in the picking location."
+        }
+      ]
+    }
+  }
+}

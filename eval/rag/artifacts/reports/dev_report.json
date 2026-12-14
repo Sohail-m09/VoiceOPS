@@ -26,7 +26,7 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 1047.91,
+      "retrieval_latency_ms": 1096.0,
       "context_char_count": 3983,
       "estimated_context_tokens": 996
     },
@@ -44,9 +44,9 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 768.01,
-      "context_char_count": 3253,
-      "estimated_context_tokens": 814
+      "retrieval_latency_ms": 651.79,
+      "context_char_count": 3259,
+      "estimated_context_tokens": 815
     },
     {
       "query_id": "RAG-003",
@@ -62,7 +62,7 @@
       "recall_at_3": 0.5,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 647.53,
+      "retrieval_latency_ms": 643.85,
       "context_char_count": 4402,
       "estimated_context_tokens": 1101
     },
@@ -80,7 +80,7 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 546.75,
+      "retrieval_latency_ms": 647.79,
       "context_char_count": 4402,
       "estimated_context_tokens": 1101
     },
@@ -98,7 +98,7 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 565.26,
+      "retrieval_latency_ms": 774.77,
       "context_char_count": 4229,
       "estimated_context_tokens": 1058
     },
@@ -116,9 +116,9 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 632.97,
-      "context_char_count": 3696,
-      "estimated_context_tokens": 924
+      "retrieval_latency_ms": 778.83,
+      "context_char_count": 3655,
+      "estimated_context_tokens": 914
     },
     {
       "query_id": "RAG-007",
@@ -134,7 +134,7 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 639.33,
+      "retrieval_latency_ms": 727.41,
       "context_char_count": 4111,
       "estimated_context_tokens": 1028
     },
@@ -152,7 +152,7 @@
       "recall_at_3": 0.5,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 632.27,
+      "retrieval_latency_ms": 872.99,
       "context_char_count": 3809,
       "estimated_context_tokens": 953
     },
@@ -170,7 +170,7 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 561.04,
+      "retrieval_latency_ms": 830.61,
       "context_char_count": 4955,
       "estimated_context_tokens": 1239
     },
@@ -188,7 +188,7 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 562.56,
+      "retrieval_latency_ms": 485.11,
       "context_char_count": 3931,
       "estimated_context_tokens": 983
     },
@@ -206,7 +206,7 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 637.88,
+      "retrieval_latency_ms": 620.52,
       "context_char_count": 4274,
       "estimated_context_tokens": 1069
     },
@@ -224,12 +224,12 @@
       "recall_at_3": 1.0,
       "reciprocal_rank_at_k": 1.0,
       "hit_rate_at_k": 1.0,
-      "retrieval_latency_ms": 554.64,
+      "retrieval_latency_ms": 611.8,
       "context_char_count": 4374,
       "estimated_context_tokens": 1094
     }
   ],
-  "average_context_char_count": 4118.25,
-  "average_estimated_context_tokens": 1030.0,
-  "average_retrieval_latency_ms": 649.6791666666667
+  "average_context_char_count": 4115.333333333333,
+  "average_estimated_context_tokens": 1029.25,
+  "average_retrieval_latency_ms": 728.4558333333333
 }

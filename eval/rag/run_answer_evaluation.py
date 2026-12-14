@@ -2,7 +2,7 @@
 """Evaluate generated RAG answers against manually authored references."""
 
 from __future__ import annotations
-
+from voiceops.rag.answer_schema import GroundedAnswer, parse_grounded_answer
 import argparse
 import asyncio
 import json
@@ -459,27 +459,43 @@ async def generate_answer(
     model: str,
     case: dict[str, Any],
     context: str,
-) -> str:
-    """Generate an answer using the shared production prompt."""
+) -> GroundedAnswer:
+    """Generate and validate a structured answer using the production prompt."""
 
     if not context.strip():
-        return NO_EVIDENCE_ANSWER
+        return GroundedAnswer(
+            answer=NO_EVIDENCE_ANSWER,
+            evidence_coverage=[],
+            unverified_requirements=[],
+        )
 
     prompt = build_knowledge_prompt(
         question=case["query"],
         context=context,
     )
+
     response = await generate_content_with_retry(
         client=client,
         model=model,
         contents=prompt,
         config={
             "temperature": 0.2,
-            "max_output_tokens": 700,
+            "max_output_tokens": 1200,
+            "response_mime_type": "application/json",
+            "response_schema": GroundedAnswer,
         },
     )
 
-    answer = getattr(response, "text", None)
+    try:
+        return parse_grounded_answer(
+            response=response,
+            context=context,
+        )
+    except Exception as exc:
+        raise ValueError(
+            f"Invalid structured answer for {case['query_id']}: {exc}"
+        ) from exc
+
 
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError(
@@ -617,7 +633,7 @@ async def run_answer_evaluation(
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     checkpoint_path = output_path.with_name(
-        f"{split}_answer_checkpoint.json"
+        f"{output_path.stem}_checkpoint.json"
     )
 
     checkpoint_metadata = {
@@ -725,12 +741,14 @@ async def run_answer_evaluation(
             context = retrieval["context"]
             sources = retrieval["sources"]
 
-            answer = await generate_answer(
+            answer_result = await generate_answer(
                 client=client,
                 model=settings.gemini_generation_model,
                 case=case,
                 context=context,
             )
+
+            answer = answer_result.answer
 
             judge = await judge_answer(
                 client=client,
@@ -753,6 +771,11 @@ async def run_answer_evaluation(
                 "difficulty": case.get("difficulty"),
                 "query": case["query"],
                 "answer": answer,
+                "evidence_coverage": [
+                    item.model_dump()
+                    for item in answer_result.evidence_coverage
+                ],
+                "unverified_requirements": answer_result.unverified_requirements,
                 "retrieved_count": retrieval["retrieved_count"],
                 "sources": sources,
             }
@@ -788,7 +811,7 @@ async def run_answer_evaluation(
         )
 
         audit_path = output_path.with_name(
-            f"{split}_answer_audit.json"
+            f"{output_path.stem}_audit.json"
         )
 
         audit_report = {

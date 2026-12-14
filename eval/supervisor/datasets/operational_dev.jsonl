@@ -1,0 +1,17 @@
+
+{"query_id":"OPD-001","query":"How many units of P-204 are available at WH-MUM-01?","expected_agents":["inventory"]}
+{"query_id":"OPD-002","query":"Show the current stock quantity of product P-305 at WH-BLR-01.","expected_agents":["inventory"]}
+{"query_id":"OPD-003","query":"Which items at WH-PUN-01 have low available quantities?","expected_agents":["inventory"]}
+{"query_id":"OPD-004","query":"Retrieve the details for sales order ORD-2086.","expected_agents":["order"]}
+{"query_id":"OPD-005","query":"What is the current processing status of order ORD-2087?","expected_agents":["order"]}
+{"query_id":"OPD-006","query":"Show the products and quantities included in ORD-2088.","expected_agents":["order"]}
+{"query_id":"OPD-007","query":"Where is consignment SHP-2086 currently located?","expected_agents":["shipment"]}
+{"query_id":"OPD-008","query":"Has shipment SHP-2087 been delivered?","expected_agents":["shipment"]}
+{"query_id":"OPD-009","query":"Find shipments that are currently delayed.","expected_agents":["shipment"]}
+{"query_id":"OPD-010","query":"List approval items assigned to my account that are still waiting.","expected_agents":["approvals"]}
+{"query_id":"OPD-011","query":"Show the approval requests I need to review.","expected_agents":["approvals"]}
+{"query_id":"OPD-012","query":"Look up the available quantity of P-204 at WH-MUM-01 and check the delivery progress for SHP-2086.","expected_agents":["inventory","shipment"]}
+{"query_id":"OPD-013","query":"Open order ORD-2086 and inspect its linked delivery status.","expected_agents":["order","shipment"]}
+{"query_id":"OPD-014","query":"Tell me the stock on hand for P-305, then explain the standard stock-counting procedure.","expected_agents":["inventory","knowledge"]}
+{"query_id":"OPD-015","query":"Check the current dispatch status of SHP-2091 and explain the dispatch handover steps.","expected_agents":["knowledge","shipment"]}
+{"query_id":"OPD-016","query":"Can you take care of that one?","expected_agents":[]}

@@ -1,0 +1,21 @@
+
+{"query_id":"OPT-001","query":"Compare available stock for SKU P-411 across WH-NAG-01 and WH-PUN-01.","expected_agents":["inventory"]}
+{"query_id":"OPT-002","query":"Show the on-hand and reserved quantities for item P-522 at WH-BLR-01.","expected_agents":["inventory"]}
+{"query_id":"OPT-003","query":"Which products at WH-MUM-01 have fallen below their reorder level?","expected_agents":["inventory"]}
+{"query_id":"OPT-004","query":"Get the current processing stage of purchase order PO-3118.","expected_agents":["order"]}
+{"query_id":"OPT-005","query":"Show the line items and status recorded against ORD-3119.","expected_agents":["order"]}
+{"query_id":"OPT-006","query":"Retrieve the purchase order details for PO-3120.","expected_agents":["order"]}
+{"query_id":"OPT-007","query":"Give me the latest movement update for SHP-3118.","expected_agents":["shipment"]}
+{"query_id":"OPT-008","query":"Has delivery SHP-3119 reached its destination?","expected_agents":["shipment"]}
+{"query_id":"OPT-009","query":"Which consignments are currently marked as delayed?","expected_agents":["shipment"]}
+{"query_id":"OPT-010","query":"Are any inventory-change requests awaiting my decision?","expected_agents":["approvals"]}
+{"query_id":"OPT-011","query":"Show approval tasks assigned to me and their current states.","expected_agents":["approvals"]}
+{"query_id":"OPT-012","query":"Did my last approval submission get accepted?","expected_agents":["approvals"]}
+{"query_id":"OPT-013","query":"Investigate the delay affecting order ORD-3120 and its outbound delivery.","expected_agents":["order","shipment"]}
+{"query_id":"OPT-014","query":"Check stock for P-612 at WH-NAG-01 and compare it with the quantity requested in order ORD-3122.","expected_agents":["inventory","order"]}
+{"query_id":"OPT-015","query":"Look up shipment SHP-3122 and tell me the SOP for handling a carrier delay.","expected_agents":["knowledge","shipment"]}
+{"query_id":"OPT-016","query":"Review my pending approval for order ORD-3123 and fetch the order's current status.","expected_agents":["approvals","order"]}
+{"query_id":"OPT-017","query":"Find item P-710 at WH-PUN-01 and explain the procedure for recording a stock discrepancy.","expected_agents":["inventory","knowledge"]}
+{"query_id":"OPT-018","query":"Can you check the thing we discussed earlier?","expected_agents":[]}
+{"query_id":"OPT-019","query":"Please write a short thank-you note to my manager.","expected_agents":[]}
+{"query_id":"OPT-020","query":"Do the usual for me.","expected_agents":[]}
