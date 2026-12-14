@@ -208,13 +208,6 @@ The Supervisor uses semantic classification to route requests to inventory, orde
 
 > **Metric Interpretation:** Retrieval metrics measure evidence retrieval, answer-generation metrics measure response quality, and Supervisor metrics measure agent selection. They do not establish successful completion of every downstream warehouse operation or total voice-response latency.
 
-## 🖥️ Application Preview
-
-Add actual application screenshots here:
-
-| Text Interface | Voice Interface |
-|---|---|
-| ![Streamlit Interface](assets/streamlit-preview.png) | ![LiveKit Voice Interface](assets/livekit-preview.png) |
 
 ## ⚙️ Getting Started
 
