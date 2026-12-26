@@ -1,0 +1,363 @@
+{
+  "evaluation": "supervisor_operational_test",
+  "dataset": "eval\\supervisor\\datasets\\operational_test.jsonl",
+  "query_count": 20,
+  "successful_predictions": 20,
+  "correct_count": 20,
+  "incorrect_count": 0,
+  "api_failure_count": 0,
+  "successful_routing_accuracy": 1.0,
+  "successful_routing_accuracy_percent": 100.0,
+  "end_to_end_accuracy": 1.0,
+  "end_to_end_accuracy_percent": 100.0,
+  "no_dispatch_accuracy": 1.0,
+  "no_dispatch_query_count": 3,
+  "average_latency_ms": 3715.3,
+  "per_agent_metrics": {
+    "inventory": {
+      "true_positive": 5,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "order": {
+      "true_positive": 6,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "shipment": {
+      "true_positive": 5,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "knowledge": {
+      "true_positive": 2,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "approvals": {
+      "true_positive": 4,
+      "false_positive": 0,
+      "false_negative": 0,
+      "support": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    }
+  },
+  "results": [
+    {
+      "query_id": "OPT-001",
+      "query": "Compare available stock for SKU P-411 across WH-NAG-01 and WH-PUN-01.",
+      "expected_agents": [
+        "inventory"
+      ],
+      "expected_intent": "inventory",
+      "predicted_agents": [
+        "inventory"
+      ],
+      "predicted_intent": "inventory",
+      "correct": true,
+      "latency_ms": 4461.96,
+      "error": null
+    },
+    {
+      "query_id": "OPT-002",
+      "query": "Show the on-hand and reserved quantities for item P-522 at WH-BLR-01.",
+      "expected_agents": [
+        "inventory"
+      ],
+      "expected_intent": "inventory",
+      "predicted_agents": [
+        "inventory"
+      ],
+      "predicted_intent": "inventory",
+      "correct": true,
+      "latency_ms": 1227.53,
+      "error": null
+    },
+    {
+      "query_id": "OPT-003",
+      "query": "Which products at WH-MUM-01 have fallen below their reorder level?",
+      "expected_agents": [
+        "inventory"
+      ],
+      "expected_intent": "inventory",
+      "predicted_agents": [
+        "inventory"
+      ],
+      "predicted_intent": "inventory",
+      "correct": true,
+      "latency_ms": 4495.36,
+      "error": null
+    },
+    {
+      "query_id": "OPT-004",
+      "query": "Get the current processing stage of purchase order PO-3118.",
+      "expected_agents": [
+        "order"
+      ],
+      "expected_intent": "order",
+      "predicted_agents": [
+        "order"
+      ],
+      "predicted_intent": "order",
+      "correct": true,
+      "latency_ms": 4375.9,
+      "error": null
+    },
+    {
+      "query_id": "OPT-005",
+      "query": "Show the line items and status recorded against ORD-3119.",
+      "expected_agents": [
+        "order"
+      ],
+      "expected_intent": "order",
+      "predicted_agents": [
+        "order"
+      ],
+      "predicted_intent": "order",
+      "correct": true,
+      "latency_ms": 14288.48,
+      "error": null
+    },
+    {
+      "query_id": "OPT-006",
+      "query": "Retrieve the purchase order details for PO-3120.",
+      "expected_agents": [
+        "order"
+      ],
+      "expected_intent": "order",
+      "predicted_agents": [
+        "order"
+      ],
+      "predicted_intent": "order",
+      "correct": true,
+      "latency_ms": 4171.42,
+      "error": null
+    },
+    {
+      "query_id": "OPT-007",
+      "query": "Give me the latest movement update for SHP-3118.",
+      "expected_agents": [
+        "shipment"
+      ],
+      "expected_intent": "shipment",
+      "predicted_agents": [
+        "shipment"
+      ],
+      "predicted_intent": "shipment",
+      "correct": true,
+      "latency_ms": 4217.73,
+      "error": null
+    },
+    {
+      "query_id": "OPT-008",
+      "query": "Has delivery SHP-3119 reached its destination?",
+      "expected_agents": [
+        "shipment"
+      ],
+      "expected_intent": "shipment",
+      "predicted_agents": [
+        "shipment"
+      ],
+      "predicted_intent": "shipment",
+      "correct": true,
+      "latency_ms": 4093.1,
+      "error": null
+    },
+    {
+      "query_id": "OPT-009",
+      "query": "Which consignments are currently marked as delayed?",
+      "expected_agents": [
+        "shipment"
+      ],
+      "expected_intent": "shipment",
+      "predicted_agents": [
+        "shipment"
+      ],
+      "predicted_intent": "shipment",
+      "correct": true,
+      "latency_ms": 3869.92,
+      "error": null
+    },
+    {
+      "query_id": "OPT-010",
+      "query": "Are any inventory-change requests awaiting my decision?",
+      "expected_agents": [
+        "approvals"
+      ],
+      "expected_intent": "approvals",
+      "predicted_agents": [
+        "approvals"
+      ],
+      "predicted_intent": "approvals",
+      "correct": true,
+      "latency_ms": 1269.48,
+      "error": null
+    },
+    {
+      "query_id": "OPT-011",
+      "query": "Show approval tasks assigned to me and their current states.",
+      "expected_agents": [
+        "approvals"
+      ],
+      "expected_intent": "approvals",
+      "predicted_agents": [
+        "approvals"
+      ],
+      "predicted_intent": "approvals",
+      "correct": true,
+      "latency_ms": 1225.12,
+      "error": null
+    },
+    {
+      "query_id": "OPT-012",
+      "query": "Did my last approval submission get accepted?",
+      "expected_agents": [
+        "approvals"
+      ],
+      "expected_intent": "approvals",
+      "predicted_agents": [
+        "approvals"
+      ],
+      "predicted_intent": "approvals",
+      "correct": true,
+      "latency_ms": 1349.19,
+      "error": null
+    },
+    {
+      "query_id": "OPT-013",
+      "query": "Investigate the delay affecting order ORD-3120 and its outbound delivery.",
+      "expected_agents": [
+        "order",
+        "shipment"
+      ],
+      "expected_intent": "mixed",
+      "predicted_agents": [
+        "order",
+        "shipment"
+      ],
+      "predicted_intent": "mixed",
+      "correct": true,
+      "latency_ms": 1427.86,
+      "error": null
+    },
+    {
+      "query_id": "OPT-014",
+      "query": "Check stock for P-612 at WH-NAG-01 and compare it with the quantity requested in order ORD-3122.",
+      "expected_agents": [
+        "inventory",
+        "order"
+      ],
+      "expected_intent": "mixed",
+      "predicted_agents": [
+        "inventory",
+        "order"
+      ],
+      "predicted_intent": "mixed",
+      "correct": true,
+      "latency_ms": 1913.67,
+      "error": null
+    },
+    {
+      "query_id": "OPT-015",
+      "query": "Look up shipment SHP-3122 and tell me the SOP for handling a carrier delay.",
+      "expected_agents": [
+        "knowledge",
+        "shipment"
+      ],
+      "expected_intent": "mixed",
+      "predicted_agents": [
+        "knowledge",
+        "shipment"
+      ],
+      "predicted_intent": "mixed",
+      "correct": true,
+      "latency_ms": 2665.04,
+      "error": null
+    },
+    {
+      "query_id": "OPT-016",
+      "query": "Review my pending approval for order ORD-3123 and fetch the order's current status.",
+      "expected_agents": [
+        "approvals",
+        "order"
+      ],
+      "expected_intent": "mixed",
+      "predicted_agents": [
+        "approvals",
+        "order"
+      ],
+      "predicted_intent": "mixed",
+      "correct": true,
+      "latency_ms": 2641.67,
+      "error": null
+    },
+    {
+      "query_id": "OPT-017",
+      "query": "Find item P-710 at WH-PUN-01 and explain the procedure for recording a stock discrepancy.",
+      "expected_agents": [
+        "inventory",
+        "knowledge"
+      ],
+      "expected_intent": "mixed",
+      "predicted_agents": [
+        "inventory",
+        "knowledge"
+      ],
+      "predicted_intent": "mixed",
+      "correct": true,
+      "latency_ms": 778.83,
+      "error": null
+    },
+    {
+      "query_id": "OPT-018",
+      "query": "Can you check the thing we discussed earlier?",
+      "expected_agents": [],
+      "expected_intent": "unknown",
+      "predicted_agents": [],
+      "predicted_intent": "unknown",
+      "correct": true,
+      "latency_ms": 2290.4,
+      "error": null
+    },
+    {
+      "query_id": "OPT-019",
+      "query": "Please write a short thank-you note to my manager.",
+      "expected_agents": [],
+      "expected_intent": "unknown",
+      "predicted_agents": [],
+      "predicted_intent": "unknown",
+      "correct": true,
+      "latency_ms": 923.74,
+      "error": null
+    },
+    {
+      "query_id": "OPT-020",
+      "query": "Do the usual for me.",
+      "expected_agents": [],
+      "expected_intent": "unknown",
+      "predicted_agents": [],
+      "predicted_intent": "unknown",
+      "correct": true,
+      "latency_ms": 12619.67,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{"query_id": "ABS-001", "query": "What is the warehouse policy for autonomous drone deliveries to customer rooftops?", "reason": "No drone delivery SOP exists in the corpus."}
+{"query_id": "ABS-002", "query": "What is the exact overtime pay rate for warehouse night-shift workers?", "reason": "HR payroll and overtime rates are not covered in SOPs."}
+{"query_id": "ABS-003", "query": "Which vendor contract discount applies when buying new electric forklifts?", "reason": "Procurement contracts and vendor pricing are absent."}
+{"query_id": "ABS-004", "query": "What customs HS tariff code must be used for exporting lithium batteries to Germany?", "reason": "International customs/export compliance is not documented."}
+{"query_id": "ABS-005", "query": "How many paid sick days do full-time warehouse operators receive per year?", "reason": "Employee leave policy is not in the warehouse SOPs."}
+{"query_id": "ABS-006", "query": "Can suppliers settle overdue warehouse invoices using cryptocurrency?", "reason": "Payment and cryptocurrency policies are not in the corpus."}
+{"query_id": "ABS-007", "query": "What is the exact temperature threshold in Celsius for storing frozen vaccine vials?", "reason": "No cold-chain pharmaceutical vaccine SOP exists."}
+{"query_id": "ABS-008", "query": "Who is the CEO's personal assistant responsible for approving facility leases?", "reason": "Executive contacts and lease approvals are absent."}
+{"query_id": "ABS-009", "query": "What is the Wi-Fi password for the guest network in Warehouse B?", "reason": "Network credentials do not appear in any SOP."}
+{"query_id": "ABS-010", "query": "How do I configure the warehouse ERP server's firewall port forwarding rules?", "reason": "IT firewall administration is outside the SOP corpus."}

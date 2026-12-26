@@ -1,0 +1,436 @@
+query_id,query,answer,judge_overall_score,judge_passed,human_factual_0_2,human_complete_0_2,human_grounded_0_2,human_notes
+RAG-013,What inspections are required before warehouse equipment is used?,"Before warehouse equipment (such as forklifts, pallet trucks, conveyor systems, storage racks, and material-handling equipment) is used or returned to service, the following inspection procedure and controls must be followed [Source 1, Source 2]. Please note that this document is a synthetic portfolio evaluation example and should not be presented as official warehouse policy [Source 1].
+
+Inspection Procedure:
+1. Identify the equipment using its asset or equipment reference [Source 1].
+2. Review the applicable inspection checklist [Source 1].
+3. Inspect visible condition and required safety features [Source 1].
+4. Record any damage, unusual operation, or missing component [Source 1].
+5. Report identified defects to the responsible supervisor or maintenance team [Source 1].
+6. Mark equipment as unavailable when required by the approved safety process [Source 1].
+7. Do not return restricted equipment to service without the required clearance [Source 1].
+8. Record maintenance or corrective action [Source 1].
+9. Verify completion of the required inspection before returning equipment to service [Source 1].
+10. Retain inspection and maintenance history [Source 2].
+
+Controls and Requirements:
+- Do not operate equipment identified as unsafe or restricted [Source 2].
+- Do not bypass safety devices or inspection requirements [Source 2].
+- Follow manufacturer instructions and applicable workplace safety rules [Source 2].
+- Only authorized personnel may clear equipment restrictions [Source 2].
+
+Expected Records:
+- Equipment ID, equipment type, warehouse, inspection date, inspector, findings, restriction status, maintenance reference, and clearance [Source 2].",1.0,True,,,,
+RAG-014,What conditions must be met before equipment that was restricted or taken out of service can be used again?,"Based on the provided documents, equipment that was restricted or taken out of service can be used again only after meeting specific conditions [Source 1, Source 2]. Note: The equipment inspection SOP is a synthetic portfolio evaluation example and should be treated with its documented limitations [Source 2].
+
+Conditions and requirements for returning equipment to service:
+- Only authorized personnel may clear equipment restrictions [Source 1].
+- Equipment must not be returned to service without the required clearance [Source 2].
+- Completion of the required inspection must be verified before returning equipment to service [Source 2].
+
+Expected Records:
+- Equipment ID, equipment type, warehouse, inspection date, inspector, findings, restriction status, maintenance reference, and clearance [Source 1].",0.9,False,,,,
+RAG-015,How should stock be selected and managed according to the FEFO rule?,"According to the Expiry and FEFO Inventory Management SOP, which is a synthetic portfolio evaluation example [Source 1], stock selection and management under the FEFO (First Expired, First Out) principle follow a specific procedure along with defined controls and records.
+
+Procedure:
+1. Identify products and batches that require expiry tracking [Source 1].
+2. Record the SKU, batch or lot number, warehouse, location, and expiry date [Source 1].
+3. Review upcoming expiry dates using the configured monitoring process [Source 1].
+4. Flag expired or potentially expired inventory for inspection [Source 1].
+5. Separate expired or held stock from available inventory according to the approved process [Source 1].
+6. For eligible stock, prioritize picking the batch with the earliest expiry date [Source 1].
+7. Verify batch identity and expiry date during picking [Source 1].
+8. Record the batch and quantity issued against the relevant order [Source 1].
+9. Escalate missing or unreadable expiry information [Source 5].
+10. Retain traceability records for batch movements [Source 5].
+
+Controls and Limitations:
+- FEFO means selecting eligible stock with the earliest expiry date before stock with a later expiry date [Source 1].
+- FEFO is based on expiry date, not simply the date goods were received [Source 5].
+- Do not dispatch expired or blocked stock [Source 5].
+- Do not change expiry dates without an authorized correction [Source 5].
+- Follow product-specific handling and regulatory requirements [Source 5].
+
+Expected Records:
+- SKU, batch or lot number, expiry date, warehouse, location, quantity, hold status, and picking reference [Source 5].",1.0,True,,,,
+RAG-016,"How should expired, blocked, or incorrectly labelled stock be controlled?","Note: The primary source document for inventory expiry and FEFO management is a synthetic portfolio evaluation example and should be treated as such [Source 1]. 
+
+Expired, blocked, or incorrectly labelled stock should be controlled according to the following procedures, controls, and requirements:
+
+Procedure:
+1. Flag expired or potentially expired inventory for inspection [Source 1].
+2. Separate expired or held stock from available inventory according to the approved process [Source 1].
+3. Review locations reported as blocked, damaged, or unavailable [Source 5].
+4. Report damaged or incorrect stock through the applicable exception process [Source 4].
+
+Controls:
+- Do not dispatch expired or blocked stock [Source 2].
+- Do not change expiry dates without an authorized correction [Source 2].
+- Follow product-specific handling and regulatory requirements [Source 2].
+- Restrict new putaway assignments to locations approved for use [Source 5].
+
+Expected Records:
+- Hold status, SKU, batch or lot number, expiry date, warehouse, location, quantity, and picking reference [Source 2].",0.9,False,,,,
+RAG-017,What checks should be completed before received supplier goods are recorded in inventory?,"Note: The retrieved documents are synthetic portfolio evaluation examples [Source 1, Source 3, Source 4, Source 5].
+
+Before received supplier goods are recorded in inventory, the following checks and procedures must be completed:
+
+1. Retrieve the purchase order and verify that it is authorized [Source 1].
+2. Confirm the supplier name, purchase order number, expected products, and quantities [Source 1].
+3. Inspect incoming packages for visible damage before unloading is completed [Source 1].
+4. Count the received units and compare the quantities against the purchase order [Source 1].
+
+Controls:
+- Do not record goods as received before physically verifying them [Source 2].
+- Do not increase available inventory solely because a purchase order exists [Source 2].",0.9,False,,,,
+RAG-018,Why is the existence of a purchase order alone insufficient reason to increase on-hand inventory?,"The existence of a purchase order alone is insufficient reason to increase on-hand inventory because goods must be physically verified before they are recorded as received [Source 1]. Additionally, several documents in the provided context are synthetic portfolio evaluation examples [Source 2, Source 3, Source 4, Source 5].
+
+Controls:
+- Do not record goods as received before physically verifying them [Source 1].
+- Do not increase available inventory solely because a purchase order exists [Source 1].",0.7,False,,,,
+RAG-019,What actions are required when the delivered SKU or quantity does not match the purchase order?,"When the delivered SKU or quantity does not match the purchase order, follow these actions based on the synthetic portfolio evaluation examples provided in Source 1, Source 2, Source 3, and Source 4:
+
+1. Identify the purchase order and receiving reference [Source 1].
+2. Count the affected goods again to verify the discrepancy [Source 1].
+3. Record the expected quantity and actual quantity [Source 1].
+4. Record the SKU, supplier, warehouse, receiving location, and discrepancy type [Source 1].
+5. Separate affected goods from accepted stock when required by the responsible supervisor [Source 1].
+6. Notify the receiving supervisor or inventory manager [Source 1].
+7. Attach available supporting evidence, such as photographs or delivery documents [Source 1].
+8. Send discrepancies or damaged goods through the relevant exception process [Source 4].
+9. Follow the approved resolution process before changing inventory records [Source 3].
+10. Record the final resolution and authorization [Source 3].
+
+Controls and Requirements:
+- Never silently adjust received quantities to match the purchase order [Source 3].
+- Do not make unauthorized inventory adjustments [Source 3].
+- Keep the discrepancy open until an authorized resolution is recorded [Source 3].
+- Expected records include: purchase order, supplier, SKU, expected quantity, actual quantity, discrepancy type, evidence, approval, and resolution [Source 3].
+
+Limitation Disclosure:
+- The retrieved documents identify themselves as synthetic portfolio evaluation examples and are illustrative rather than official warehouse policy [Source 1, Source 2].",1.0,True,,,,
+RAG-020,What authorization is needed before an inbound inventory discrepancy is corrected?,"To correct an inbound inventory discrepancy, you must submit discrepancies to the authorized inventory supervisor for investigation and approval [Source 1], follow the approved resolution process before changing inventory records [Source 2], and update inventory records only through the approved inventory adjustment process [Source 1] or workflow [Source 5].
+
+Controls:
+- Do not independently modify inventory records to hide or resolve a discrepancy [Source 1].
+- Never silently adjust received quantities to match the purchase order [Source 2].
+- Do not make unauthorized inventory adjustments [Source 2].
+- Keep the discrepancy open until an authorized resolution is recorded [Source 2].
+
+Records:
+- Record the final resolution and authorization [Source 2].
+- Maintain the count sheet, discrepancy report, investigation notes, and approved adjustment reference [Source 1].
+- Expected records include purchase order, supplier, SKU, expected quantity, actual quantity, discrepancy type, evidence, approval, and resolution [Source 2].
+
+Limitations:
+- The retrieved documents are synthetic portfolio evaluation examples [Source 3, Source 5]. Actual approval levels and adjustment rules must be defined by the warehouse's official policy [Source 1].",0.9,False,,,,
+RAG-021,What is the controlled process for moving inventory from one warehouse to another?,"The controlled process for moving inventory from one warehouse to another is defined in the Inter-Warehouse Stock Transfers SOP, which is noted as a synthetic portfolio evaluation example [Source 1]. 
+
+Procedure:
+1. Identify the source warehouse and destination warehouse [Source 1].
+2. Verify that the requested SKU exists at the source warehouse [Source 1].
+3. Check available stock and any existing reservations [Source 1].
+4. Record the requested transfer quantity and business reason [Source 1].
+5. Obtain required transfer authorization [Source 1].
+6. Create a transfer reference linking both warehouses [Source 1].
+7. Pick and verify the physical quantity at the source warehouse [Source 1].
+8. Record dispatch from the source warehouse [Source 1].
+9. Track the movement while goods are in transit [Source 1].
+10. Verify the received quantity at the destination warehouse [Source 1].
+11. Record the destination receipt and reconcile any difference [Source 1].
+
+Controls and Limitations:
+- This document identifies itself as a synthetic portfolio evaluation example and is not established as official warehouse policy [Source 1].
+- Stock cannot be moved across warehouses using a normal replenishment task [Source 5].",1.0,True,,,,
+RAG-022,"When may an inter-warehouse transfer be closed, and what inventory controls apply before then?","An inter-warehouse transfer may be closed only after receipt is confirmed [Source 2]. Note that the inter-warehouse transfer SOP is a synthetic portfolio evaluation example [Source 1]. 
+
+Inventory controls that apply before a transfer may be closed include:
+- A transfer request does not mean stock has physically moved [Source 2].
+- Do not increase destination stock before receipt is confirmed [Source 2].
+- Do not transfer more than the authorized available quantity [Source 2].
+- Investigate shortages or damage during transit [Source 2].",1.0,True,,,,
+RAG-023,"How should lot, batch, and serial identifiers be captured so inventory can be traced through warehouse operations?","Note: The retrieved documents (lot_serial_traceability_sop, inter_warehouse_transfer_sop, storage_location_management_sop, and expiry_fefo_management_sop) are synthetic portfolio evaluation examples and do not constitute official warehouse policy [Source 1, Source 2, Source 3, Source 5].
+
+Lot, batch, and serial identifiers should be captured and traced through warehouse operations using the following procedure:
+
+1. Identify products that require lot, batch, or serial tracking [Source 1].
+2. Verify the product SKU and applicable tracking requirements [Source 1].
+3. Capture the lot or batch number during receiving [Source 1].
+4. Capture individual serial numbers when unit-level tracking is required [Source 1].
+5. Link tracking identifiers to the receiving reference and supplier details [Source 1].
+6. Record the warehouse and storage location [Source 1].
+7. Preserve lot and serial information during putaway, picking, and transfers [Source 1].
+8. Verify the tracking identifier before dispatch when required [Source 1].
+9. Record the order and shipment associated with the dispatched unit [Source 4].
+10. Investigate missing, duplicated, or unreadable identifiers [Source 4].
+
+Controls:
+- Do not invent or reuse a missing serial number [Source 4].
+- Do not combine different lots without preserving their individual traceability [Source 4].
+- Do not dispatch a unit with an unresolved mandatory tracking mismatch [Source 4].
+- Maintain traceability through every recorded inventory movement [Source 4].
+
+Expected Records:
+- SKU, lot number, batch number, serial number, supplier, receiving reference, warehouse, location, order ID, and shipment reference [Source 4].",1.0,True,,,,
+RAG-024,What should an operator do if a required serial number is missing or appears more than once?,"If a required serial number is missing or appears more than once, an operator should investigate missing, duplicated, or unreadable identifiers [Source 1]. 
+
+Controls and limitations:
+- Do not invent or reuse a missing serial number [Source 1].
+- Do not dispatch a unit with an unresolved mandatory tracking mismatch [Source 1].
+- Note: The source documents are identified as synthetic portfolio evaluation examples and should not be presented as official warehouse policy [Source 2, Source 3, Source 5].",0.9,False,,,,
+RAG-025,What are the main stages in processing a warehouse order from release through fulfilment?,"Note: The retrieved documents are synthetic portfolio examples and evaluation examples, not official warehouse policies [Source 1, Source 2, Source 3, Source 4, Source 5]. The main stages in processing a warehouse order from release through fulfilment involve retrieving and verifying the order, handling any stock shortages, picking the items (through standard, wave, or batch methods), packing, and performing final verification and status updates.
+
+1. Retrieve and Verify Orders: Retrieve the order from the authorized order management system [Source 1], verify the order identifier and current status [Source 1], confirm product and quantity availability [Source 1, Source 2], and identify the correct warehouse and storage locations [Source 1]. For wave picking, review eligible orders, confirm priority and dispatch windows, and group compatible orders [Source 2]. For batch picking, group compatible orders and generate a consolidated picking list [Source 4].
+2. Handle Backorders (if applicable): Identify order lines with insufficient stock, verify SKU, ordered quantity, available quantity, and warehouse [Source 3]. Confirm shortages are not caused by incorrect records, record unfulfilled quantities, apply backorder status, notify the order management team, review replenishment info, reassess when inventory is available, and confirm availability before releasing for picking [Source 3].
+3. Pick Products: Generate authorized picking instructions [Source 1], picking tasks [Source 2], or a consolidated picking list [Source 4], and assign the work to authorized operators [Source 2, Source 4]. Pick the products while verifying each SKU and picked quantity against the order requirements at each location [Source 1, Source 2, Source 4]. For batch picking, sort picked units into order containers and verify each container [Source 4].
+4. Handle Exceptions and Records during Picking: Record missing, damaged, or incorrect items or products as exceptions [Source 1, Source 2]. Record actual quantities picked from each location [Source 4]. Do not substitute a product without required authorization [Source 1].
+5. Pack Verified Items: Move completed picks or containers to the designated packing or staging area [Source 2, Source 4] and pack verified items using applicable packaging instructions [Source 1].
+6. Final Verification and Dispatch: Perform a final order verification before dispatch [Source 1], update the order status through the approved workflow [Source 1], and retain relevant picking and packing records [Source 1]. Reconcile picked quantities against wave requirements if wave picking was used [Source 2].",1.0,True,,,,
+RAG-026,"How should unavailable stock, incorrect items, or damaged products be handled during order processing?","When stock is unavailable, an order contains an incorrect item, or a product is damaged during order processing, record the issue and escalate it to the responsible supervisor [Source 2]. Additionally, short picks and incomplete orders must be recorded as exceptions [Source 4], and any missing, damaged, or incorrect item must be recorded during picking [Source 3].
+
+Specific handling and escalation procedures for damaged goods include:
+1. Identify the affected product and its SKU [Source 5].
+2. Record the warehouse, storage location, and available quantity [Source 5].
+3. Separate the affected goods from normal available stock when instructed by the responsible supervisor [Source 5].
+4. Record the observed damage and the date it was identified [Source 5].
+5. Capture the relevant order, receipt, or shipment reference when available [Source 5].
+6. Notify the inventory supervisor or designated responsible person [Source 5].
+7. Do not return damaged goods to available inventory without authorization [Source 5].
+8. Do not dispose of or transfer damaged goods without following the approved process [Source 5].
+9. Record the inspection outcome and authorized disposition [Source 5].
+10. Update the inventory system only through the approved workflow [Source 5].
+
+Specific backorder handling steps for insufficient available stock include:
+1. Identify the order line with insufficient available stock [Source 1].
+2. Verify the SKU, ordered quantity, available quantity, and warehouse [Source 1].
+3. Confirm that the shortage is not caused by an incorrect stock record or pending movement [Source 1].
+4. Record the unfulfilled quantity [Source 1].
+5. Apply the configured backorder status or exception process [Source 1].
+6. Notify the relevant order management team [Source 1].
+7. Review expected replenishment or supplier availability information [Source 1].
+8. Reassess the backorder when eligible inventory becomes available [Source 1].
+9. Confirm stock availability before releasing the order line for picking [Source 1].
+
+Controls and Restrictions:
+- Do not substitute a product without the required authorization [Source 3].
+- Report damaged or incorrect stock through the applicable exception process [Source 4].
+
+Limitations:
+- Source 2, Source 3, and Source 5 are identified as synthetic examples or portfolios rather than official warehouse policy [Source 2, Source 3, Source 5].",1.0,True,,,,
+RAG-027,Which checks should be completed to confirm that picked items are correct before they are packed?,"To confirm that picked items are correct before they are packed, the following checks and verification steps must be completed as outlined in the packing verification procedure: 
+
+1. Confirm that picking has been completed or review recorded exceptions [Source 1].
+2. Verify each SKU against the order details [Source 1].
+3. Count the physical quantity of each product [Source 1].
+4. Inspect products for visible damage or incorrect items [Source 1].
+5. Confirm that required accessories or components are included [Source 1].
+6. Perform a final order-to-package comparison [Source 1].
+7. Report any mismatch before closing the packing task [Source 2].
+
+Controls and limitations:
+- Do not pack an unverified SKU or quantity [Source 2].
+- Do not substitute products without authorization [Source 2].
+- Note that this document is a synthetic portfolio evaluation example and should be treated as such [Source 1].",0.9,True,,,,
+RAG-028,Why does completing the packing process not prove that the shipment has left the warehouse?,"Completing the packing process does not mean that the shipment has been dispatched [Source 1]. This is because after packing is completed, additional steps are required, such as moving the package to the designated dispatch staging area [Source 3], organizing and staging packages before carrier handover [Source 5], handing over the shipment to the authorized carrier or dispatch personnel, and recording the dispatch event using the approved system [Source 2]. Please note that Documents 2, 3, 4, and 5 identify themselves as synthetic portfolio evaluation examples [Source 2, Source 3, Source 4, Source 5].",0.9,False,,,,
+RAG-029,What steps are followed when received inventory is moved into its assigned warehouse storage location?,"When received inventory is moved into its assigned warehouse storage location, the Inventory Putaway procedure must be followed [Source 1]. This document is a synthetic portfolio evaluation example and should be treated as such rather than official warehouse policy [Source 1].
+
+Procedure steps:
+1. Confirm that goods have completed the required receiving and inspection checks [Source 1].
+2. Identify the SKU, quantity, warehouse, and receiving reference [Source 1].
+3. Check the product storage requirements and available locations [Source 1].
+4. Select an appropriate authorized storage location [Source 1].
+5. Verify that the selected location belongs to the correct warehouse [Source 1].
+6. Move the goods to the assigned location [Source 1].
+7. Scan or record the SKU and destination location [Source 1].
+8. Confirm the actual quantity placed in storage [Source 1].
+9. Record the putaway transaction in the warehouse system [Source 1].
+
+Controls and verifications:
+- Confirm the warehouse and location code during putaway [Source 2].
+- Restrict new putaway assignments to locations approved for use [Source 2].
+- Verify location suitability before assigning inventory [Source 2].",1.0,True,,,,
+RAG-030,What location restrictions should be checked before stock is assigned during putaway?,"Note: The retrieved documents are synthetic portfolio evaluation examples [Source 1, Source 3]. Before stock is assigned during putaway, the following location restrictions and checks must be observed:
+
+Controls and Restrictions:
+- Restrict new putaway assignments to locations approved for use [Source 1].
+- Do not assign stock to an inactive or blocked location [Source 2].
+- Do not select an unapproved or incompatible storage location [Source 4].
+- Do not put away goods that are still under inspection or hold [Source 4].
+
+Verification Steps:
+- Verify location suitability before assigning inventory [Source 1].
+- Check product storage requirements and available locations [Source 3].
+- Confirm the warehouse and location code during putaway [Source 1].
+- Verify that the selected location belongs to the correct warehouse [Source 3].",0.9,False,,,,
+RAG-031,"How should a physical inventory count be compared with system stock, and how should differences be reported?","Please note that the supplied documents are synthetic portfolio examples and illustrative evaluation examples, rather than official warehouse policy [Source 1, Source 2, Source 3, Source 5]. 
+
+### Comparison Procedure
+1. Compare the physical count with the inventory system quantity [Source 1, Source 3].
+2. Record any discrepancy or difference, ensuring you record the actual physical quantity rather than an estimated quantity [Source 1, Source 3, Source 4].
+
+### Discrepancy Reporting and Controls
+- Record details including the SKU, expected quantity, counted quantity, location, and observation [Source 1].
+- For cycle counts, record the count reference, SKU, warehouse, location, system quantity, physical quantity, variance, counter, review status, and adjustment reference [Source 4].
+- Maintain the count sheet, discrepancy report, investigation notes, and approved adjustment reference [Source 2].
+- Do not independently modify inventory records or change system stock merely to make it match an unverified count in order to hide or resolve a discrepancy [Source 2, Source 4].
+- Submit discrepancies to the authorized inventory supervisor for investigation and review [Source 2, Source 3].
+- Escalate repeated discrepancies for investigation [Source 4].
+- Update inventory records and apply corrections only through the approved inventory adjustment process [Source 2, Source 3].",1.0,True,,,,
+RAG-032,Who is permitted to authorize an inventory adjustment after a physical count identifies a variance?,"An inventory adjustment after a variance is identified must be submitted to the authorized inventory supervisor for investigation and approval [Source 1]. 
+
+Controls and Limitations:
+- Note: The retrieved documents are synthetic portfolio evaluation examples; actual approval levels and adjustment rules must be defined by the warehouse's official policy [Source 1, Source 2, Source 3].
+- Do not independently modify inventory records to hide or resolve a discrepancy [Source 1].
+- Update inventory records only through the approved inventory adjustment process [Source 1, Source 3].",1.0,True,,,,
+RAG-033,What must be verified before a prepared shipment is handed over to an authorized carrier?,"Before a prepared shipment is handed over to an authorized carrier, the following verifications and checks must be completed according to the synthetic portfolio example documents [Source 1, Source 4]. 
+
+Note: The provided documents are synthetic portfolio evaluation examples and state that actual carrier handover procedures and dispatch authorization rules must follow official policy [Source 2, Source 4].
+
+Procedure Steps Prior to Handover:
+1. Retrieve the authorized shipment or dispatch instruction [Source 1].
+2. Verify the shipment identifier and associated order references [Source 1] (or verify the order ID and package reference during staging [Source 4]).
+3. Confirm that the required items have passed picking and packing verification [Source 1] (or confirm that packing verification has been completed [Source 4]).
+4. Check that package labels and shipment details match the authorized records [Source 1] (or verify that the package label matches the shipment details [Source 4]).
+5. Verify the destination and carrier information [Source 1] (and identify the intended carrier, destination, and dispatch grouping [Source 4]).
+6. Reconcile the staged packages against the dispatch manifest [Source 4].
+7. Release packages for carrier handover only after required checks are complete [Source 3].
+
+Controls and Warnings:
+- Do not place packages in an unverified dispatch group [Source 3].
+- Keep packages for different destinations or carriers separated as required [Source 4].
+- A staged shipment is not necessarily dispatched [Source 3].
+- Do not mark a package as handed over before physical handover occurs [Source 3].",0.9,True,,,,
+RAG-035,"How should packed orders be grouped, labelled, and reconciled in the dispatch staging area?","Packed orders should be grouped, labelled, and reconciled in the dispatch staging area according to the following procedure and controls.
+
+Note: Documents shipment_staging_sop, packing_verification_sop, wave_picking_sop, and shipment_dispatch_sop identify themselves as synthetic portfolio examples and must be treated as illustrative rather than official warehouse policy [Source 1, Source 2, Source 4, Source 5].
+
+Procedure:
+1. Retrieve packages marked as ready for dispatch [Source 1].
+2. Verify the order ID and package reference [Source 1].
+3. Confirm that packing verification has been completed [Source 1].
+4. Identify the intended carrier, destination, and dispatch grouping [Source 1].
+5. Assign the package to the appropriate staging area [Source 1].
+6. Verify that the package label matches the shipment details [Source 1].
+7. Keep packages for different destinations or carriers separated as required [Source 1].
+8. Record the staging location and staging status [Source 1].
+9. Reconcile the staged packages against the dispatch manifest [Source 1].
+10. Report missing, damaged, or incorrectly staged packages [Source 1].
+11. Release packages for carrier handover only after required checks are complete [Source 3].
+
+Controls and Limitations:
+- A staged shipment is not necessarily dispatched [Source 3].
+- Do not place packages in an unverified dispatch group [Source 3].
+- Do not mark a package as handed over before physical handover occurs [Source 3].
+- Maintain package-to-order traceability [Source 3].
+
+Expected Records:
+- Order ID [Source 3]
+- Shipment reference [Source 3]
+- Package reference [Source 3]
+- Carrier [Source 3]
+- Destination [Source 3]
+- Staging location [Source 3]
+- Manifest reference [Source 3]
+- Staging status [Source 3]",1.0,True,,,,
+RAG-037,How should stock be moved from reserve storage to a picking location when the pick-face quantity is low?,"To move stock from reserve storage to a picking location when the pick-face quantity is low, follow the stock replenishment procedure outlined in the synthetic portfolio evaluation example document [Source 1, Source 4]:
+
+1. Identify picking locations where stock has reached the configured replenishment threshold [Source 1].
+2. Verify the SKU, warehouse, current quantity, and required replenishment quantity [Source 1].
+3. Check whether suitable reserve stock is available [Source 1].
+4. Confirm that the reserve stock belongs to the correct SKU and warehouse [Source 1].
+5. Create or review the replenishment task [Source 1].
+6. Assign an authorized operator to move the stock [Source 1].
+7. Verify the source and destination locations before movement [Source 1].
+8. Record the quantity moved [Source 1].
+9. Confirm the updated quantity in the picking location [Source 1].
+10. Close the replenishment task after physical movement is verified [Source 4].
+
+Controls:
+- Do not replenish using stock reserved for another order [Source 4].
+- Do not move stock across warehouses using a normal replenishment task [Source 4].
+- Report insufficient reserve stock instead of recording an unsupported movement [Source 4].
+
+Expected Records:
+- SKU, warehouse, source location, destination location, requested quantity, moved quantity, operator, and task status [Source 4].
+
+Limitation Notice:
+- The source documents identify themselves as synthetic portfolio evaluation examples and should be evaluated under that limitation [Source 1, Source 2, Source 3, Source 4, Source 5].",1.0,True,,,,
+RAG-039,What master-data and suitability checks are needed before assigning inventory to a warehouse location?,"Note: The retrieved documents are synthetic portfolio evaluation examples and are not official warehouse policy [Source 1, Source 2, Source 4, Source 5]. Before assigning inventory or making new putaway assignments to a warehouse location, the following master-data and suitability checks must be performed: 
+
+1. Identify each warehouse storage area and its location code [Source 1].
+2. Maintain a unique identifier for each active storage location [Source 1].
+3. Record location type, capacity information, and applicable storage restrictions [Source 1].
+4. Verify location suitability before assigning inventory [Source 1].
+5. Check the product storage requirements and available locations [Source 2].
+6. Select an appropriate authorized storage location [Source 2].
+7. Verify that the selected location belongs to the correct warehouse [Source 2].
+
+Controls and Restrictions:
+- Restrict new putaway assignments to locations approved for use [Source 1].
+- Do not assign stock to an inactive or blocked location [Source 3].
+- Review locations reported as blocked, damaged, or unavailable [Source 1].
+- Investigate inventory recorded in unknown or inactive locations [Source 1].",0.9,False,,,,
+RAG-041,What approvals and supporting documents are needed before goods are sent back to a supplier?,"Before goods are sent back to a supplier, the following approvals and supporting documents are required:
+
+Controls and Approvals:
+- Obtain authorization through the applicable supplier-return approval process [Source 1].
+- Ensure required approval and documentation are available before handing over goods [Source 1].
+- Do not dispatch goods without the required approval [Source 3].
+
+Expected Records and Supporting Documents:
+- Supplier, purchase order, and receiving reference [Source 1, Source 3].
+- Affected SKU and return quantity [Source 1, Source 3].
+- Reason for the proposed return [Source 1, Source 3].
+- Approval reference [Source 3].
+- Planned dispatch details and return reference [Source 1, Source 3].
+- Supplier handover evidence [Source 1, Source 3].
+
+Limitations:
+- Both retrieved supplier return documents (Source 1 and Source 3) identify themselves as synthetic portfolio evaluation examples [Source 1, Source 3].",1.0,True,,,,
+RAG-043,"How should a person's identity, role, and requested warehouse area be checked before access is granted?","Note: This document is a synthetic portfolio evaluation example and should not be presented as official warehouse policy [Source 1]. To check a person's identity, role, and requested warehouse area before access is granted, follow these procedure steps and controls:
+
+Procedure:
+1. Identify the person requesting access [Source 1].
+2. Verify the person's identity and authorization [Source 1].
+3. Confirm the warehouse and area for which access is requested [Source 1].
+4. Check whether the requested access is permitted for the person's role [Source 1].
+
+Controls:
+- Do not bypass identity verification [Source 2].
+- Do not grant restricted-area access without authorization [Source 2].
+- Do not share access credentials [Source 2].
+- Escalate suspected unauthorized access immediately through the approved security process [Source 2].",1.0,True,,,,
+RAG-045,"What should warehouse teams do when their management system goes offline, including how to track manual work?","When the warehouse management system goes offline, warehouse teams must follow the approved contingency process and track manual work using specific control and recording procedures [Source 1]. This document is a synthetic portfolio evaluation example and must not be presented as official warehouse policy [Source 1].
+
+Procedure:
+1. Report the system outage to the designated support team [Source 1].
+2. Record the outage start time and affected warehouse operations [Source 1].
+3. Notify warehouse supervisors and affected operational teams [Source 1].
+4. Determine which activities must be paused and which may continue under an approved contingency process [Source 1].
+5. If manual records are authorized, use controlled outage forms with unique references [Source 1].
+6. Record each affected SKU, quantity, location, order, and movement [Source 1].
+7. Keep manual transactions traceable to the responsible operator and timestamp [Source 1].
+8. Avoid duplicate processing when system access is restored [Source 1].
+9. Reconcile authorized manual transactions against the warehouse system [Source 1].
+10. Investigate missing, duplicated, or conflicting transactions [Source 1].
+11. Obtain required review before closing the outage record [Source 2].
+
+Controls and Requirements:
+- Do not assume that system unavailability authorizes unrestricted warehouse activity [Source 2].
+- Do not create unsupported stock adjustments [Source 2].
+- Do not discard manual records after system recovery [Source 2].
+- Escalate transactions that cannot be safely reconciled [Source 2].
+- Expected records include: outage reference, start and end time, affected operations, manual transaction references, operator, reconciliation status, and approval [Source 2].",1.0,True,,,,
+RAG-047,How are eligible orders grouped into a picking wave and assigned to warehouse operators?,"Eligible orders are grouped into a picking wave and assigned to warehouse operators according to the Wave Picking SOP [Source 1]. Note that the retrieved documents are synthetic portfolio evaluation examples and do not represent official warehouse policy [Source 1].
+
+Procedure:
+1. Review orders eligible for picking [Source 1].
+2. Confirm order status, warehouse, priority, and required dispatch window [Source 1].
+3. Check stock availability for each order [Source 1].
+4. Group compatible orders into a picking wave [Source 1].
+5. Generate picking tasks with SKU, quantity, and source location [Source 1].
+6. Assign the wave to authorized picking operators [Source 1].
+
+Controls and Limitations:
+- Do not include orders that are not eligible for picking [Source 3].
+- Synthetic-document limitation: The retrieved documents are synthetic portfolio evaluation examples [Source 1].",0.9,False,,,,

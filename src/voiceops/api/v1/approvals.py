@@ -120,18 +120,22 @@ async def submit_order_for_approval(
     current_user=Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ) -> Any:
+    # Capture user attributes before the transaction so rollback cannot trigger lazy IO.
+    actor_user_id = current_user.id
+    actor_role = current_user.role
+
     try:
         return await request_order_approval(
             session,
             order_id=order_id,
-            requester_id=current_user.id,
-            requester_role=current_user.role,
+            requester_id=actor_user_id,
+            requester_role=actor_role,
         )
     except (NotFoundError, AuthorizationError, BusinessRuleError) as exc:
         await audit_approval_service_denial(
             session,
-            actor_user_id=current_user.id,
-            actor_role=current_user.role,
+            actor_user_id=actor_user_id,
+            actor_role=actor_role,
             action="request_approval",
             entity_id=order_id,
             error=exc,
@@ -168,18 +172,21 @@ async def get_approval_request(
     current_user=Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ):
+    actor_user_id = current_user.id
+    actor_role = current_user.role
+
     try:
         return await get_approval(
             session,
             approval_id=approval_id,
-            user_id=current_user.id,
-            user_role=current_user.role,
+            user_id=actor_user_id,
+            user_role=actor_role,
         )
     except AuthorizationError as exc:
         await audit_approval_service_denial(
             session,
-            actor_user_id=current_user.id,
-            actor_role=current_user.role,
+            actor_user_id=actor_user_id,
+            actor_role=actor_role,
             action="view",
             entity_id=approval_id,
             error=exc,
@@ -188,8 +195,8 @@ async def get_approval_request(
     except NotFoundError as exc:
         await audit_approval_service_denial(
             session,
-            actor_user_id=current_user.id,
-            actor_role=current_user.role,
+            actor_user_id=actor_user_id,
+            actor_role=actor_role,
             action="view",
             entity_id=approval_id,
             error=exc,
@@ -208,17 +215,20 @@ async def cancel_approval_request(
     current_user=Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ):
+    actor_user_id = current_user.id
+    actor_role = current_user.role
+
     try:
         return await cancel_approval(
             session,
             approval_id=approval_id,
-            requester_id=current_user.id,
+            requester_id=actor_user_id,
         )
     except AuthorizationError as exc:
         await audit_approval_service_denial(
             session,
-            actor_user_id=current_user.id,
-            actor_role=current_user.role,
+            actor_user_id=actor_user_id,
+            actor_role=actor_role,
             action="cancel",
             entity_id=approval_id,
             error=exc,
@@ -227,8 +237,8 @@ async def cancel_approval_request(
     except NotFoundError as exc:
         await audit_approval_service_denial(
             session,
-            actor_user_id=current_user.id,
-            actor_role=current_user.role,
+            actor_user_id=actor_user_id,
+            actor_role=actor_role,
             action="cancel",
             entity_id=approval_id,
             error=exc,
@@ -285,19 +295,22 @@ async def reject_approval_request(
     current_user=Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ):
+    actor_user_id = current_user.id
+    actor_role = current_user.role
+
     try:
         return await reject_order(
             session,
             approval_id=approval_id,
-            approver_id=current_user.id,
-            approver_role=current_user.role,
+            approver_id=actor_user_id,
+            approver_role=actor_role,
             reason=payload.reason,
         )
     except (NotFoundError, AuthorizationError, BusinessRuleError) as exc:
         await audit_approval_service_denial(
             session,
-            actor_user_id=current_user.id,
-            actor_role=current_user.role,
+            actor_user_id=actor_user_id,
+            actor_role=actor_role,
             action="reject",
             entity_id=approval_id,
             error=exc,

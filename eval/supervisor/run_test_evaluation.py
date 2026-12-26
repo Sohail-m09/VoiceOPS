@@ -9,7 +9,6 @@ from typing import Any
 
 from voiceops.agents.supervisor import SupervisorAgent
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATASET_PATH = PROJECT_ROOT / "eval" / "rag" / "datasets" / "test.jsonl"
 REPORT_PATH = (
@@ -37,7 +36,7 @@ async def evaluate() -> None:
 
     results: list[dict[str, Any]] = []
 
-    print(f"\nSupervisor Test Evaluation")
+    print("\nSupervisor Test Evaluation")
     print(f"Dataset: {DATASET_PATH}")
     print(f"Total questions: {len(queries)}")
     print("-" * 75)

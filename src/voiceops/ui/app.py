@@ -1,4 +1,5 @@
 
+import os
 from pathlib import Path
 
 import requests
@@ -6,13 +7,22 @@ import streamlit as st
 
 from voiceops.ui.approval_messages import approval_outcome_message
 
-DEFAULT_API_URL = "http://localhost:8000/api/v1"
+DEFAULT_API_URL = os.getenv(
+    "VOICEOPS_API_URL",
+    "http://localhost:8000/api/v1",
+)
 
 LIVEKIT_FRONTEND_DIR = Path(__file__).parent / "livekit_frontend"
+LIVEKIT_BUNDLE_PATH = LIVEKIT_FRONTEND_DIR / "dist" / "index.js"
 
-LIVEKIT_COMPONENT_JS = (
-    LIVEKIT_FRONTEND_DIR / "dist" / "index.js"
-).read_text(encoding="utf-8")
+if not LIVEKIT_BUNDLE_PATH.is_file():
+    raise FileNotFoundError(
+        "LiveKit frontend bundle not found at "
+        f"{LIVEKIT_BUNDLE_PATH}. Build it once with:\n"
+        "  cd src/voiceops/ui/livekit_frontend && npm ci && npm run build"
+    )
+
+LIVEKIT_COMPONENT_JS = LIVEKIT_BUNDLE_PATH.read_text(encoding="utf-8")
 
 livekit_voice_component = st.components.v2.component(
     name="voiceops_livekit",

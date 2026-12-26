@@ -1,12 +1,21 @@
 """Structured output models and validation for grounded RAG answers."""
 
-import json
 import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 SOURCE_LABEL_PATTERN = re.compile(r"\[Source\s+(\d+)\]")
+SOURCE_LABEL_NORMALIZE_PATTERN = re.compile(r"^\[?\s*Source\s+(\d+)\s*\]?$")
+
+
+def _normalize_source_label(label: str) -> str:
+    """Normalize '[Source 1]' and 'Source 1' to 'Source 1' without relaxing validation."""
+
+    match = SOURCE_LABEL_NORMALIZE_PATTERN.match(label.strip())
+    if match:
+        return f"Source {match.group(1)}"
+    return label.strip()
 
 EvidenceCategory = Literal[
     "procedure",
@@ -81,13 +90,16 @@ def parse_grounded_answer(
                 f"included in the answer: {item.requirement}"
             )
 
-        invalid_labels = set(item.source_labels) - available_labels
+        normalized_labels = [_normalize_source_label(label) for label in item.source_labels]
+        invalid_labels = set(normalized_labels) - available_labels
 
         if invalid_labels:
             raise ValueError(
                 "Evidence coverage contains source labels that are "
                 f"not present in the retrieved context: {sorted(invalid_labels)}"
             )
+
+        item.source_labels = normalized_labels
 
     answer_labels = {
         f"Source {number}"

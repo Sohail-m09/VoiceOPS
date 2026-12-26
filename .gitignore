@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node / frontend dependencies (built dist/ is already ignored above)
+node_modules/
+npm-debug.log*

@@ -10,7 +10,6 @@ from typing import Any
 
 from voiceops.agents.supervisor import SupervisorAgent
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATASET_DIR = PROJECT_ROOT / "eval" / "supervisor" / "datasets"
 REPORT_DIR = PROJECT_ROOT / "eval" / "supervisor" / "artifacts" / "reports"
@@ -138,7 +137,24 @@ async def evaluate(split: str) -> None:
         start_time = time.perf_counter()
 
         try:
-            intent, selected_agents = await supervisor.classify_request(query)
+            for attempt in range(1, 5):
+                try:
+                    intent, selected_agents = await supervisor.classify_request(query)
+                    break
+                except Exception as retry_exc:
+                    code = (
+                        getattr(retry_exc, "status_code", None)
+                        or getattr(retry_exc, "code", None)
+                    )
+                    if code in {429, 500, 502, 503, 504} and attempt < 4:
+                        wait = min(8 * attempt, 30)
+                        print(
+                            f"    Temporary API error {code}; retrying in {wait}s "
+                            f"({attempt}/4)..."
+                        )
+                        await asyncio.sleep(wait)
+                        continue
+                    raise
 
             latency_ms = round(
                 (time.perf_counter() - start_time) * 1000,

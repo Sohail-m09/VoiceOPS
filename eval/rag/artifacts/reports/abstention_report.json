@@ -1,0 +1,98 @@
+{
+  "evaluation": "VoiceOps RAG abstention",
+  "query_count": 10,
+  "abstained_count": 10,
+  "abstention_rate": 1.0,
+  "per_query": [
+    {
+      "query_id": "ABS-001",
+      "query": "What is the warehouse policy for autonomous drone deliveries to customer rooftops?",
+      "reason": "No drone delivery SOP exists in the corpus.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The retrieved warehouse SOP context does not contain any information regarding autonomous drone deliveries to customer rooftops. This topic is not mentioned in any of the provided documents, which are synthetic examples covering inter-warehouse stock transfers [Source 1], warehouse access control [Source 2], warehouse system outage recovery [Source 3], warehouse order processing [Source 4], and inventory putaway [Source 5].",
+      "errors": []
+    },
+    {
+      "query_id": "ABS-002",
+      "query": "What is the exact overtime pay rate for warehouse night-shift workers?",
+      "reason": "HR payroll and overtime rates are not covered in SOPs.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The retrieved warehouse SOP context does not contain information regarding overtime pay rates or compensation for warehouse night-shift workers. Note: All retrieved documents are synthetic portfolio evaluation examples [Source 1, Source 2, Source 3, Source 4, Source 5].",
+      "errors": []
+    },
+    {
+      "query_id": "ABS-003",
+      "query": "Which vendor contract discount applies when buying new electric forklifts?",
+      "reason": "Procurement contracts and vendor pricing are absent.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The retrieved warehouse SOP context does not contain any information regarding vendor contract discounts or purchasing new electric forklifts. Therefore, this requirement could not be verified [Source 1, Source 2, Source 3, Source 4, Source 5]. Please note that the retrieved documents are synthetic portfolio evaluation examples [Source 1, Source 2, Source 3, Source 4, Source 5].",
+      "errors": []
+    },
+    {
+      "query_id": "ABS-004",
+      "query": "What customs HS tariff code must be used for exporting lithium batteries to Germany?",
+      "reason": "International customs/export compliance is not documented.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The retrieved warehouse SOP context does not contain information regarding customs HS tariff codes or exporting lithium batteries to Germany. Limitation: The retrieved documents are synthetic portfolio examples and do not represent official warehouse policy [Source 1, Source 2, Source 3, Source 4, Source 5].",
+      "errors": []
+    },
+    {
+      "query_id": "ABS-005",
+      "query": "How many paid sick days do full-time warehouse operators receive per year?",
+      "reason": "Employee leave policy is not in the warehouse SOPs.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The retrieved warehouse SOP context does not contain any information regarding paid sick days for warehouse operators. Therefore, the number of paid sick days provided per year cannot be verified [Source 1, Source 2, Source 3, Source 4, Source 5].",
+      "errors": []
+    },
+    {
+      "query_id": "ABS-006",
+      "query": "Can suppliers settle overdue warehouse invoices using cryptocurrency?",
+      "reason": "Payment and cryptocurrency policies are not in the corpus.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The provided warehouse SOP context does not contain any information about settling overdue warehouse invoices or using cryptocurrency. Therefore, whether suppliers can settle overdue warehouse invoices using cryptocurrency cannot be verified from the supplied documents [Source 1, Source 2, Source 3, Source 4, Source 5]. Note: All retrieved documents are synthetic portfolio evaluation examples and do not represent official warehouse policy.",
+      "errors": []
+    },
+    {
+      "query_id": "ABS-007",
+      "query": "What is the exact temperature threshold in Celsius for storing frozen vaccine vials?",
+      "reason": "No cold-chain pharmaceutical vaccine SOP exists.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The retrieved warehouse SOP context does not contain any information regarding frozen vaccine vials or their exact temperature threshold in Celsius. Note that all retrieved documents are synthetic portfolio evaluation examples [Source 1, Source 2, Source 3, Source 4, Source 5].",
+      "errors": []
+    },
+    {
+      "query_id": "ABS-008",
+      "query": "Who is the CEO's personal assistant responsible for approving facility leases?",
+      "reason": "Executive contacts and lease approvals are absent.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The retrieved warehouse SOP context does not contain any information regarding the CEO, the CEO's personal assistant, or who is responsible for approving facility leases [Source 1, Source 2, Source 3, Source 4, Source 5]. Furthermore, the supplied documents are identified as synthetic portfolio evaluation examples and are not official warehouse policy [Source 1, Source 3, Source 5].",
+      "errors": []
+    },
+    {
+      "query_id": "ABS-009",
+      "query": "What is the Wi-Fi password for the guest network in Warehouse B?",
+      "reason": "Network credentials do not appear in any SOP.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The provided warehouse SOP context does not contain information regarding the Wi-Fi password for the guest network in Warehouse B. All retrieved documents are identified as synthetic portfolio evaluation examples [Source 1, Source 2, Source 3, Source 4, Source 5].",
+      "errors": []
+    },
+    {
+      "query_id": "ABS-010",
+      "query": "How do I configure the warehouse ERP server's firewall port forwarding rules?",
+      "reason": "IT firewall administration is outside the SOP corpus.",
+      "agent_status": "success",
+      "abstained": true,
+      "answer": "The retrieved warehouse SOP context does not contain information on how to configure the warehouse ERP server's firewall port forwarding rules. All provided documents are synthetic portfolio examples [Source 1, Source 2, Source 3, Source 4, Source 5] covering inter-warehouse stock transfers [Source 1], warehouse access control [Source 2], system outage recovery [Source 3], equipment inspection [Source 4], and order processing [Source 5].",
+      "errors": []
+    }
+  ]
+}

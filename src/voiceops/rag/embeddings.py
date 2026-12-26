@@ -66,8 +66,6 @@ def generate_embedding(
     if dimensions <= 0:
         raise ValueError("Embedding dimensions must be greater than zero.")
 
-    logger.warning("RAG DEBUG | Calling Gemini embedding API")
-
     embedding_started = perf_counter()
 
     try:
@@ -77,14 +75,14 @@ def generate_embedding(
             config={"output_dimensionality": dimensions},
         )
 
-        logger.warning(
-            "RAG DEBUG | Gemini embedding API completed in %.3fs",
+        logger.debug(
+            "Gemini embedding API completed in %.3fs",
             perf_counter() - embedding_started,
         )
 
     except Exception:
         logger.exception(
-            "RAG DEBUG | Gemini embedding API failed after %.3fs",
+            "Gemini embedding API failed after %.3fs",
             perf_counter() - embedding_started,
         )
         raise

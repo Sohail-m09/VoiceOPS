@@ -1,13 +1,21 @@
 
 import logging
 from typing import Any
-from voiceops.rag.answer_schema import GroundedAnswer, parse_grounded_answer
+
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from voiceops.agents.state import get_effective_request
 from voiceops.config import get_settings
 from voiceops.database.connection import AsyncSessionLocal
-from voiceops.rag.answering import NO_EVIDENCE_ANSWER, build_knowledge_prompt
+from voiceops.guards.errors import GuardBlocked
+from voiceops.guards.input_guard import guard_user_input
+from voiceops.guards.output_guard import check_model_output
+from voiceops.rag.answer_schema import GroundedAnswer, parse_grounded_answer
+from voiceops.rag.answering import (
+    KNOWLEDGE_SYSTEM_INSTRUCTIONS,
+    NO_EVIDENCE_ANSWER,
+    build_knowledge_prompt,
+)
 from voiceops.rag.embeddings import create_gemini_client
 from voiceops.rag.retrieval import retrieve_relevant_context
 
@@ -42,6 +50,7 @@ def create_knowledge_agent(
             )
 
         try:
+            request_text = guard_user_input(request_text, kind="chat")
             settings = get_settings()
 
             if resolved_client is None:
@@ -113,9 +122,9 @@ def create_knowledge_agent(
                 contents=prompt,
                 config={
                     "temperature": 0.2,
-                    "max_output_tokens": 1200,
+                    "max_output_tokens": 2400,
                     "response_mime_type": "application/json",
-                    "response_schema": GroundedAnswer,
+                    "response_json_schema": GroundedAnswer.model_json_schema(),
                 },
             )
 
@@ -132,7 +141,10 @@ def create_knowledge_agent(
                     "Gemini returned an empty knowledge response.",
                 )
 
-            answer = answer.strip()
+            answer = check_model_output(
+                answer.strip(),
+                KNOWLEDGE_SYSTEM_INSTRUCTIONS,
+            )
 
             source_evidence = {
                 "sources": sources,
@@ -161,6 +173,18 @@ def create_knowledge_agent(
                     }
                 ],
                 "errors": [],
+            }
+
+        except GuardBlocked as exc:
+            return {
+                "knowledge_result": {
+                    "status": "failed",
+                    "summary": exc.message,
+                    "data": {},
+                },
+                "completed_agents": ["knowledge"],
+                "evidence": [],
+                "errors": [f"Blocked by guardrail: {exc.rule}"],
             }
 
         except Exception:

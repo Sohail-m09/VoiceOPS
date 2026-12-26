@@ -1,0 +1,39 @@
+{
+  "evaluation": "VoiceOps RAG retrieval ablation",
+  "split": "test",
+  "query_count": 28,
+  "top_k": 5,
+  "candidate_k": 20,
+  "modes": {
+    "keyword_only": {
+      "mean_precision_at_k": 0.23571428571428574,
+      "mean_recall_at_k": 0.869047619047619,
+      "mean_recall_at_1": 0.47023809523809523,
+      "mean_recall_at_3": 0.693452380952381,
+      "mrr_at_k": 0.7511904761904763,
+      "hit_rate_at_k": 0.9642857142857143,
+      "average_retrieved_chunks": 5.0,
+      "average_latency_ms": 51.83
+    },
+    "vector_only": {
+      "mean_precision_at_k": 0.29285714285714287,
+      "mean_recall_at_k": 1.0,
+      "mean_recall_at_1": 0.818452380952381,
+      "mean_recall_at_3": 0.9672619047619048,
+      "mrr_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "average_retrieved_chunks": 5.0,
+      "average_latency_ms": 6738.43
+    },
+    "hybrid_rrf": {
+      "mean_precision_at_k": 0.29285714285714287,
+      "mean_recall_at_k": 1.0,
+      "mean_recall_at_1": 0.7113095238095238,
+      "mean_recall_at_3": 0.9583333333333333,
+      "mrr_at_k": 0.9464285714285714,
+      "hit_rate_at_k": 1.0,
+      "average_retrieved_chunks": 5.0,
+      "average_latency_ms": 6769.62
+    }
+  }
+}

@@ -11,6 +11,8 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    guard_mode: Literal["enforce", "log", "off"] = "enforce"
+    cors_allowed_origins: str = "http://localhost:8501,http://127.0.0.1:8501"
 
     database_url: str | None = None
     voiceops_eval_database_url: SecretStr | None = None
@@ -30,6 +32,7 @@ class Settings(BaseSettings):
     gemini_embedding_model: str = "gemini-embedding-2"
     gemini_embedding_dimensions: int = Field(default=768, gt=0, le=3072)
     gemini_generation_model: str = "gemini-3.5-flash-lite"
+    eval_judge_model: str | None = None
     gemini_realtime_model: str = "gemini-3.8-live"
     gemini_audio_model: str = "gemini-3.5-transcribe"
 

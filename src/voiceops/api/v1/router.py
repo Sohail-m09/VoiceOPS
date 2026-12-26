@@ -38,12 +38,21 @@ from voiceops.api.v1.dependencies import (
     require_warehouse_access,
     user_has_warehouse_access,
 )
+from voiceops.api.v1.rate_limit import (
+    chat_rate_limit,
+    login_rate_limit,
+    transcribe_rate_limit,
+    voice_internal_rate_limit,
+    voice_token_rate_limit,
+)
 from voiceops.config import get_settings
 from voiceops.core.security import create_access_token
 from voiceops.database.connection import get_db
 from voiceops.database.models.orders import Order
 from voiceops.database.models.user_warehouse import UserWarehouse
 from voiceops.database.models.warehouse import Warehouse
+from voiceops.guards.errors import GuardBlocked
+from voiceops.guards.input_guard import guard_user_input
 from voiceops.harness.context_manager import ContextManager
 from voiceops.mcp.server import create_mcp_server
 from voiceops.observability.tracing import (
@@ -259,6 +268,7 @@ def serialize_shipment(shipment: Any) -> dict[str, Any]:
 @auth_router.post(
     "/login",
     response_model=TokenResponse,
+    dependencies=[Depends(login_rate_limit)],
 )
 async def login(
     payload: LoginRequest,
@@ -856,6 +866,7 @@ def build_warehouse_clarification(
     "/chat",
     response_model=ChatResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(chat_rate_limit)],
 )
 async def chat(
     payload: ChatRequest,
@@ -865,6 +876,26 @@ async def chat(
     """Process an authenticated message within a stored conversation."""
 
     try:
+        # ---------------------------------------------------------
+        # 0. Screen user input before persisting or calling any LLM
+        # ---------------------------------------------------------
+        try:
+            safe_message = guard_user_input(payload.message, kind="chat")
+        except GuardBlocked as exc:
+            return ChatResponse(
+                request_id=uuid4(),
+                conversation_id=payload.conversation_id or uuid4(),
+                status="failed",
+                answer=exc.message,
+                clarification_required=False,
+                agent_results=[],
+                evidence=[],
+                errors=[f"Blocked by guardrail: {exc.rule}"],
+            )
+
+        if safe_message != payload.message:
+            payload = payload.model_copy(update={"message": safe_message})
+
         # ---------------------------------------------------------
         # 1. Create or retrieve the user's conversation
         # ---------------------------------------------------------
@@ -1300,6 +1331,7 @@ async def chat(
     "/voice/token",
     response_model=LiveKitTokenResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(voice_token_rate_limit)],
 )
 async def create_voice_token(
     current_user=Depends(get_current_user),
@@ -1365,6 +1397,7 @@ async def create_voice_token(
     "/chat",
     response_model=ChatResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(voice_internal_rate_limit)],
 )
 async def voice_internal_chat(
     payload: VoiceChatRequest,
@@ -1532,7 +1565,16 @@ async def voice_internal_chat(
 # ---------------------------------------------------------------------------
 
 
-@router.post("/transcribe")
+def _is_valid_wav_header(data: bytes) -> bool:
+    """Verify the RIFF/WAVE magic bytes instead of trusting Content-Type alone."""
+
+    return len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WAVE"
+
+
+@router.post(
+    "/transcribe",
+    dependencies=[Depends(transcribe_rate_limit)],
+)
 async def transcribe(
     audio: UploadFile = File(...),
 ) -> dict[str, str]:
@@ -1562,6 +1604,12 @@ async def transcribe(
             raise HTTPException(
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                 detail="Audio file exceeds the 10 MB limit.",
+            )
+
+        if not _is_valid_wav_header(audio_bytes):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="Uploaded file is not a valid WAV audio recording.",
             )
 
         transcript = await transcribe_audio(

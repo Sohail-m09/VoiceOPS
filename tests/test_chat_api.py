@@ -732,12 +732,14 @@ def test_transcribe_endpoint_returns_transcript(
         mock_transcription,
     )
 
+    wav_bytes = b"RIFF\x24\x00\x00\x00WAVEfmt sample"
+
     response = authenticated_client.post(
         "/api/v1/transcribe",
         files={
             "audio": (
                 "recording.wav",
-                b"sample-wav-data",
+                wav_bytes,
                 "audio/wav",
             )
         },
@@ -749,7 +751,7 @@ def test_transcribe_endpoint_returns_transcript(
     }
 
     mock_transcription.assert_awaited_once_with(
-        audio_bytes=b"sample-wav-data",
+        audio_bytes=wav_bytes,
         mime_type="audio/wav",
     )
 

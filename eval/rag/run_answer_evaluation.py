@@ -2,9 +2,10 @@
 """Evaluate generated RAG answers against manually authored references."""
 
 from __future__ import annotations
-from voiceops.rag.answer_schema import GroundedAnswer, parse_grounded_answer
+
 import argparse
 import asyncio
+import csv
 import json
 import re
 from pathlib import Path
@@ -15,6 +16,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from eval.rag.database import create_eval_engine
 from voiceops.config import get_settings
+from voiceops.rag.answer_schema import GroundedAnswer, parse_grounded_answer
 from voiceops.rag.answering import (
     NO_EVIDENCE_ANSWER,
     build_knowledge_prompt,
@@ -480,9 +482,9 @@ async def generate_answer(
         contents=prompt,
         config={
             "temperature": 0.2,
-            "max_output_tokens": 1200,
+            "max_output_tokens": 2400,
             "response_mime_type": "application/json",
-            "response_schema": GroundedAnswer,
+            "response_json_schema": GroundedAnswer.model_json_schema(),
         },
     )
 
@@ -495,14 +497,6 @@ async def generate_answer(
         raise ValueError(
             f"Invalid structured answer for {case['query_id']}: {exc}"
         ) from exc
-
-
-    if not isinstance(answer, str) or not answer.strip():
-        raise ValueError(
-            f"Gemini returned an empty answer for {case['query_id']}."
-        )
-
-    return answer.strip()
 
 
 async def judge_answer(
@@ -552,9 +546,11 @@ def build_report(
     top_k: int,
     candidate_k: int,
     generation_model: str,
+    judge_model: str | None = None,
 ) -> dict[str, Any]:
     """Aggregate answer-quality metrics."""
 
+    resolved_judge_model = judge_model or generation_model
     score_averages = {
         field: round(
             mean(
@@ -573,7 +569,7 @@ def build_report(
         "top_k": top_k,
         "candidate_k": candidate_k,
         "generation_model": generation_model,
-        "judge_model": generation_model,
+        "judge_model": resolved_judge_model,
         "score_scale": "0 to 2, normalized to 0 to 1",
         "mean_scores": score_averages,
         "mean_overall_score": round(
@@ -608,11 +604,51 @@ def build_report(
     }
 
 
+def export_human_review_csv(
+    report: dict[str, Any],
+    output_path: Path,
+) -> Path:
+    """Export per-query answers to a CSV sheet for independent human grading."""
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = [
+        "query_id",
+        "query",
+        "answer",
+        "judge_overall_score",
+        "judge_passed",
+        "human_factual_0_2",
+        "human_complete_0_2",
+        "human_grounded_0_2",
+        "human_notes",
+    ]
+    with output_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in report.get("per_query", []):
+            writer.writerow(
+                {
+                    "query_id": row["query_id"],
+                    "query": row["query"],
+                    "answer": row["answer"],
+                    "judge_overall_score": row["overall_score"],
+                    "judge_passed": row["passed"],
+                    "human_factual_0_2": "",
+                    "human_complete_0_2": "",
+                    "human_grounded_0_2": "",
+                    "human_notes": "",
+                }
+            )
+    return output_path
+
+
 async def run_answer_evaluation(
     *,
     split: str,
     top_k: int = 5,
     candidate_k: int = 20,
+    judge_model: str | None = None,
+    export_human_review: bool = False,
     output_path: Path | None = None,
 ) -> dict[str, Any]:
     """Run answer generation and evaluation against the eval database."""
@@ -686,6 +722,12 @@ async def run_answer_evaluation(
     if not settings.gemini_generation_model.strip():
         raise ValueError("Gemini generation model is empty.")
 
+    resolved_judge_model = (
+        judge_model
+        or settings.eval_judge_model
+        or settings.gemini_generation_model
+    )
+
     client = create_gemini_client(
         settings.gemini_api_key.get_secret_value()
     )
@@ -752,7 +794,7 @@ async def run_answer_evaluation(
 
             judge = await judge_answer(
                 client=client,
-                model=settings.gemini_generation_model,
+                model=resolved_judge_model,
                 case=case,
                 answer=answer,
                 context=context,
@@ -796,6 +838,7 @@ async def run_answer_evaluation(
             top_k=top_k,
             candidate_k=candidate_k,
             generation_model=settings.gemini_generation_model,
+            judge_model=resolved_judge_model,
         )
 
         if output_path is None:
@@ -829,6 +872,11 @@ async def run_answer_evaluation(
         print(f"Answer report saved: {output_path}")
         print(f"Answer audit saved: {audit_path}")
 
+        if export_human_review:
+            review_path = output_path.with_name(f"{output_path.stem}_human_review.csv")
+            export_human_review_csv(report, review_path)
+            print(f"Human review sheet saved: {review_path}")
+
         return report
 
     finally:
@@ -845,6 +893,15 @@ def main() -> int:
     )
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--candidate-k", type=int, default=20)
+    parser.add_argument(
+        "--judge-model",
+        help="Optional separate Gemini model for judging (avoids same-model bias).",
+    )
+    parser.add_argument(
+        "--export-human-review",
+        action="store_true",
+        help="Export a CSV sheet for manual human grading.",
+    )
     parser.add_argument("--output", type=Path)
 
     args = parser.parse_args()
@@ -855,6 +912,8 @@ def main() -> int:
                 split=args.split,
                 top_k=args.top_k,
                 candidate_k=args.candidate_k,
+                judge_model=args.judge_model,
+                export_human_review=args.export_human_review,
                 output_path=args.output,
             )
         )

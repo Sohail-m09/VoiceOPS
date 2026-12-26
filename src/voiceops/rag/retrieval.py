@@ -1,4 +1,5 @@
 
+import asyncio
 import logging
 from time import perf_counter
 from typing import Any
@@ -195,12 +196,11 @@ async def retrieve_relevant_context(
     ):
         raise ValueError("Embedding dimensions must be a positive integer.")
 
-    # Convert the user's question into an embedding.
-    # Measure query embedding generation.
-    logger.warning("RAG DEBUG | retrieve_relevant_context reached")
+    # Convert the user's question into an embedding off the event loop.
     embedding_started = perf_counter()
 
-    query_embedding = generate_embedding(
+    query_embedding = await asyncio.to_thread(
+        generate_embedding,
         validated_query,
         client=client,
         model=model,
